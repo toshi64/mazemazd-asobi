@@ -13,7 +13,9 @@ const ids = await page.evaluate(async () => {
     if (kind === "gag") { const g = G.GAGS[i]; $("talk").textContent = g.line; for (const k of [1, 2]) await g.run(f, k); }
     if (kind === "combo") { const c = C.COMBOS[i]; $("talk").textContent = c.line; await c.run(f); }
     if (kind === "end") await [...G.FAIL_FINALES, ...G.HAPPY_FINALES][i](f);
-    if ($("scene").className.replace(/flash|pop/g, "").trim()) throw new Error("背景が戻っていない " + kind + i);
+    /* 揺れや光は自分で消えるので、少し待ってから見る */
+    if ($("scene").className.trim()) await new Promise(r => setTimeout(r, 1000));
+    if ($("scene").className.trim()) throw new Error("背景が戻っていない " + kind + i);
   };
   return { gag: Object.keys(G.GAGS), combo: C.COMBOS.map((_, i) => i), end: [...G.FAIL_FINALES, ...G.HAPPY_FINALES].map((_, i) => i) };
 });
