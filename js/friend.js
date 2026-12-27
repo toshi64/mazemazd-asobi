@@ -135,7 +135,7 @@ export function createFriend(id) {
   const top = { ousama: 4, kaeru: 40, usagi: 34, robot: 46, kyouryu: 26 }[id] ?? 50;
 
   const f = {
-    id, info, el,
+    id, info, el, eyeY: look.eyeY || 108,
     face(eyesName = "normal", mouth = "smile", ms = 0) {
       clearTimeout(faceTimer);
       el.dataset.eyes = eyesName; el.dataset.mouth = mouth;

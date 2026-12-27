@@ -33,6 +33,7 @@ https://toshi64.github.io/mazemazd-asobi/
 ```
 npm test                    # 料理の判定（全部の組み合わせ）
 node test/play.mjs 45       # でたらめに連打して、止まらないか（Playwright が必要）
+node test/hands.mjs          # 手のひら・連打・押しまちがいで困らないか
 node test/show.mjs          # 変身と大事件を全部1回ずつ
 node test/soak.mjs          # 5食つづけて、全員集合まで
 ```

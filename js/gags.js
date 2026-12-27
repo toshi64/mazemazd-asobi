@@ -8,10 +8,10 @@ import { burst, rain, smoke, fx, wait, pick, replay, reduceMotion, $ } from "./u
 const at = f => f.mouthPoint();
 const head = f => { const p = at(f); return { x: p.x, y: p.y - p.w * .55, w: p.w }; };
 const shakeScreen = () => { if (!reduceMotion) replay($("scene"), "quake", 700); };
-const ears = n => {
+const ears = (n, color) => {
   const h = 84 + n * 26;
   return `<g class="hat" style="transform-origin:120px 60px">${[-1, 1].map(s =>
-    `<g transform="rotate(${s * (6 + n * 7)} 120 80)"><ellipse cx="${120 + s * 26}" cy="${58 - h / 2}" rx="17" ry="${h / 2 + 16}" fill="#fff" stroke="#f0c9d2" stroke-width="3"/><ellipse cx="${120 + s * 26}" cy="${58 - h / 2}" rx="8" ry="${h / 2 + 4}" fill="#ffb3c4"/></g>`).join("")}</g>`;
+    `<g transform="rotate(${s * (6 + n * 7)} 120 80)"><ellipse cx="${120 + s * 26}" cy="${58 - h / 2}" rx="17" ry="${h / 2 + 16}" fill="${color}" stroke="#e8b9c4" stroke-width="3"/><ellipse cx="${120 + s * 26}" cy="${58 - h / 2}" rx="8" ry="${h / 2 + 4}" fill="#ffb3c4"/></g>`).join("")}</g>`;
 };
 const afro = n => {
   const r = 26 + n * 8;
@@ -28,12 +28,12 @@ export const GAGS = {
     await f.play("roar"); $("scene").classList.remove("night");
   } },
   ninjin: { line: "うさぎの みみが はえた！", async run(f, n) {
-    sfx.boing(); f.behind(ears(n)); f.face("happy", "smile"); await f.play("jump");
+    sfx.boing(); f.behind(f.id === "usagi" ? ears(n + 2, "#ff9f45") : ears(n, "#fff")); f.face("happy", "smile"); await f.play("jump");
   } },
   tomato: { line: "まっかっかー！", async run(f) {
     f.color("#f0503f"); f.face("squint", "cry"); sfx.up();
     const p = head(f); burst(p.x - p.w * .3, p.y + p.w * .3, ["💨"], { n: 4, spread: 90, up: true }); burst(p.x + p.w * .3, p.y + p.w * .3, ["💨"], { n: 4, spread: 90, up: true });
-    await f.play("shake"); f.face("happy", "smile");
+    f.onHead("🍅", 56); await f.play("shake"); f.face("happy", "smile");
   } },
   corn: { line: "ぽんぽん ぽっぷこーん！", async run(f, n) {
     f.face("wow", "open"); const p = at(f);
@@ -91,10 +91,10 @@ export const GAGS = {
     f.face("happy", "smile"); await f.play("jump");
   } },
   cheese: { line: "びよーん！ のびるー！", async run(f) {
-    f.color("#ffc83a"); f.face("wow", "open"); sfx.boing(); await f.play("stretch"); sfx.boing(); f.face("happy", "smile"); await f.play("stretch");
+    f.color("#ffc83a"); f.onHead("🧀", 58); f.face("wow", "open"); sfx.boing(); await f.play("stretch"); sfx.boing(); f.face("happy", "smile"); await f.play("stretch");
   } },
   milk: { line: "しろい おひげが できた！", async run(f, n) {
-    f.onFace(`<path d="M72 ${142 + n * 2} Q96 ${126 - n * 5} 120 142 Q144 ${126 - n * 5} 168 ${142 + n * 2} Q${160 + n * 10} ${166 + n * 6} 134 156 Q120 148 106 156 Q${80 - n * 10} ${166 + n * 6} 72 ${142 + n * 2}Z" fill="#fff" stroke="#e6ddd0" stroke-width="3"/>`);
+    f.onFace(`<path d="M72 ${142 + n * 2} Q96 ${126 - n * 5} 120 142 Q144 ${126 - n * 5} 168 ${142 + n * 2} Q${160 + n * 10} ${166 + n * 6} 134 156 Q120 148 106 156 Q${80 - n * 10} ${166 + n * 6} 72 ${142 + n * 2}Z" fill="#fff" stroke="#c9b59d" stroke-width="4"/>`);
     sfx.gulp(); f.face("happy", "smile"); await f.play("chew"); await f.play("jump");
   } },
   sakana: { line: "おさかなが ぴちぴちー！", async run(f, n) {
@@ -106,7 +106,7 @@ export const GAGS = {
   /* ---------- ふしぎなもの ---------- */
   hoshi: { line: "きらきら スターだ！", async run(f) {
     f.color("#ffd940"); f.addClass("shiny"); f.face("happy", "smile"); sfx.bigFanfare(); rain(["⭐", "🌟", "✨"], 26, 38);
-    f.onFace(`<g><path d="M66 94 H174 L168 124 Q148 134 130 122 L124 104 H116 L110 122 Q92 134 72 124Z" fill="#2a2333"/><path d="M80 100 l14 0 l-10 16Z M136 100 l14 0 l-10 16Z" fill="rgba(255,255,255,.55)"/></g>`);
+    f.onFace(`<g transform="translate(0 ${f.eyeY - 108})"><path d="M66 94 H174 L168 124 Q148 134 130 122 L124 104 H116 L110 122 Q92 134 72 124Z" fill="#2a2333"/><path d="M80 100 l14 0 l-10 16Z M136 100 l14 0 l-10 16Z" fill="rgba(255,255,255,.55)"/></g>`);
     await f.play("dance");
   } },
   tougarashi: { line: "からーい！！ ひを ふいたー！", async run(f) {

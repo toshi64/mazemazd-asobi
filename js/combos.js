@@ -8,8 +8,17 @@ import { fart, thaw } from "./gags.js";
 async function parade(marks, cry, n = 11) {
   const y = $("stage").getBoundingClientRect().bottom - 34, dir = Math.random() < .5 ? 1 : -1;
   const hop = Array.from({ length: 13 }, (_, i) => ({ transform: `translate(${dir * (innerWidth + 170) * i / 12}px,${i % 2 ? -34 : 0}px) scaleX(${-dir}) rotate(${i % 2 ? 7 : -7}deg)` }));
+  /* 毎回おなじ行進にならないように、ひとりだけ ちがうことをする子がいる */
+  const odd = 2 + Math.floor(Math.random() * 5), act = Math.floor(Math.random() * 3), W = innerWidth + 170;
+  const at = (x, y, r = 0, s = 1) => ({ transform: `translate(${dir * W * x}px,${y}px) scaleX(${-dir}) rotate(${r}deg) scale(${s})` });
+  const solo = [
+    [at(0, 0), at(.25, -34), at(.5, 0), at(.5, -230, 180, 1.7), at(.5, 0, 360, 1.3), at(.5, -160, 540, 1.5), at(.5, 0, 720), at(1, -20, 720)],       /* とまって大ジャンプ */
+    [at(0, 0), at(.25, -34), at(.45, 0), at(.5, 26, 95), at(.5, 26, 88), at(.5, 26, 95), at(.55, -20, 0), at(1, 0)],                                   /* すってんころりん */
+    [at(0, 0), at(.4, -34), at(.6, 0), { ...at(.6, -60, 0, 1.5) }, at(.3, 0, 0, 1.5), at(.3, -40), at(.7, 0), at(1, -20)]                              /* いったりきたり */
+  ][act];
   for (let i = 0; i < n; i++) {
-    if (!reduceMotion) fx(marks[i % marks.length], dir > 0 ? -80 : innerWidth + 80, y - (i % 3) * 16, hop, { size: 62 + (i % 3) * 14, dur: 3000, delay: i * 210, easing: "linear" });
+    if (!reduceMotion && i === odd) fx(marks[0], dir > 0 ? -80 : innerWidth + 80, y - 30, solo, { size: 104, dur: 4200, delay: i * 210, easing: "linear" });
+    else if (!reduceMotion) fx(marks[i % marks.length], dir > 0 ? -80 : innerWidth + 80, y - (i % 3) * 16, hop, { size: 62 + (i % 3) * 14, dur: 3000, delay: i * 210, easing: "linear" });
     setTimeout(cry, 300 + i * 260);
   }
   await wait(3000 + (reduceMotion ? 0 : n * 130));

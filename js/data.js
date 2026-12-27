@@ -46,7 +46,7 @@ export const MAGIC = [
 export const FRIENDS = [
   { id:"kuma",    name:"くまさん",     pitch:0.7, cry:"がおー！",       likes:["ringo","sakana","kabocha"] },
   { id:"usagi",   name:"うさぎさん",   pitch:1.6, cry:"ぴょんぴょん！", likes:["ninjin","ichigo","broccoli"] },
-  { id:"neko",    name:"ねこさん",     pitch:1.5, cry:"にゃーん！",     likes:["sakana","milk","cheese"] },
+  { id:"neko",    name:"ねこさん",     pitch:1.5, cry:"にゃーん！",     likes:["sakana","milk","tamago"] },
   { id:"buta",    name:"ぶたさん",     pitch:1.0, cry:"ぶうぶう！",     likes:["potato","corn","kinoko"] },
   { id:"kaeru",   name:"かえるさん",   pitch:1.2, cry:"けろけろ！",     likes:["budou","tomato","onion"] },
   { id:"zou",     name:"ぞうさん",     pitch:0.6, cry:"ぱおーん！",     likes:["banana","ringo","kabocha"] },

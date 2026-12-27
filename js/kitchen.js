@@ -63,7 +63,7 @@ function add(ing, from) {
     burst(to.x, to.y, ["💧"], { n: 5, spread: 60, up: true, size: 18, dur: 600 });
     if (pot.busy || scene !== "cook") return;
     replay(pot.area, "landed", 450);
-    if (ing.cat === "magic") { const line = potReact(ing.id); if (items.length < MAX) { say(ing.emoji + " " + line); speak([ing.name + "！", line]); } }
+    if (ing.cat === "magic") { const line = potReact(ing.id), end = items.length >= MAX ? "まぜまぜしよう！" : ""; say(ing.emoji + " " + line + " " + end); speak([line, end]); }
   }, reduceMotion ? 0 : 480);
 
   const btn = buttons[ing.id];
@@ -76,8 +76,8 @@ function react(ing, count) {
   const isFull = items.length >= MAX;
   const word = count === 1 ? ing.name + "！ " + ing.onoma
     : count === MAX ? ing.name + "だらけー！" : ing.name + "、" + ["もういっこ！", "もっともっと！", "まだいれるの！？"][count - 2];
-  if (ing.cat === "magic" && !isFull) say(ing.emoji + " " + ing.name + "だ！"); else say(isFull ? ing.emoji + " おなべ いっぱい！ まぜまぜしよう！" : ing.emoji + " " + word);
-  if (ing.cat !== "magic" || isFull) speak(isFull ? [word, "いっぱいに なったよ。まぜまぜしよう！"] : word);
+  if (ing.cat === "magic") say(ing.emoji + " " + ing.name + "だ！"); else say(isFull ? ing.emoji + " おなべ いっぱい！ まぜまぜしよう！" : ing.emoji + " " + word);
+  if (ing.cat !== "magic") speak(isFull ? [word, "いっぱいに なったよ。まぜまぜしよう！"] : word);
   if (wish.includes(ing)) {
     guest.face("heart", "open", 1800); guest.play("jump");
     const c = center($("guest")); burst(c.x, c.y, ["💛", "🧡"], { n: 7, spread: 80, up: true, size: 24 });
@@ -189,9 +189,9 @@ function stir(dish) {
 
     const event = draw(EVENTS);
     const stages = [
-      [.22, () => { const l = draw(L.STIR_CHEERS); say(l); speak(l); }],
+      [.22, () => { say(draw(L.STIR_CHEERS)); }],
       [.48, () => { say(event.line); speak(event.line); event.run(); }],
-      [.78, () => { const l = dish.fail ? "くんくん… へんな におい！" : "くんくん… いい におい！"; say(l); speak(l); potFace(dish.fail ? "scared" : "laugh"); }]
+      [.78, () => { const l = dish.fail || dish.stinky ? "くんくん… へんな におい！" : "くんくん… いい におい！"; say(l); speak(l); potFace(dish.fail || dish.stinky ? "scared" : "laugh"); }]
     ];
     function frame(now) {
       try { if (step(now)) return; } catch (err) { console.error(err); progress = Math.min(1, progress + .01); }
@@ -232,13 +232,21 @@ function stir(dish) {
 
 /* ---------- はじめる ---------- */
 /* さっき食べた子が、変身した姿のまま おなべの後ろを通りすぎる */
-function stroll(friend) {
+function stroll({ friend, dish }) {
   const box = $("stroll"), copy = friend.el.cloneNode(true);
   copy.dataset.eyes = "happy"; copy.dataset.mouth = "smile";
   box.replaceChildren(copy);
   box.getAnimations().forEach(a => a.cancel());
   if (reduceMotion) { box.replaceChildren(); return; }
-  const w = box.parentElement.clientWidth, n = 16;
+  const w = box.parentElement.clientWidth, n = 16, me = guest;
+  /* 次のおきゃくさんが びっくりする。もう遊びはじめていたら、声は出さずに顔だけ */
+  setTimeout(() => {
+    if (scene !== "cook" || guest !== me || pot.busy) return;
+    guest.face("wow", "open", 1800); guest.play("jump");
+    if (items.length) return;
+    const seen = dish.items.map(x => L.STROLL_LINES[x.id]).filter(Boolean), l = seen.length ? pick(seen) : draw(L.STROLL_ANY);
+    say(l); speak(l, { pitch: guest.info.pitch });
+  }, 5600);
   box.animate(Array.from({ length: n + 1 }, (_, i) => ({ transform: `translate(${-w * .35 + w * 1.5 * i / n}px,${i % 2 ? -12 : 0}px) rotate(${i % 2 ? 5 : -5}deg)` })), { duration: 6500, delay: 2200, fill: "both" })
     .onfinish = () => { if (copy.parentNode === box) box.replaceChildren(); };
 }
@@ -278,7 +286,7 @@ async function startStir() {
   await stir(dish);
   scene = "off";
   const c = center(pot.area);
-  sfx.poof(); smoke(c.x, c.y - c.h * .2, 1.5); vibrate(40); const boom = draw(L.BOOM_LINES); say(boom); speak(boom);
+  sfx.poof(); smoke(c.x, c.y - c.h * .2, 1.5); vibrate(40); const boom = draw(L.BOOM_LINES); say(boom);
   pot.area.classList.add("done");
   await wait(650);
   finish({ dish, friend: eater, wished });
@@ -310,7 +318,15 @@ export function initKitchen() {
   onTap(cookBtn, startStir);
   onTap(clearBtn, () => {
     if (scene !== "cook" || pot.busy || !items.length) return;
-    wake(); clear(); calmPot(); refresh(); sfx.unpop(); say("からっぽに したよ！");
+    /* ひとつだけ取り出す。うっかり触っても、ぜんぶは消えない */
+    wake();
+    const x = items.pop(), piece = inPot.lastElementChild, c = center(pot.area), to = buttons[x.id] ? center(buttons[x.id]) : center(gift);
+    flights.forEach(f => { f.cancelled = true; }); flights.clear();
+    piece.remove(); [...inPot.children].forEach(p => p.classList.remove("pending"));
+    fx(x.emoji, c.x, c.y - c.h * .2, [{ transform: "none" }, { transform: `translate(${(to.x - c.x) * .5}px,${Math.min(0, to.y - c.y) - 90}px) scale(1.3)`, offset: .45 }, { transform: `translate(${to.x - c.x}px,${to.y - c.y}px) scale(.7) rotate(-360deg)` }], { size: 46, dur: 520 });
+    if (!items.some(i => i.cat === "magic")) resetPotLook();
+    fullTaps = 0; calmPot(); refresh(); sfx.unpop(); potFace("open", 500);
+    const l = x.name + "、ぽーい！"; say(x.emoji + " " + l); speakThrottled(l);
   });
   initPot({
     active: () => scene === "cook", items: () => items, say, refresh,

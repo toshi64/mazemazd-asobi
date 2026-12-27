@@ -52,8 +52,8 @@ async function play() {
     try {
       const meal = await cook(draw(FRIENDS), fed[fed.length - 1]);
       await serve(meal, fed.length === PARTY_EVERY - 1);
-      fed.push(meal.friend);
-      if (fed.length >= PARTY_EVERY) { const all = fed; fed = []; await gather(all); }
+      fed.push(meal);
+      if (fed.length >= PARTY_EVERY) { const all = fed; fed = []; await gather(all.map(m => m.friend)); }
     } catch (err) {
       /* 何が起きても、おなべに戻れば遊べる */
       console.error(err);

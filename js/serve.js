@@ -14,7 +14,7 @@ const LID_JOKES = [
   { emoji: "👻", line: "ばあーっ！ おばけだー！" }, { emoji: "🦆", line: "がーがー！ あひるさんだー！" },
   { emoji: "🐒", line: "うっきー！ おさるさんだー！" }
 ];
-let onTouch = null, finish = null;
+let onTouch = null, finish = null, food = ["✨"];
 
 function sayBig(text, cls = "") {
   talk.textContent = text; talk.className = "talk " + cls;
@@ -81,6 +81,7 @@ export async function gather(friends) {
   app.dataset.scene = "serve";
   scene.hidden = false; scene.className = "disco";
   lid.className = "lid open"; dishEl.className = "dish empty"; title.textContent = ""; next.hidden = true;
+  food = ["🎉", "⭐", "💛"];
   stage.className = "stage gather"; stage.replaceChildren();
   sayBig("🎉 みんな あつまれー！"); speak("みんな あつまれー！");
   const spots = [[50, 2], [20, 0], [80, 0], [34, 44], [68, 44]], stop = playParty(), timers = [];
@@ -112,7 +113,8 @@ export async function gather(friends) {
 }
 
 export async function serve({ dish, friend, wished }, partyNext) {
-  const { items } = dish, thanks = wished && !dish.fail, voice = { pitch: friend.info.pitch };
+  const { items } = dish, yucky = dish.fail || dish.stinky, thanks = wished && !yucky, voice = { pitch: friend.info.pitch };
+  food = items.map(x => x.emoji);
   const speakAs = (t, o) => speak(t, { ...voice, ...o });
   app.dataset.scene = "serve";
   scene.hidden = false; scene.className = "";
@@ -144,17 +146,19 @@ export async function serve({ dish, friend, wished }, partyNext) {
   if (dish.fail) {
     sfx.weird(); friend.face("wow", "open"); friend.play("shake");
     const oh = draw(L.FAIL_REVEAL_LINES); sayBig(oh, "weird");
-    speak([oh, dish.shortName + "！", dish.pattern.comment.split("！")[0] + "！"]);
+    speak(dish.shortName + "！");
     burst(d.x, d.y, ["🌀", "💨", dish.pattern.emoji], { n: 12, spread: 200 });
   } else if (dish.secret) {
     sfx.bigFanfare(); friend.face("heart", "open"); friend.play("bigjump"); rain(["🎉", "✨", "⭐"], 26);
-    sayBig("だいはっけん！！"); speak(["だいはっけん！", dish.shortName + "！"]);
+    sayBig("だいはっけん！！"); speak(dish.shortName + "！");
   } else {
     sfx.fanfare(); friend.face("happy", "open"); friend.play("jump");
-    const ta = draw(L.REVEAL_LINES); sayBig(ta); speak(ta + " " + dish.shortName + "！");
+    const ta = draw(dish.stinky ? L.FAIL_REVEAL_LINES : L.REVEAL_LINES); sayBig(ta, dish.stinky ? "weird" : ""); speak(dish.shortName + "！");
+    if (dish.stinky) friend.face("squint", "yuck");
     burst(d.x, d.y, ["⭐", "✨", "💛"], { n: 14, spread: 210 });
   }
-  await wait(900);
+  /* 名前がいちばん面白いので、言い終わるまで少し待つ */
+  await wait(Math.min(2400, 700 + dish.shortName.length * 75));
 
   /* ---- たべる。1くち = 入れたもの1つ。1つだけの時は「おいしい」を先にはさむ ---- */
   const bites = items.length === 1 ? [null, items[0]] : items.slice();
@@ -164,7 +168,9 @@ export async function serve({ dish, friend, wished }, partyNext) {
     const x = bites[i], ing = x || items[0];
     dishEl.classList.add("ready");
     if (!wokeUp) setTimeout(() => { if (onTouch) friend.face("normal", "open"); }, 700);
-    const e = await tap(() => { const l = draw(L.FEED_LINES); sayBig("👆 " + l); speakAs(l); friend.face("normal", "open"); replay(dishEl, "tada", 800); });
+    /* おなじものばかりの時は、3口目から とまらなくなる */
+    const e = dish.giant && i > 1 ? {} : await tap(k => {
+      if (dish.fail && i === 0 && k === 0) { const c = dish.pattern.comment.split("！")[0] + "！"; sayBig(c, "weird"); speak(c); return; } const l = draw(L.FEED_LINES); sayBig("👆 " + l); speakAs(l); friend.face("normal", "open"); replay(dishEl, "tada", 800); });
     wokeUp = true;
     dishEl.classList.remove("ready");
     await feed(e, friend, ing.emoji);
@@ -180,8 +186,9 @@ export async function serve({ dish, friend, wished }, partyNext) {
     }
     await wait(480);
     const n = seen[x.id] = (seen[x.id] || 0) + 1, gag = GAGS[x.id];
-    sayBig(x.emoji + " " + gag.line);
-    speakAs(gag.line, gag.voice);
+    const line = n > 1 ? draw(L.AGAIN_LINES) : gag.line;
+    sayBig(x.emoji + " " + line);
+    speakAs(line, gag.voice);
     vibrate(30);
     await runGag(x.id, friend, n);
   }
@@ -197,18 +204,18 @@ export async function serve({ dish, friend, wished }, partyNext) {
   }
 
   /* ---- しあげ ---- */
-  const end = dish.fail ? draw(L.FAIL_EAT_REACTIONS) : draw(dish.drink ? L.SUCCESS_DRINK_REACTIONS : L.SUCCESS_EAT_REACTIONS);
+  const end = yucky ? draw(L.FAIL_EAT_REACTIONS) : draw(dish.drink ? L.SUCCESS_DRINK_REACTIONS : L.SUCCESS_EAT_REACTIONS);
   if (thanks) {
     const l = draw(L.THANKS_LINES); sayBig("💛 " + l.join(" ")); speakAs(l);
     rain(["💛", "🧡", "❤️"], 22);
-  } else { sayBig(end.head, dish.fail ? "weird" : ""); speakAs(end.head); }
-  await draw(dish.fail ? FAIL_FINALES : HAPPY_FINALES)(friend);
-  if (dish.fail) friend.face("dizzy", "smile");
+  } else { sayBig(end.head, yucky ? "weird" : ""); speakAs(end.head); }
+  await draw(yucky ? FAIL_FINALES : HAPPY_FINALES)(friend);
+  if (yucky) friend.face("dizzy", "smile");
 
   /* ---- もういっかい。おきゃくさんをつつくと、変身した姿のまま反応する ---- */
   let playing = null;
-  await waitNext(partyNext ? "みんなを よぼう！" : "もういっかい！", async () => {
-    if (playing) return;
+  await waitNext(partyNext ? "みんなを よぼう！" : "もういっかい！", async e => {
+    if (playing) { munchies(e); return; }
     const x = pick(items), gag = GAGS[x.id];
     sayBig(x.emoji + " " + gag.line); speakThrottled(gag.line, { ...voice, ...gag.voice });
     playing = runGag(x.id, friend, Math.min(3, seen[x.id] || 1));
@@ -219,14 +226,21 @@ export async function serve({ dish, friend, wished }, partyNext) {
   if (playing) await Promise.race([playing, wait(1500)]);
 }
 
+/* 演出の途中のタップにも、必ず目に見えて応える（ことばは足さない） */
+function munchies(e) {
+  replay(stage, "poke", 260); sfx.clink();
+  if (e.clientX) burst(e.clientX, e.clientY, food, { n: 4, spread: 110, up: true, fall: 160, size: 46, dur: 850 });
+}
+
 export function initServe() {
-  onTap(scene, e => { if (onTouch) onTouch(e); else { replay(stage, "poke", 260); sfx.clink(); } });
+  onTap(scene, e => { if (onTouch) onTouch(e); else munchies(e); });
   let shownAt = 0;
   new MutationObserver(() => { if (!next.hidden) shownAt = Date.now(); }).observe(next, { attributes: true, attributeFilter: ["hidden"] });
   onTap(next, e => {
+    /* 料理をたたいていた勢いで押してしまうと、できあがった姿を見られない。
+       出てすぐのタップは、おきゃくさんをつついたことにする */
+    if (!finish || Date.now() - shownAt < 2200 || stillMashing(shownAt, 5000)) return;
     e.stopPropagation();
-    /* 連打の勢いで、出た瞬間のボタンを押してしまわないように */
-    if (!finish || stillMashing(shownAt, 4000)) return;
     sfx.up(); finish();
   });
 }

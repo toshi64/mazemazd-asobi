@@ -12,14 +12,14 @@ while (!party || await scene(page) !== "cook") {
   await tap(page, "#cookBtn");
   while (await scene(page) === "stir") await page.mouse.click(200, 400);
   while (!(await page.isVisible("#nextBtn"))) { await page.mouse.click(200, 300); await page.waitForTimeout(120); }
-  await page.waitForTimeout(700); await tap(page, "#nextBtn");
+  await page.waitForTimeout(2500); await tap(page, "#nextBtn");
   meals++;
   await page.waitForTimeout(2200);
   if (await page.locator(".stage.gather").count()) {
     party = true;
     while (!(await page.isVisible("#nextBtn"))) await page.waitForTimeout(200);
     for (let i = 0; i < 6; i++) { await page.mouse.click(60 + i * 50, 450); await page.waitForTimeout(150); }
-    await page.waitForTimeout(700); await tap(page, "#nextBtn"); await page.waitForTimeout(9500);
+    await page.waitForTimeout(2500); await tap(page, "#nextBtn"); await page.waitForTimeout(9500);
   }
 }
 clearTimeout(limit);

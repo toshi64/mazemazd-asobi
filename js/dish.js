@@ -113,6 +113,7 @@ export function decideDish(items) {
     shortName: dish.name,
     name: dish.name + (garnish.length ? "、" + names(garnish) + "を そえて" : ""),
     label: LABEL[dish.kind],
+    stinky: items.some(x => x.id === "unchi" || x.id === "kutsushita"),   /* 料理は成功でも、くさい */
     fail: dish.kind === "fail", secret: dish.kind === "secret",
     items, giant, drink, hash: h
   };
@@ -204,7 +205,7 @@ export function dishHTML(dish) {
   if (kind === "plate") return svg(steam + plate(138)) + deco(dish.emoji, 50, 50, .5) + garnishes(items.slice(1), [[24, 64], [76, 64], [18, 40], [82, 40]], .2);
   /* potage / stew / salad */
   const c = kind === "salad" ? "#bfe8b0" : blend(items, kind === "potage" ? .34 : .14);
-  const bowl = kind === "salad" ? "#7ec850" : "#ff8a5c";
+  const bowl = kind === "salad" ? "#7ec850" : shade(blend([items[0]], .12), .92);   /* 最初に入れたものの色のおわん */
   return svg(steam +
     `<path d="M22 88 L178 88 Q172 158 118 172 L82 172 Q28 158 22 88Z" fill="${bowl}"/>` +
     `<ellipse cx="100" cy="88" rx="78" ry="20" fill="${c}" stroke="${shade(c, .8)}" stroke-width="4"/>` +

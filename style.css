@@ -146,7 +146,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;padding:0}
 .pop{animation:pop .45s ease-out}
 @keyframes pop{35%{transform:scale(1.06) rotate(-.8deg)}70%{transform:scale(.99) rotate(.4deg)}}
 .stage{display:grid;place-items:end center;min-height:0;position:relative;z-index:1}
-.stage.poke .friend{transform:scale(1.03,.97)}
+.stage.poke .friend{transform:scale(1.12,.88)}
 .stage .friend{width:min(64vw,calc(35*var(--vh)),380px);margin-bottom:-4%}
 .friend{position:relative;transition:transform .15s;pointer-events:none}
 .friend svg{width:100%;display:block;overflow:visible}
