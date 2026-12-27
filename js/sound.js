@@ -28,8 +28,10 @@ export function setSound(on) {
   if (!on) stopSpeaking();
 }
 
-export function tone(freq, dur, type = "sine", vol = .18, delay = 0, slideTo = 0) {
-  if (!soundOn || !ctx()) return;
+/* 音はおまけ。鳴らせなくても遊びは止めない */
+const safe = fn => (...a) => { try { fn(...a); } catch (err) { console.warn(err); } };
+export const tone = safe((freq, dur, type = "sine", vol = .18, delay = 0, slideTo = 0) => {
+  if (!soundOn || document.hidden || !ctx()) return;
   const t = ac.currentTime + delay, osc = ac.createOscillator(), g = ac.createGain();
   osc.type = type;
   osc.frequency.setValueAtTime(freq, t);
@@ -39,9 +41,9 @@ export function tone(freq, dur, type = "sine", vol = .18, delay = 0, slideTo = 0
   g.gain.exponentialRampToValueAtTime(.0001, t + dur);
   osc.connect(g); g.connect(master);
   osc.start(t); osc.stop(t + dur + .05);
-}
-export function noise(dur, vol = .3, from = 3200, to = 220, delay = 0) {
-  if (!soundOn || !ctx()) return;
+});
+export const noise = safe((dur, vol = .3, from = 3200, to = 220, delay = 0) => {
+  if (!soundOn || document.hidden || !ctx()) return;
   const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * dur), ac.sampleRate), d = buf.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 1.6);
   const t = ac.currentTime + delay, src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
@@ -50,7 +52,7 @@ export function noise(dur, vol = .3, from = 3200, to = 220, delay = 0) {
   f.frequency.exponentialRampToValueAtTime(to, t + dur);
   src.connect(f); f.connect(g); g.connect(master);
   src.start(t);
-}
+});
 const seq = (notes, step, dur, type, vol) => notes.forEach((n, i) => n && tone(n, dur, type, vol, i * step));
 
 export const sfx = {
@@ -101,7 +103,7 @@ if (synth && synth.addEventListener) synth.addEventListener("voiceschanged", pic
 /* cancel() の直後に speak() すると、iOSでは捨てられたり詰まったりする。
    割り込む時だけ、少し待ってから話す */
 export function speak(parts, opt = {}) {
-  if (!soundOn || !synth) return;
+  if (!soundOn || !synth || document.hidden) return;
   if (!unlocked) { pending = { parts, opt }; return; }
   const my = ++token, list = [].concat(parts).filter(Boolean);
   try {
@@ -131,3 +133,9 @@ export function stopSpeaking() {
   token++; pending = null;
   if (synth) synth.cancel();
 }
+
+/* 裏に回ったら黙る。戻ってきたら、また鳴る */
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { stopSpeaking(); if (ac) ac.suspend().catch(() => {}); }
+  else if (ac && unlocked) ac.resume().catch(() => {});
+});

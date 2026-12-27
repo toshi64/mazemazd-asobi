@@ -3,15 +3,16 @@ import { INGREDIENTS, MAGIC, RECIPES } from "./data.js";
 import * as L from "./lines.js";
 import { decideDish, soupColor } from "./dish.js";
 import { createFriend } from "./friend.js";
-import { pot, initPot, potFace, sleepPot, calmPot } from "./pot.js";
+import { pot, initPot, potFace, sleepPot, calmPot, potReact, resetPotLook } from "./pot.js";
 import { sfx, tone, speak, speakThrottled } from "./sound.js";
-import { $, draw, pick, wait, rand, onTap, replay, center, fx, burst, smoke, vibrate, reduceMotion } from "./util.js";
+import { $, draw, pick, wait, rand, onTap, replay, center, fx, burst, smoke, vibrate, reduceMotion, tapGap, stillMashing } from "./util.js";
 
 const MAX = 5;
+const PAIRS = RECIPES.filter(r => r.needs.length === 2);
 const SPOTS = [[50, 30], [33, 27], [67, 27], [41, 38], [59, 38]];
 const app = $("app"), bubble = $("bubble"), inPot = $("inPot"), cookBtn = $("cookBtn"), clearBtn = $("clearBtn"), gift = $("gift");
 const buttons = {};
-let items = [], scene = "off", finish = null, guest = null, wish = [], fullCount = 0, fullTaps = 0;
+let items = [], scene = "off", finish = null, guest = null, wish = [], fullCount = 0, fullTaps = 0, openedAt = 0, fullSince = 0;
 let idleTimer = 0, flights = new Set();
 
 export function say(text) {
@@ -25,12 +26,13 @@ const find = id => INGREDIENTS.find(x => x.id === id);
 
 /* ---------- 入れる ---------- */
 function add(ing, from) {
-  if (scene !== "cook") return;
+  if (scene !== "cook" || (!items.length && stillMashing(openedAt, 1600))) return;
   wake();
   if (pot.busy) { blocked(); return; }
   if (items.length >= MAX) { full(ing); return; }
   const i = items.length, r = center(pot.area);
   items.push(ing);
+  if (items.length === MAX) fullSince = Date.now();
   calmPot();
   const count = items.filter(x => x.id === ing.id).length;
   tone(480 + i * 90, .18, "sine", .2, 0, 820 + i * 110);
@@ -59,7 +61,9 @@ function add(ing, from) {
     piece.classList.remove("pending");
     sfx.plop();
     burst(to.x, to.y, ["💧"], { n: 5, spread: 60, up: true, size: 18, dur: 600 });
-    if (!pot.busy) replay(pot.area, "landed", 450);
+    if (pot.busy || scene !== "cook") return;
+    replay(pot.area, "landed", 450);
+    if (ing.cat === "magic") { const line = potReact(ing.id); if (items.length < MAX) { say(ing.emoji + " " + line); speak([ing.name + "！", line]); } }
   }, reduceMotion ? 0 : 480);
 
   const btn = buttons[ing.id];
@@ -72,8 +76,8 @@ function react(ing, count) {
   const isFull = items.length >= MAX;
   const word = count === 1 ? ing.name + "！ " + ing.onoma
     : count === MAX ? ing.name + "だらけー！" : ing.name + "、" + ["もういっこ！", "もっともっと！", "まだいれるの！？"][count - 2];
-  say(isFull ? ing.emoji + " おなべ いっぱい！ まぜまぜしよう！" : ing.emoji + " " + word);
-  speak(isFull ? [word, "いっぱいに なったよ。まぜまぜしよう！"] : word);
+  if (ing.cat === "magic" && !isFull) say(ing.emoji + " " + ing.name + "だ！"); else say(isFull ? ing.emoji + " おなべ いっぱい！ まぜまぜしよう！" : ing.emoji + " " + word);
+  if (ing.cat !== "magic" || isFull) speak(isFull ? [word, "いっぱいに なったよ。まぜまぜしよう！"] : word);
   if (wish.includes(ing)) {
     guest.face("heart", "open", 1800); guest.play("jump");
     const c = center($("guest")); burst(c.x, c.y, ["💛", "🧡"], { n: 7, spread: 80, up: true, size: 24 });
@@ -82,7 +86,9 @@ function react(ing, count) {
 }
 function full(ing) {
   /* 「まぜまぜ」のボタンに気づかなくても、押しつづければ先に進む */
-  if (++fullTaps >= 3) { say("もう まぜちゃうよー！"); startStir(); return; }
+  if (tapGap > 400) fullTaps++;
+  /* 落ち着いて3回、または連打のまま3秒たったら進む */
+  if (fullTaps >= 3 || Date.now() - fullSince > 3000) { say("もう まぜちゃうよー！"); startStir(); return; }
   const line = L.FULL_LINES[fullCount++ % L.FULL_LINES.length];
   say("🙅 " + line); speakThrottled(line);
   replay(pot.area, "full-shake", 560); potFace("scared", 900);
@@ -101,6 +107,7 @@ function clear() {
   flights.forEach(f => { f.cancelled = true; }); flights.clear();
   items = []; fullTaps = 0;
   inPot.replaceChildren();
+  resetPotLook();
 }
 function refresh() {
   const some = items.length > 0, dish = some ? decideDish(items) : null;
@@ -156,21 +163,24 @@ function leap() {
 function stir(dish) {
   return new Promise(resolve => {
     const spoon = $("spoon"), hand = $("hand"), meter = $("meter"), pieces = [...inPot.children];
-    let progress = 0, angle = 0, speed = 0, lastInput = performance.now(), before = lastInput, soundAt = 0, stage = 0, last = null;
+    let progress = 0, angle = 0, speed = 0, lastInput = performance.now(), before = lastInput, soundAt = 0, stage = 0;
+    const fingers = new Map();   /* 手のひらや2本目の指が触れても、それぞれ別に数える */
     scene = "stir"; app.dataset.scene = "stir";
     meter.replaceChildren(...Array.from({ length: 5 }, () => { const s = document.createElement("i"); s.textContent = "⭐"; return s; }));
     say("🥄 ぐるぐる まぜて！"); speak("ぐるぐる まぜてね！");
     potFace("laugh");
 
     const push = amount => { lastInput = performance.now(); hand.classList.remove("show"); speed = Math.min(15, speed + amount); };
-    const down = e => { last = { id: e.pointerId, x: e.clientX, y: e.clientY }; push(4.5); sfx.stir(progress); };
+    const down = e => { fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); push(4.5); sfx.stir(progress); };
     const moveTo = e => {
-      if (!last || last.id !== e.pointerId) return;
+      const last = fingers.get(e.pointerId);
+      if (!last) return;
       const c = center(pot.area), d = Math.hypot(e.clientX - last.x, e.clientY - last.y);
+      if (d < 9) return;   /* 置いただけの指のふるえは「まぜた」に数えない */
       last.x = e.clientX; last.y = e.clientY;
       push(d / c.w * 6);
     };
-    const up = e => { if (last && last.id === e.pointerId) last = null; };
+    const up = e => fingers.delete(e.pointerId);
     const key = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); push(4.5); } };
     const on = [["pointerdown", down], ["pointermove", moveTo], ["pointerup", up], ["pointercancel", up], ["keydown", key]];
     on.forEach(([t, h]) => document.addEventListener(t, h));
@@ -182,6 +192,11 @@ function stir(dish) {
       [.78, () => { const l = dish.fail ? "くんくん… へんな におい！" : "くんくん… いい におい！"; say(l); speak(l); potFace(dish.fail ? "scared" : "laugh"); }]
     ];
     function frame(now) {
+      try { if (step(now)) return; } catch (err) { console.error(err); progress = Math.min(1, progress + .01); }
+      requestAnimationFrame(frame);
+    }
+    /* 1コマぶん。終わったら true */
+    function step(now) {
       /* 裏に回っていた間のぶんで一気に進まないように、1コマの長さに上限 */
       const dt = Math.min(.05, (now - before) / 1000); before = now;
       const idle = now - lastInput > 1300;
@@ -202,11 +217,12 @@ function stir(dish) {
       [...meter.children].forEach((s, i) => { if (progress > (i + .5) / 5 && !s.className) { s.className = "on"; sfx.clink(); } });
       if (speed > .8 && now - soundAt > Math.max(120, 420 - speed * 26)) { soundAt = now; sfx.stir(progress); if (Math.random() < .4) sfx.bubble(); }
       if (stage < stages.length && progress >= stages[stage][0]) stages[stage++][1]();
-      if (progress < 1) { requestAnimationFrame(frame); return; }
+      if (progress < 1) return false;
       on.forEach(([t, h]) => document.removeEventListener(t, h));
       hand.classList.remove("show");
       pot.area.style.removeProperty("--tilt");
       resolve();
+      return true;
     }
     requestAnimationFrame(frame);
   });
@@ -215,12 +231,11 @@ function stir(dish) {
 /* ---------- はじめる ---------- */
 /* おきゃくさんを迎えて、まぜ終わったら料理を返す */
 export function cook(friendInfo) {
-  scene = "cook"; app.dataset.scene = "cook";
+  scene = "cook"; app.dataset.scene = "cook"; openedAt = Date.now();
   $("scene").hidden = true;
   clear(); calmPot(); potFace("smile"); pot.area.classList.remove("done");
   /* ときどき2つおねがいする。その2つだけ入れると、ひみつの料理になる */
-  const pairs = RECIPES.filter(r => r.needs.length === 2);
-  wish = Math.random() < .35 ? draw(pairs).needs.map(find) : [find(pick(friendInfo.likes))];
+  wish = Math.random() < .35 ? draw(PAIRS).needs.map(find) : [find(pick(friendInfo.likes))];
   guest = createFriend(friendInfo.id);
   $("guestBody").replaceChildren(guest.el);
   $("wish").replaceChildren(...wish.map(w => { const s = document.createElement("span"); s.textContent = w.emoji; return s; }));

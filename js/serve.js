@@ -3,8 +3,9 @@
 import * as L from "./lines.js";
 import { dishHTML } from "./dish.js";
 import { GAGS, runGag, FAIL_FINALES, HAPPY_FINALES } from "./gags.js";
+import { findCombo } from "./combos.js";
 import { sfx, speak, speakThrottled } from "./sound.js";
-import { $, draw, pick, wait, onTap, replay, center, fx, burst, rain, smoke, vibrate } from "./util.js";
+import { $, draw, pick, wait, onTap, replay, center, fx, burst, rain, smoke, vibrate, stillMashing } from "./util.js";
 
 const app = $("app"), scene = $("scene"), stage = $("stage"), dishEl = $("dish"), lid = $("lid"), next = $("nextBtn");
 const title = $("dishName"), talk = $("talk");
@@ -24,7 +25,7 @@ function sayBig(text, cls = "") {
 function tap(hint) {
   return new Promise(resolve => {
     let timer = 0;
-    const arm = n => { timer = setTimeout(() => { hint(n); arm(n + 1); }, n ? 9000 : 4500); };
+    const arm = n => { timer = setTimeout(() => { hint(n); if (n < 2) arm(n + 1); }, n ? 9000 : 4500); };
     arm(0);
     onTouch = e => { clearTimeout(timer); onTouch = null; resolve(e); };
   });
@@ -136,8 +137,17 @@ export async function serve({ dish, friend, wished }) {
     await runGag(x.id, friend, n);
   }
 
-  /* ---- しあげ ---- */
+  /* ---- 組み合わせの大事件 ---- */
   dishEl.classList.add("empty"); title.textContent = "";
+  const combo = findCombo(items);
+  if (combo) {
+    await wait(250);
+    sayBig("✨ " + combo.line); speak(combo.line);
+    vibrate([30, 40, 60]);
+    try { await combo.run(friend); } catch (err) { console.error(combo.needs, err); }
+  }
+
+  /* ---- しあげ ---- */
   const end = dish.fail ? draw(L.FAIL_EAT_REACTIONS) : draw(dish.drink ? L.SUCCESS_DRINK_REACTIONS : L.SUCCESS_EAT_REACTIONS);
   if (thanks) {
     sayBig("💛 ありがとう！ だいすき！"); speakAs(["ありがとう！", "だいすき！"]);
@@ -148,21 +158,21 @@ export async function serve({ dish, friend, wished }) {
 
   /* ---- もういっかい。おきゃくさんをつつくと、変身した姿のまま反応する ---- */
   next.hidden = false; replay(next, "enter", 500);
-  let playing = false;
+  let playing = null;
   await new Promise(done => {
-    finish = done;
     const invite = () => { speak("もういっかい つくる？"); replay(next, "look", 900); };
     let t = setTimeout(invite, 9000);
     onTouch = async () => {
       clearTimeout(t); t = setTimeout(invite, 12000);
       if (playing) return;
-      playing = true;
       const x = pick(items), gag = GAGS[x.id];
       sayBig(x.emoji + " " + gag.line); speakThrottled(gag.line, { ...voice, ...gag.voice });
-      await runGag(x.id, friend, Math.min(3, seen[x.id] || 1));
-      playing = false;
+      playing = runGag(x.id, friend, Math.min(3, seen[x.id] || 1));
+      await playing;
+      playing = null;
     };
-    finish = () => { clearTimeout(t); onTouch = null; finish = null; done(); };
+    /* つついた時の演出の途中なら、少しだけ待ってから次へ */
+    finish = async () => { clearTimeout(t); onTouch = null; finish = null; next.hidden = true; if (playing) await Promise.race([playing, wait(1500)]); done(); };
   });
 }
 
@@ -173,7 +183,7 @@ export function initServe() {
   onTap(next, e => {
     e.stopPropagation();
     /* 連打の勢いで、出た瞬間のボタンを押してしまわないように */
-    if (!finish || Date.now() - shownAt < 700) return;
+    if (!finish || stillMashing(shownAt, 4000)) return;
     sfx.up(); finish();
   });
 }

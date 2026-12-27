@@ -25,6 +25,7 @@ export async function open(opt = {}) {
   await page.route(/googleapis|gstatic/, r => r.abort());
   await page.route(/apple-touch-icon/, r => r.fulfill({ status: 200, body: "" }));
   await page.goto(url);
+  await page.waitForTimeout(600);
   return { browser, page, errors };
 }
 export const scene = page => page.getAttribute("#app", "data-scene");
@@ -41,7 +42,7 @@ if (process.argv[1] === import.meta.filename) {
   for (const viewport of [{ width: 390, height: 780 }, { width: 1180, height: 820 }]) {
     const { browser, page, errors } = await open({ viewport });
     const cdp = await page.context().newCDPSession(page), end = Date.now() + seconds * 1000;
-    let rounds = 0, prev = "", lastChange = Date.now(), slowest = 0;
+    let scenes = 0, rounds = 0, prev = "", lastChange = Date.now(), slowest = 0;
     const send = (type, pts) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: pts });
     while (Date.now() < end) {
       const x = Math.random() * viewport.width, y = Math.random() * viewport.height;
@@ -50,10 +51,11 @@ if (process.argv[1] === import.meta.filename) {
       await send("touchEnd", []);
       await page.waitForTimeout(Math.random() * 260);
       const s = await scene(page);
-      if (s !== prev) { if (s === "cook" && prev) rounds++; slowest = Math.max(slowest, Date.now() - lastChange); lastChange = Date.now(); prev = s; }
+      if (s !== prev) { if (s === "cook" && prev) rounds++; scenes++; slowest = Math.max(slowest, Date.now() - lastChange); lastChange = Date.now(); prev = s; }
     }
+    slowest = Math.max(slowest, Date.now() - lastChange);
     const left = await page.evaluate(() => document.getElementById("fx").childElementCount);
-    console.log(viewport.width, "周回:", rounds, "同じ場面の最長(秒):", Math.round(slowest / 1000), "残った飛ぶもの:", left, "エラー:", errors);
+    console.log(viewport.width, "周回:", rounds, "場面の切りかわり:", scenes, "同じ場面の最長(秒):", Math.round(slowest / 1000), "残った飛ぶもの:", left, "エラー:", errors);
     await browser.close();
     if (errors.length) process.exitCode = 1;
   }

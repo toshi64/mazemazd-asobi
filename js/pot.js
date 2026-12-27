@@ -29,6 +29,29 @@ export function sleepPot(on) {
   potFace(on ? "sleep" : "smile");
   return true;
 }
+/* ふしぎなものを入れられた時の、おなべの変化。
+   [ことば, ずっと残る見た目, しばらくの動き, 顔, 音] */
+const MAGIC_REACTIONS = {
+  hoshi: ["きんぴかに なっちゃった！", "p-gold", "", "laugh", sfx.sparkle], tougarashi: ["あちちちち！ からーい！", "p-red", "p-shiver", "scared", sfx.up],
+  fuusen: ["ふわふわ ういちゃうよー！", "p-pink", "p-float", "open", sfx.whoosh], kutsushita: ["くっさーい！ やめてー！", "p-brown", "", "dizzy", sfx.weird],
+  obake: ["すけすけに なっちゃった！", "p-ghost", "p-float", "scared", sfx.fall], robot: ["ウィーン ガシャン！", "p-grey", "p-shiver", "open", sfx.zap],
+  koori: ["さむいさむい！ ぶるぶる！", "p-blue", "p-shiver", "scared", sfx.crack], kyouryu: ["がおーっ！ つよいぞー！", "p-green", "", "open", sfx.roar],
+  rocket: ["ごごごご！ とんじゃうー！", "p-grey", "p-float", "open", sfx.whoosh], kaminari: ["びりびりびりー！", "p-gold", "p-shiver", "dizzy", sfx.zap],
+  tane: ["ぽかぽか いいきもち！", "p-gold", "", "laugh", sfx.sparkle], onpu: ["るんるん おどっちゃう！", "p-purple", "p-float", "laugh", sfx.tune],
+  unchi: ["うわあ！ うんち いれたー！？", "p-brown", "", "scared", sfx.fart], ari: ["こちょこちょ くすぐったい！", "", "p-shiver", "laugh", () => sfx.giggle(true)],
+  niji: ["なないろ おなべだー！", "p-rainbow", "", "laugh", sfx.sparkle], tako: ["くねくね ぬるぬるー！", "p-pink", "p-float", "dizzy", sfx.splash]
+};
+const LOOKS = Object.values(MAGIC_REACTIONS).flatMap(r => [r[1], r[2]]).filter(Boolean);
+let moveTimer = 0;
+export function resetPotLook() { clearTimeout(moveTimer); area.classList.remove(...LOOKS); }
+export function potReact(id) {
+  const [line, look, motion, face, sound] = MAGIC_REACTIONS[id];
+  resetPotLook();
+  if (look) area.classList.add(look);
+  if (motion) { area.classList.add(motion); moveTimer = setTimeout(() => area.classList.remove(motion), 2200); }
+  potFace(face, 2200); sound();
+  return line;
+}
 function cool() {
   area.classList.remove("heating");
   area.style.removeProperty("--heat");
@@ -51,7 +74,7 @@ function tickle() {
 
 /* game: { items(), clear(), say(text), refresh() } */
 export function initPot(game) {
-  async function flee() {
+  const flee = () => act(async () => {
     pot.busy = "flee"; cool(); holdThrottle();
     const line = draw(L.POT_FLEE_LINES), dir = Math.random() < .5 ? "left" : "right";
     game.say(line); speak(line); potFace("scared");
@@ -70,9 +93,8 @@ export function initPot(game) {
     [523, 659, 784].forEach((n, i) => tone(n, .25, "triangle", .16, i * .16, n * 1.26));
     await wait(1180);
     area.classList.remove("return-" + dir);
-    done();
-  }
-  async function spill() {
+  });
+  const spill = () => act(async () => {
     pot.busy = "spill"; cool(); holdThrottle();
     const line = draw(L.POT_SPILL_LINES), c = center(area);
     game.say(line); speak(line); potFace("scared");
@@ -85,9 +107,8 @@ export function initPot(game) {
     await wait(1100);
     area.classList.remove("spill-tip");
     replay(area, "landed");
-    done();
-  }
-  async function explode() {
+  });
+  const explode = () => act(async () => {
     pot.busy = "boom"; cool(); holdThrottle();
     const pieces = game.items().map(x => x.emoji), line = draw(L.POT_EXPLODE_LINES), c = center(area);
     game.clear(); game.refresh();
@@ -122,6 +143,11 @@ export function initPot(game) {
     const back = draw(L.POT_REFORM_LINES);
     game.say(back); speak(back); sfx.pop(); potFace("dizzy", 2200); vibrate(35);
     await wait(730);
+  });
+  /* 途中で何かあっても、おなべは必ず元に戻る */
+  async function act(run) {
+    try { await run(); } catch (err) { console.error(err); }
+    area.classList.remove("away", "exploded", "spill-tip", "flee-left", "flee-right", "return-left", "return-right");
     done();
   }
   function done() { pot.busy = null; calmPot(); game.refresh(); }

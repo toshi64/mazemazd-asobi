@@ -33,6 +33,13 @@ export function onTap(el, fn) {
     if (!e.repeat) fn(e);
   });
 }
+/* 直前のタップからの間。夢中の連打が、次の画面のボタンまで押してしまうのを見分ける */
+let lastDown = 0;
+export let tapGap = Infinity;
+document.addEventListener("pointerdown", () => { const now = Date.now(); tapGap = now - lastDown; lastDown = now; }, true);
+/* 画面が出てから落ち着くまでの間かどうか。連打しつづけても limit ミリ秒で受け付ける */
+export const stillMashing = (since, limit) => { const t = Date.now() - since; return t < 350 || (tapGap < 450 && t < limit); };
+
 /* アニメーションのやり直し */
 export function replay(el, cls, ms = 700) {
   el.classList.remove(cls);

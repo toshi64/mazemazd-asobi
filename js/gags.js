@@ -2,11 +2,12 @@
    何度か遊ぶうちに「にんじんは うさぎの耳」と覚えられる。
    n は、その料理で同じものを食べた何回目か（2回目からは、もっとすごくなる） */
 import { sfx, noise, tone } from "./sound.js";
+import { setFur } from "./friend.js";
 import { burst, rain, smoke, fx, wait, pick, replay, reduceMotion, $ } from "./util.js";
 
 const at = f => f.mouthPoint();
 const head = f => { const p = at(f); return { x: p.x, y: p.y - p.w * .55, w: p.w }; };
-const shakeScreen = () => { if (!reduceMotion) replay($("app"), "quake", 700); };
+const shakeScreen = () => { if (!reduceMotion) replay($("scene"), "quake", 700); };
 const ears = n => {
   const h = 84 + n * 26;
   return `<g class="hat" style="transform-origin:120px 60px">${[-1, 1].map(s =>
@@ -76,7 +77,7 @@ export const GAGS = {
       const old = f.el.querySelectorAll(".clone").length;
       if (old >= 6) break;
       const c = document.createElement("div"); c.className = "clone";
-      c.style.setProperty("--fur", pick(["#b48ae0", "#8fb4f0", "#f0a0c8"]));
+      setFur(c, pick(["#b48ae0", "#8fb4f0", "#f0a0c8"]));
       c.style.left = [-8, 108, -30, 130, 14, 86][old] + "%";
       c.append(f.el.querySelector("svg").cloneNode(true)); f.el.append(c); sfx.pop(); await wait(160);
     }

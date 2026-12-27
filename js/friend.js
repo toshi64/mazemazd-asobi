@@ -6,7 +6,15 @@ const INK = "#43302a";
 const circ = (x, y, r, f, extra = "") => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${extra}/>`;
 const ell = (x, y, rx, ry, f, extra = "") => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" ${extra}/>`;
 const path = (d, f = "none", extra = "") => `<path d="${d}" fill="${f}" ${extra}/>`;
-const FUR = "var(--fur)", DARK = "color-mix(in srgb,var(--fur),#3a2418 22%)", LITE = "color-mix(in srgb,var(--fur),#fff 62%)";
+const FUR = "var(--fur)", DARK = "var(--fur-dark)", LITE = "var(--fur-lite)";
+/* 影と明るい部分の色も一緒に決める（color-mix が使えない古い iPad でも同じ見た目に） */
+export function setFur(el, hex) {
+  const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  const mix = (to, k) => "rgb(" + c.map((v, i) => Math.round(v * (1 - k) + to[i] * k)).join(",") + ")";
+  el.style.setProperty("--fur", hex);
+  el.style.setProperty("--fur-dark", mix([58, 36, 24], .22));
+  el.style.setProperty("--fur-lite", mix([255, 255, 255], .62));
+}
 const both = (fn) => fn(1) + `<g transform="translate(240 0) scale(-1 1)">${fn(-1)}</g>`;
 
 /* fur: からだの色 / back: 顔のうしろ / front: 顔の上 / eyeY: 目の高さ / muzzle: 口まわりの白 */
@@ -95,21 +103,22 @@ export function friendSVG(id) {
 }
 
 /* 動き。transform の列だけ書けば増やせる */
+const mid = (deg, more = "") => `translateY(-38%) rotate(${deg}deg) ${more} translateY(38%)`;   /* からだの真ん中で回る */
 const MOVES = {
   jump:    [900, ["translateY(0) scale(1.08,.88)", "translateY(-28%) scale(.94,1.08)", "translateY(0) scale(1.1,.86)", "translateY(-12%)", "none"]],
-  bigjump: [1200, ["scale(1.15,.75)", "translateY(-70%) scale(.9,1.12)", "translateY(-70%) rotate(180deg)", "translateY(0) rotate(360deg) scale(1.2,.7)", "rotate(360deg)"]],
+  bigjump: [1200, ["scale(1.15,.75)", "translateY(-55%) " + mid(0, "scale(.9,1.12)"), "translateY(-60%) " + mid(180), "translateY(-20%) " + mid(360), "scale(1.2,.7)", "none"]],
   nod:     [420, ["none", "translateY(4%) scale(1.04,.95)", "none"]],
   chew:    [620, ["none", "scale(1.05,.95)", "scale(.97,1.03)", "scale(1.05,.95)", "scale(.97,1.03)", "none"]],
   shake:   [700, ["none", "translateX(-5%) rotate(-5deg)", "translateX(5%) rotate(5deg)", "translateX(-5%) rotate(-5deg)", "translateX(5%) rotate(5deg)", "none"]],
   shiver:  [1100, Array.from({ length: 22 }, (_, i) => `translateX(${i % 2 ? 2.2 : -2.2}%)`).concat("none")],
-  spin:    [1100, ["rotate(0)", "rotate(360deg) scale(1.1)", "rotate(720deg)"]],
-  slip:    [1500, ["none", "translate(12%,-10%) rotate(-24deg)", "translate(-8%,24%) rotate(94deg)", "translate(-8%,24%) rotate(88deg)", "translate(-8%,24%) rotate(94deg)", "translateY(-10%) rotate(10deg)", "none"]],
+  spin:    [1100, [mid(0), mid(360, "scale(1.1)"), mid(720)]],
+  slip:    [1500, ["none", "translate(12%,-10%) rotate(-24deg)", "translate(-34%,-14%) rotate(92deg)", "translate(-34%,-14%) rotate(86deg)", "translate(-34%,-14%) rotate(92deg)", "translateY(-10%) rotate(10deg)", "none"]],
   stretch: [1300, ["none", "scale(.7,1.5)", "scale(1.4,.6)", "scale(.8,1.28)", "scale(1.12,.9)", "none"]],
-  faint:   [2000, ["none", "rotate(-10deg)", "rotate(12deg)", "translateY(16%) rotate(86deg)", "translateY(16%) rotate(90deg)", "translateY(16%) rotate(86deg)", "translateY(16%) rotate(90deg)", "none"]],
+  faint:   [2200, ["none", "rotate(-10deg)", "rotate(12deg)", "translate(-34%,-14%) rotate(84deg)", "translate(-34%,-14%) rotate(90deg)", "translate(-34%,-14%) rotate(86deg)", "translate(-34%,-14%) rotate(90deg)", "none"]],
   dance:   [2000, ["none", "translate(-8%,-6%) rotate(-12deg)", "none", "translate(8%,-6%) rotate(12deg)", "none", "translate(-8%,-6%) rotate(-12deg)", "none", "translate(8%,-6%) rotate(12deg)", "none"]],
   rocket:  [2300, ["none", "translateY(5%) scale(1.1,.85)", "translateY(5%) scale(1.1,.85)", "translateY(-320%) scale(.8,1.2)", "translateY(-320%)", "translateY(0) scale(1.25,.7)", "none"]],
   float:   [2600, ["none", "translate(-8%,-24%) rotate(-7deg)", "translate(9%,-40%) rotate(8deg)", "translate(-9%,-34%) rotate(-7deg)", "translate(4%,-14%)", "none"]],
-  fly:     [1400, ["none", "translateY(5%) scale(1.15,.8)", "translate(30%,-60%) rotate(40deg)", "translate(-34%,-40%) rotate(-60deg)", "translateY(-6%) rotate(-360deg)", "rotate(-360deg)"]],
+  fly:     [1500, ["none", "translateY(5%) scale(1.15,.8)", "translate(24%,-50%) " + mid(200), "translate(-28%,-34%) " + mid(480), "translate(12%,-20%) " + mid(620), mid(720)]],
   roar:    [1100, ["none", "scale(1.3) translateY(-4%)", "scale(1.3) translate(2%,-4%) rotate(2deg)", "scale(1.3) translate(-2%,-4%) rotate(-2deg)", "scale(1.3) translate(2%,-4%) rotate(2deg)", "none"]],
   zap:     [900, Array.from({ length: 14 }, (_, i) => `translateX(${i % 2 ? 3 : -3}%) scale(${i % 2 ? 1.06 : .96},${i % 2 ? .96 : 1.06})`).concat("none")]
 };
@@ -118,7 +127,7 @@ export function createFriend(id) {
   const info = FRIENDS.find(f => f.id === id), look = LOOKS[id];
   const el = document.createElement("div");
   el.className = "friend";
-  el.style.setProperty("--fur", look.fur);
+  setFur(el, look.fur);
   el.innerHTML = `<div class="f-size"><div class="f-move">${friendSVG(id)}</div></div>`;
   const move = el.querySelector(".f-move"), q = s => el.querySelector(s);
   let size = 1, stack = 0, faceTimer = 0;
@@ -138,7 +147,7 @@ export function createFriend(id) {
       move.animate(steps.map(transform => ({ transform })), { duration: dur, easing: "ease-in-out" });
       return wait(dur);
     },
-    color(c) { el.style.setProperty("--fur", c); },
+    color(c) { setFur(el, c); },
     addClass(c) { el.classList.add(c); },
     removeClass(c) { el.classList.remove(c); },
     hasClass: c => el.classList.contains(c),
@@ -155,6 +164,7 @@ export function createFriend(id) {
     onFace(html) { q(".face-gear").insertAdjacentHTML("beforeend", html); },
     mouthPoint() {
       const r = q("svg").getBoundingClientRect();
+      if (!r.width) return { x: innerWidth / 2, y: innerHeight * .4, w: 200 };
       return { x: r.left + r.width / 2, y: r.top + r.height * (MOUTH_AT + 4) / 300, w: r.width };
     }
   };
