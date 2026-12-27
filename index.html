@@ -294,10 +294,20 @@
     box-shadow:inset 0 0 0 10px var(--dot),0 6px 0 var(--shadow);
     display:grid;place-items:center;position:relative;
   }
-  .dish-emoji{font-size:calc(var(--plate)*.55);line-height:1;animation:dish-bounce 1.4s ease-in-out infinite}
-  @keyframes dish-bounce{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9px) rotate(3deg)}}
-  .dish-emoji.eaten{animation:none;transform:scale(.55);opacity:.85;transition:transform .5s,opacity .5s}
-  .dish-name{font-size:clamp(20px,5.6vw,28px);font-weight:900;line-height:1.3;margin:8px 0 2px}
+  .dish-visual{
+    width:calc(var(--plate)*.94);height:calc(var(--plate)*.94);
+    position:relative;display:grid;place-items:center;
+    animation:dish-bounce 1.4s ease-in-out infinite;
+  }
+  .dish-visual svg{width:100%;height:100%;display:block;overflow:visible}
+  .dish-visual .big-emoji{font-size:calc(var(--plate)*.55);line-height:1}
+  .dish-visual .garnish{
+    position:absolute;line-height:1;pointer-events:none;
+    filter:drop-shadow(0 3px 2px rgba(0,0,0,.18));
+  }
+  @keyframes dish-bounce{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+  .dish-visual.eaten{animation:none;transform:scale(.5) translateY(14px);opacity:.8;transition:transform .5s,opacity .5s}
+  .dish-name{font-size:clamp(20px,5.6vw,28px);font-weight:900;line-height:1.3;margin:8px 0 2px;text-wrap:balance}
   .taste{font-size:clamp(15px,4.2vw,17px);font-weight:700;line-height:1.6;margin:5px 2px 0}
   .used{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:11px}
   .used span{
@@ -367,11 +377,11 @@
     .ing .name{font-size:clamp(11.5px,3.4vw,15px)}
     .ing .check{width:26px;height:26px;font-size:15px;top:-8px;right:-5px}
     .cook-row{position:static;padding-top:0}
-    .cook-btn{padding:14px 16px;font-size:clamp(21px,5.6vw,26px)}
+    .cook-btn{padding:14px 10px;font-size:clamp(19px,5.1vw,25px);white-space:nowrap}
   }
 
   @media (prefers-reduced-motion: reduce){
-    .steam span,.in-pot .piece,.dish-emoji,.cook-btn.ready{animation:none}
+    .steam span,.in-pot .piece,.dish-visual,.cook-btn.ready{animation:none}
     .pot-area.cooking,.pot-area.cooking .spoon,.pot-area.cooking .in-pot .piece{animation:none}
     .pot-area.cooking .spoon{opacity:1}
     .result{animation:none}
@@ -436,7 +446,7 @@
     <div class="confetti" id="confetti" aria-hidden="true"></div>
     <p class="praise" id="praise">よくできました！</p>
     <div class="plate">
-      <div class="dish-emoji" id="dishEmoji">🍲</div>
+      <div class="dish-visual" id="dishEmoji" role="img" aria-label="できあがった お料理">🍲</div>
       <div class="hearts" id="hearts" aria-hidden="true"></div>
     </div>
     <p class="dish-name" id="dishName"></p>
@@ -710,7 +720,9 @@
         setBubble("おなべが いっぱいに なったよ！ まぜまぜしよう！");
         speak(ing.name + "。おなべが いっぱいに なったよ。まぜまぜしよう！");
       } else {
-        setBubble(ing.emoji + " " + ing.name + "、はいったよ！");
+        var preview = decideDish();
+        setBubble(ing.emoji + " " + ing.name + "、はいったよ！ " +
+                  preview.label + "に なりそう！");
         speak(ing.name);
       }
       render();
@@ -792,18 +804,16 @@
       inPot.appendChild(p);
     });
 
-    /* soup color = blend of what's inside */
+    /* surface color = blend of what's inside; juice stays vivid,
+       potage softens toward cream */
     if(selected.length){
-      var r=0,g=0,b=0;
-      selected.forEach(function(ing){ r+=ing.color[0]; g+=ing.color[1]; b+=ing.color[2]; });
-      var n = selected.length;
-      /* soften toward a creamy soup */
-      r = Math.round(r/n*.72 + 255*.28);
-      g = Math.round(g/n*.72 + 238*.28);
-      b = Math.round(b/n*.72 + 205*.28);
-      document.documentElement.style.setProperty("--soup", "rgb("+r+","+g+","+b+")");
+      var dish = decideDish();
+      var cream = dish.kind === "juice" ? 0.06
+        : dish.kind === "smoothie" ? 0.3
+        : dish.kind === "potage" ? 0.34 : 0.22;
+      document.documentElement.style.setProperty("--soup", blendColor(cream));
       potStatus.textContent = selected.length + "つ はいってるよ";
-      cookBtn.textContent = "🥄 まぜまぜ お料理する！";
+      cookBtn.textContent = dish.emoji + " まぜまぜ " + dish.label + "を つくる！";
       cookBtn.classList.add("ready");
       clearBtn.disabled = false;
     } else {
@@ -844,61 +854,252 @@
   function has(id){ return selected.some(function(s){ return s.id === id; }); }
   function countCat(cat){ return selected.filter(function(s){ return s.cat === cat; }).length; }
 
-  function decideDish(){
-    var veg = countCat("veg"), fruit = countCat("fruit");
-    var h = hashOf(selected);
-    var type, emoji;
+  /* 完成結果は食材の系統で決める:
+     くだものだけ → ジュース / くだもの＋ぎゅうにゅう・やさい → スムージー
+     やさいだけ → ポタージュ・シチュー / その他は組み合わせごとに */
+  var VEG_SOUP = {
+    kabocha:"ポタージュ", ninjin:"ポタージュ", tomato:"スープ",
+    corn:"ポタージュ", broccoli:"ポタージュ", potato:"ポタージュ",
+    onion:"スープ", kinoko:"シチュー"
+  };
+  var KIND_LABEL = {
+    juice:"ジュース", smoothie:"スムージー", potage:"ポタージュ",
+    stew:"シチュー", salad:"サラダ", omelette:"オムレツ",
+    gratin:"グラタン", fry:"いためもの", plate:"お料理", milk:"ホットミルク"
+  };
 
-    if(fruit >= 1 && veg === 0 && has("milk") && !has("tamago") && !has("cheese") && !has("sakana")){
-      type = fruit >= 2 ? "フルーツスムージー" : "ミルクシェイク"; emoji = "🥤";
-    } else if(fruit >= 2 && veg === 0 && !has("tamago") && !has("cheese") && !has("sakana")){
-      type = h % 2 ? "フルーツサラダ" : "フルーツポンチ"; emoji = h % 2 ? "🥗" : "🍧";
+  function namesPhrase(list){
+    var names = list.map(function(s){ return s.name; });
+    if(names.length === 1) return names[0];
+    if(names.length === 2) return names[0] + "と " + names[1];
+    return names[0] + "と " + names[1] + " たっぷり";
+  }
+
+  function decideDish(){
+    var veg = countCat("veg"), fruit = countCat("fruit"), other = countCat("other");
+    var h = hashOf(selected);
+    var kind, name, emoji = "🍲";
+    var onlyMilkOther = other === 1 && has("milk");
+
+    if(selected.length === 1){
+      var one = selected[0];
+      if(one.cat === "fruit"){
+        kind = "juice"; name = one.name + "ジュース"; emoji = "🥤";
+      } else if(one.cat === "veg"){
+        var soup = VEG_SOUP[one.id] || "ポタージュ";
+        kind = soup === "シチュー" ? "stew" : "potage";
+        name = one.name + soup; emoji = "🍲";
+      } else if(one.id === "milk"){
+        kind = "milk"; name = "あったか ホットミルク"; emoji = "🥛";
+      } else if(one.id === "tamago"){
+        kind = "plate"; name = "ふわふわ ゆでたまご"; emoji = "🥚";
+      } else if(one.id === "cheese"){
+        kind = "plate"; name = "とろとろ ちーず"; emoji = "🧀";
+      } else {
+        kind = "plate"; name = "ふっくら さかなソテー"; emoji = "🐟";
+      }
+    } else if(fruit >= 1 && veg === 0 && other === 0){
+      kind = "juice"; emoji = "🥤";
+      name = namesPhrase(selected) + "の ミックスジュース";
+    } else if(fruit >= 1 && veg === 0 && onlyMilkOther){
+      kind = "smoothie"; emoji = "🥤";
+      var fruitsOnly = selected.filter(function(s){ return s.cat === "fruit"; });
+      name = fruitsOnly.length === 1
+        ? fruitsOnly[0].name + "の ミルクスムージー"
+        : namesPhrase(fruitsOnly) + "の フルーツスムージー";
+    } else if(veg >= 1 && fruit === 0 && (other === 0 || onlyMilkOther)){
+      /* やさいだけ（＋ぎゅうにゅう）はポタージュ／シチュー */
+      var vegOnly = selected.filter(function(s){ return s.cat === "veg"; });
+      if(vegOnly.length === 1){
+        var s2 = VEG_SOUP[vegOnly[0].id] || "ポタージュ";
+        kind = s2 === "シチュー" ? "stew" : "potage";
+        name = vegOnly[0].name + (onlyMilkOther ? "の まろやか" + s2 : s2);
+      } else if(vegOnly.length === 2){
+        kind = "potage";
+        name = namesPhrase(vegOnly) + "の " + (onlyMilkOther ? "まろやかポタージュ" : "ポタージュ");
+      } else {
+        kind = h % 2 ? "stew" : "potage";
+        name = namesPhrase(vegOnly) + "の やさい" + (kind === "stew" ? "シチュー" : "ポタージュ");
+      }
+      emoji = "🍲";
+    } else if(fruit >= 1 && veg >= 1 && (other === 0 || onlyMilkOther)){
+      kind = "smoothie"; emoji = "🥤";
+      name = namesPhrase(selected.filter(function(s){ return s.cat !== "other"; })) +
+             "の にじいろスムージー";
     } else if(has("tamago") && has("cheese")){
-      type = "ふわとろオムレツ"; emoji = "🍳";
+      kind = "omelette"; emoji = "🍳";
+      name = veg >= 1 ? "やさいと ちーずの ふわとろオムレツ" : "ふわとろ ちーずオムレツ";
     } else if(has("tamago") && veg >= 1){
-      type = h % 2 ? "やさいオムレツ" : "やさいチャーハン"; emoji = h % 2 ? "🍳" : "🍚";
-    } else if(has("cheese") && (has("potato") || has("kabocha"))){
-      type = "とろーりグラタン"; emoji = "🥘";
+      kind = "omelette"; emoji = "🍳";
+      name = namesPhrase(selected.filter(function(s){ return s.cat === "veg"; })) + "の やさいオムレツ";
+    } else if(has("cheese") && (has("potato") || has("kabocha") || veg >= 2)){
+      kind = "gratin"; emoji = "🥘";
+      name = namesPhrase(selected.filter(function(s){ return s.cat === "veg"; })) + "の とろーりグラタン";
     } else if(has("sakana") && veg >= 1){
-      type = "さかなの やさいあんかけ"; emoji = "🍲";
+      kind = "stew"; emoji = "🍲";
+      name = "さかなと " + namesPhrase(selected.filter(function(s){ return s.cat === "veg"; })) + "の あんかけシチュー";
     } else if(has("sakana")){
-      type = "ふっくら さかなソテー"; emoji = "🍽️";
-    } else if(has("milk") && (has("kabocha") || has("corn") || has("potato"))){
-      type = "まろやかポタージュ"; emoji = "🍲";
-    } else if(veg >= 4){
-      type = h % 2 ? "やさいたっぷりカレー" : "やさいたっぷりスープ";
-      emoji = h % 2 ? "🍛" : "🍲";
-    } else if(fruit >= 1 && veg >= 1){
-      type = "にじいろサラダ"; emoji = "🥗";
-    } else if(selected.length === 1){
-      type = selected[0].cat === "fruit" ? "スペシャルデザート" : "スペシャルスープ";
-      emoji = selected[0].cat === "fruit" ? "🍮" : "🍲";
+      kind = "plate"; emoji = "🐟";
+      name = fruit >= 1 ? "さかなと くだものの にじいろサラダ" : "ふっくら さかなソテー";
+      if(fruit >= 1) kind = "salad";
+    } else if(fruit >= 1 && veg === 0){
+      kind = "salad"; emoji = "🥗";
+      name = namesPhrase(selected.filter(function(s){ return s.cat === "fruit"; })) + "の フルーツサラダ";
+    } else if(veg >= 1 && fruit >= 1){
+      kind = "salad"; emoji = "🥗";
+      name = "にじいろサラダ";
+    } else if(veg >= 1){
+      kind = h % 2 ? "fry" : "stew"; emoji = h % 2 ? "🍳" : "🍲";
+      name = namesPhrase(selected.filter(function(s){ return s.cat === "veg"; })) +
+             (kind === "fry" ? "の にこにこいためもの" : "の あったかシチュー");
     } else {
-      var options = [
-        {type:"あったかスープ", emoji:"🍲"},
-        {type:"まぜまぜサラダ", emoji:"🥗"},
-        {type:"ほくほく煮もの", emoji:"🍲"},
-        {type:"にこにこいためもの", emoji:"🍳"}
-      ];
-      var pick = options[h % options.length];
-      type = pick.type; emoji = pick.emoji;
+      kind = "plate"; emoji = selected[0].emoji;
+      name = namesPhrase(selected) + "の スペシャルお料理";
     }
 
-    var names = selected.map(function(s){ return s.name; });
-    var name;
-    if(names.length === 1) name = names[0] + "の " + type;
-    else if(names.length === 2) name = names[0] + "と " + names[1] + "の " + type;
-    else name = names[0] + "と " + names[1] + " たっぷりの " + type;
+    var drink = kind === "juice" || kind === "smoothie" || kind === "milk";
+    return {
+      name: name, kind: kind, emoji: emoji, hash: h,
+      label: KIND_LABEL[kind] || "お料理",
+      drink: drink,
+      verb: drink ? "のむ" : "たべる"
+    };
+  }
 
-    return { name: name, emoji: emoji, hash: h };
+  /* ---------- dish illustration (drawn to match the kind) ---------- */
+  function blendColor(cream){
+    var r=0,g=0,b=0,n=0;
+    selected.forEach(function(ing){
+      if(ing.id === "milk") return;
+      r+=ing.color[0]; g+=ing.color[1]; b+=ing.color[2]; n++;
+    });
+    if(!n){ r=250; g=240; b=220; n=1; }
+    r = Math.round(r/n*(1-cream) + 255*cream);
+    g = Math.round(g/n*(1-cream) + 244*cream);
+    b = Math.round(b/n*(1-cream) + 214*cream);
+    return "rgb(" + r + "," + g + "," + b + ")";
+  }
+  function shade(rgb, f){
+    var m = rgb.match(/\d+/g).map(Number);
+    return "rgb(" + m.map(function(v){ return Math.max(0, Math.min(255, Math.round(v*f))); }).join(",") + ")";
+  }
+  function garnishSpans(spots, size){
+    var html = "";
+    selected.slice(0, spots.length).forEach(function(ing, i){
+      html += '<span class="garnish" style="left:' + spots[i][0] + '%;top:' + spots[i][1] +
+              '%;font-size:' + size + 'px;transform:translate(-50%,-50%) rotate(' +
+              (i % 2 ? 10 : -10) + 'deg)">' + ing.emoji + '</span>';
+    });
+    return html;
+  }
+
+  function dishVisualHTML(dish){
+    var color, dark, light;
+    if(dish.kind === "juice" || dish.kind === "smoothie"){
+      color = blendColor(dish.kind === "smoothie" ? 0.34 : 0.08);
+      dark = shade(color, 0.82); light = shade(color, 1.12);
+      var swirl = dish.kind === "smoothie"
+        ? '<ellipse cx="100" cy="62" rx="34" ry="9" fill="rgba(255,255,255,.85)"/>' +
+          '<path d="M74 62 Q100 48 126 62 Q100 72 74 62Z" fill="rgba(255,255,255,.55)"/>'
+        : '<ellipse cx="100" cy="60" rx="36" ry="8" fill="' + light + '"/>';
+      return '<svg viewBox="0 0 200 200" aria-hidden="true">' +
+        /* straw */
+        '<path d="M118 58 L140 8 L154 12 L134 62Z" fill="#ff6b4a"/>' +
+        '<path d="M126 34 L142 38 M121 48 L137 52" stroke="#fff" stroke-width="5"/>' +
+        /* glass */
+        '<path d="M58 52 L68 168 Q70 182 86 182 L114 182 Q130 182 132 168 L142 52Z" fill="rgba(255,255,255,.45)"/>' +
+        /* juice inside */
+        '<path d="M63 66 L71 164 Q73 176 86 176 L114 176 Q127 176 129 164 L137 66Z" fill="' + color + '"/>' +
+        '<path d="M63 66 L71 164 Q73 176 86 176 L92 176 Q82 120 80 66Z" fill="rgba(255,255,255,.28)"/>' +
+        swirl +
+        /* bubbles */
+        '<circle cx="86" cy="140" r="6" fill="rgba(255,255,255,.65)"/>' +
+        '<circle cx="112" cy="118" r="4.5" fill="rgba(255,255,255,.65)"/>' +
+        '<circle cx="98" cy="96" r="3.5" fill="rgba(255,255,255,.7)"/>' +
+        '<circle cx="120" cy="152" r="3.5" fill="rgba(255,255,255,.55)"/>' +
+        /* rim */
+        '<ellipse cx="100" cy="52" rx="43" ry="10" fill="none" stroke="rgba(120,160,180,.75)" stroke-width="5"/>' +
+        '<path d="M58 52 L68 168 Q70 182 86 182 L114 182 Q130 182 132 168 L142 52" fill="none" stroke="rgba(120,160,180,.55)" stroke-width="4"/>' +
+        '</svg>' +
+        garnishSpans([[24,20],[80,14]], 40);
+    }
+    if(dish.kind === "milk"){
+      return '<svg viewBox="0 0 200 200" aria-hidden="true">' +
+        '<path d="M78 34 q8-12 0-24 M104 34 q8-12 0-24" fill="none" stroke="var(--sub)" stroke-width="6" stroke-linecap="round" opacity=".6"/>' +
+        '<path d="M142 92 q34 4 30 30 q-4 24-32 24" fill="none" stroke="#7fb3d9" stroke-width="13"/>' +
+        '<path d="M52 62 L58 158 Q60 176 80 176 L122 176 Q142 176 144 158 L150 62Z" fill="#a8d4f0"/>' +
+        '<ellipse cx="101" cy="62" rx="49" ry="13" fill="#fff8ec"/>' +
+        '<ellipse cx="101" cy="62" rx="49" ry="13" fill="none" stroke="#7fb3d9" stroke-width="5"/>' +
+        '<circle cx="84" cy="118" r="6" fill="#43302a"/><circle cx="118" cy="118" r="6" fill="#43302a"/>' +
+        '<path d="M92 132 Q101 141 110 132" fill="none" stroke="#43302a" stroke-width="5" stroke-linecap="round"/>' +
+        '</svg>';
+    }
+    if(dish.kind === "potage" || dish.kind === "stew" || dish.kind === "salad"){
+      color = dish.kind === "salad" ? "#bfe8b0" : blendColor(dish.kind === "potage" ? 0.38 : 0.16);
+      dark = shade(color, 0.8);
+      var bowl = dish.kind === "salad" ? "#7ec850" : "#ff8a5c";
+      var bowlDark = dish.kind === "salad" ? "#5da83a" : "#e56b3d";
+      return '<svg viewBox="0 0 200 200" aria-hidden="true">' +
+        '<path d="M72 40 q9-13 0-26 M104 40 q9-13 0-26 M134 40 q9-13 0-26" fill="none" stroke="var(--sub)" stroke-width="6" stroke-linecap="round" opacity=".55"/>' +
+        '<path d="M22 88 L178 88 Q172 158 118 172 L82 172 Q28 158 22 88Z" fill="' + bowl + '"/>' +
+        '<path d="M22 88 L178 88 Q176 112 162 130 L38 130 Q24 112 22 88Z" fill="' + bowlDark + '" opacity=".45"/>' +
+        '<ellipse cx="100" cy="88" rx="78" ry="20" fill="' + color + '"/>' +
+        '<ellipse cx="100" cy="88" rx="78" ry="20" fill="none" stroke="' + dark + '" stroke-width="4" opacity=".5"/>' +
+        '<path d="M58 84 Q84 74 104 84 Q84 92 58 84Z" fill="rgba(255,255,255,.5)"/>' +
+        '<rect x="66" y="172" width="68" height="12" rx="6" fill="' + bowlDark + '"/>' +
+        '</svg>' +
+        garnishSpans([[34,36],[52,30],[68,37],[44,42],[60,43]], 34);
+    }
+    if(dish.kind === "omelette" || dish.kind === "fry"){
+      return '<svg viewBox="0 0 200 200" aria-hidden="true">' +
+        '<ellipse cx="100" cy="118" rx="86" ry="46" fill="var(--card)"/>' +
+        '<ellipse cx="100" cy="118" rx="86" ry="46" fill="none" stroke="var(--dot)" stroke-width="8"/>' +
+        '<path d="M38 118 Q42 66 100 62 Q158 66 162 118 Q100 140 38 118Z" fill="#ffc93c"/>' +
+        '<path d="M52 104 Q70 76 104 74" fill="none" stroke="#ffe08a" stroke-width="10" stroke-linecap="round"/>' +
+        '<path d="M72 44 q8-11 0-22 M108 44 q8-11 0-22" fill="none" stroke="var(--sub)" stroke-width="6" stroke-linecap="round" opacity=".55"/>' +
+        '</svg>' +
+        garnishSpans([[36,44],[56,36],[72,46]], 32);
+    }
+    if(dish.kind === "gratin"){
+      color = blendColor(0.3); dark = shade(color, 0.82);
+      return '<svg viewBox="0 0 200 200" aria-hidden="true">' +
+        '<path d="M72 42 q9-13 0-26 M108 42 q9-13 0-26" fill="none" stroke="var(--sub)" stroke-width="6" stroke-linecap="round" opacity=".55"/>' +
+        '<ellipse cx="24" cy="104" rx="16" ry="10" fill="#c2542c"/>' +
+        '<ellipse cx="176" cy="104" rx="16" ry="10" fill="#c2542c"/>' +
+        '<path d="M28 92 L172 92 Q166 156 116 168 L84 168 Q34 156 28 92Z" fill="#e56b3d"/>' +
+        '<ellipse cx="100" cy="92" rx="72" ry="19" fill="#ffcf5c"/>' +
+        '<circle cx="66" cy="90" r="9" fill="#ffb703"/><circle cx="102" cy="84" r="11" fill="#ffb703"/>' +
+        '<circle cx="134" cy="92" r="8" fill="#f59e0b"/><circle cx="84" cy="98" r="6" fill="#f59e0b"/>' +
+        '</svg>' +
+        garnishSpans([[30,34],[70,30]], 34);
+    }
+    /* plate: single-item dishes and anything else */
+    return '<svg viewBox="0 0 200 200" aria-hidden="true">' +
+      '<ellipse cx="100" cy="128" rx="84" ry="42" fill="var(--card)"/>' +
+      '<ellipse cx="100" cy="128" rx="84" ry="42" fill="none" stroke="var(--dot)" stroke-width="8"/>' +
+      '<path d="M70 52 q8-11 0-22 M106 52 q8-11 0-22" fill="none" stroke="var(--sub)" stroke-width="6" stroke-linecap="round" opacity=".5"/>' +
+      '</svg>' +
+      '<span class="garnish" style="left:50%;top:46%;font-size:84px;transform:translate(-50%,-50%)">' +
+      dish.emoji + '</span>';
   }
 
   function tasteComment(dish){
     var a = selected[0];
     var b = selected[1];
+    var closing = {
+      juice: "ごくごく のめる、さわやかな ジュースだね！",
+      smoothie: "とろっと まろやかで、ごくごく のめちゃうね！",
+      milk: "あったかくて、ほっとする あじだね。",
+      potage: "あったかくて とろとろ、ほっぺが おちそうだね！",
+      stew: "ぐつぐつ にこんで、あじが しみしみだね！",
+      salad: "しゃきしゃき さっぱり、にじいろの おいしさだね！",
+      omelette: "ふわふわ とろとろ、たまごの いい においだね！",
+      gratin: "とろーり ちーずが のびて、あったかいね！",
+      fry: "じゅうじゅう いためて、こうばしい においだね！",
+      plate: "ひとくち たべたら、にこにこに なっちゃう おいしさだね！"
+    }[dish.kind] || "";
     if(!b){
-      return a.name + "の " + a.taste + " あじが ぎゅっと つまってるよ。" +
-             "ひとくち たべたら、にこにこに なっちゃう おいしさだね！";
+      return a.name + "の " + a.taste + " あじが ぎゅっと つまってるよ。" + closing;
     }
     var templates = [
       a.name + "の " + a.taste + " あじと、" + b.name + "の " + b.taste + " あじが なかよく まざって、とっても おいしいね！",
@@ -908,7 +1109,7 @@
     var extra = selected.length >= 3
       ? " ほかの ざいりょうも みんなで ちからを あわせてるよ！"
       : "";
-    return templates[dish.hash % templates.length] + extra;
+    return templates[dish.hash % templates.length] + extra + " " + closing;
   }
 
   var PRAISES = ["よくできました！", "すごい！ だいせいこう！", "てんさいシェフだね！", "わあ！ おいしそう！"];
@@ -956,11 +1157,12 @@
     }, 260);
     cookTimers.push(soundTimer);
 
+    var drink = decideDish().drink;
     cookTimers.push(setTimeout(function(){
-      setBubble("ぐつぐつ… ぐつぐつ…");
+      setBubble(drink ? "あわあわ… じゅーしーに なってきたよ！" : "ぐつぐつ… ぐつぐつ…");
     }, 1000));
     cookTimers.push(setTimeout(function(){
-      setBubble("いい においが してきたよ！");
+      setBubble(drink ? "あまい かおりが してきたよ！" : "いい においが してきたよ！");
       tone(784, .25, "triangle", .16);
       tone(988, .3, "triangle", .16, .16);
     }, 1900));
@@ -975,14 +1177,16 @@
     potArea.classList.remove("cooking");
     bubblesBox.innerHTML = "";
     cookBtn.disabled = false;
-    cookBtn.textContent = "🥄 まぜまぜ お料理する！";
     cookBtn.classList.add("ready");
 
     var dish = decideDish();
+    currentDish = dish;
+    cookBtn.textContent = dish.emoji + " まぜまぜ " + dish.label + "を つくる！";
     var praise = PRAISES[dish.hash % PRAISES.length];
     document.getElementById("praise").textContent = praise;
     var dishEmoji = document.getElementById("dishEmoji");
-    dishEmoji.textContent = dish.emoji;
+    dishEmoji.innerHTML = dishVisualHTML(dish);
+    dishEmoji.setAttribute("aria-label", dish.name + "の イラスト");
     dishEmoji.classList.remove("eaten");
     document.getElementById("dishName").textContent = dish.name;
     var tasteText = tasteComment(dish);
@@ -999,7 +1203,7 @@
     var eatBtn = document.getElementById("eatBtn");
     eaten = false;
     eatBtn.disabled = false;
-    eatBtn.textContent = "😋 たべる！";
+    eatBtn.textContent = dish.drink ? "😋 のむ！" : "😋 たべる！";
 
     /* confetti stars */
     var confetti = document.getElementById("confetti");
@@ -1024,6 +1228,7 @@
 
   /* ---------- eat / gochisousama / again ---------- */
   var eaten = false;
+  var currentDish = null;
 
   /* Close the modal and return to a fresh, empty pot for another round.
      keepSpeaking: the gochisousama line keeps playing after closing. */
@@ -1056,14 +1261,17 @@
       return;
     }
 
-    /* 「たべる！」: eating show, then the button becomes ごちそうさま */
+    /* 「たべる！／のむ！」: eating show, then the button becomes ごちそうさま */
     eaten = true;
     nomSound();
+    var drink = currentDish && currentDish.drink;
     var dishEmoji = document.getElementById("dishEmoji");
     dishEmoji.classList.add("eaten");
-    document.getElementById("praise").textContent = "ぱくぱく… おいしい！";
+    document.getElementById("praise").textContent =
+      drink ? "ごくごく… おいしい！" : "ぱくぱく… おいしい！";
     document.getElementById("taste").textContent =
-      "ぜんぶ たべちゃった！ 「ごちそうさま！」を おしてね。";
+      (drink ? "ぜんぶ のんじゃった！" : "ぜんぶ たべちゃった！") +
+      " 「ごちそうさま！」を おしてね。";
     eatBtn.textContent = "🙏 ごちそうさま！";
     eatBtn.focus();
 
@@ -1078,7 +1286,8 @@
       h.style.animationDelay = (i * 0.12) + "s";
       hearts.appendChild(h);
     }
-    speakAll(["ぱくぱく、おいしい！", "ぜんぶ たべちゃった！"]);
+    speakAll(drink ? ["ごくごく、おいしい！", "ぜんぶ のんじゃった！"]
+                   : ["ぱくぱく、おいしい！", "ぜんぶ たべちゃった！"]);
   });
 
   document.getElementById("againBtn").addEventListener("click", function(){
