@@ -198,23 +198,58 @@
   .pot-area.tickle-spin{animation:tickle-spin .7s ease-in-out}
   @keyframes tickle-spin{
     0%,100%{transform:rotate(0) scale(1,1)}
-    25%{transform:rotate(-11deg) scale(.95,1.05)}
-    55%{transform:rotate(10deg) scale(1.05,.95)}
-    80%{transform:rotate(-5deg)}
+    25%{transform:rotate(-17deg) scale(.93,1.08)}
+    55%{transform:rotate(16deg) scale(1.08,.93)}
+    80%{transform:rotate(-8deg)}
   }
   .pot-area.tickle-squish{animation:tickle-squish .65s ease-in-out}
   @keyframes tickle-squish{
     0%,100%{transform:scale(1,1)}
-    25%{transform:scale(1.14,.8)}
-    50%{transform:scale(.88,1.14)}
-    75%{transform:scale(1.07,.92)}
+    25%{transform:scale(1.2,.74)}
+    50%{transform:scale(.84,1.2)}
+    75%{transform:scale(1.1,.9)}
   }
   .pot-area.tickle-dodge{animation:tickle-dodge .6s ease-in-out}
   @keyframes tickle-dodge{
     0%,100%{transform:translateX(0) rotate(0)}
-    25%{transform:translateX(-34px) rotate(-5deg)}
-    55%{transform:translateX(30px) rotate(5deg)}
-    80%{transform:translateX(-12px) rotate(-2deg)}
+    25%{transform:translateX(-38px) rotate(-6deg)}
+    55%{transform:translateX(34px) rotate(6deg)}
+    80%{transform:translateX(-14px) rotate(-2deg)}
+  }
+  .pot-area.tickle-roll{animation:tickle-roll .75s ease-in-out}
+  @keyframes tickle-roll{
+    0%{transform:translateY(0) rotate(0)}
+    35%{transform:translateY(-30px) rotate(-180deg)}
+    70%{transform:translateY(0) rotate(-330deg) scale(1.05,.93)}
+    100%{transform:translateY(0) rotate(-360deg)}
+  }
+  /* 連打されると、ぱんぱんに膨らんで震える（爆発の前兆） */
+  .pot-area.heating{animation:heating .16s linear infinite;filter:saturate(1.5)}
+  @keyframes heating{
+    0%,100%{transform:translate(-3px,1px) rotate(-1.6deg) scale(calc(1 + var(--heat,0)))}
+    25%{transform:translate(3px,-2px) rotate(1.6deg) scale(calc(1 + var(--heat,0)))}
+    50%{transform:translate(-2px,-3px) rotate(-1deg) scale(calc(1.02 + var(--heat,0)))}
+    75%{transform:translate(2px,2px) rotate(1deg) scale(calc(1 + var(--heat,0)))}
+  }
+  /* 爆発してばらばらになった間は、おなべ本体は消えている */
+  .pot-area.exploded{opacity:0;pointer-events:none}
+  /* 破片が集まって元に戻る時のポップ */
+  .pot-area.reform{animation:reform .7s cubic-bezier(.2,1.7,.4,1)}
+  @keyframes reform{
+    0%{transform:scale(.25) rotate(-8deg)}
+    55%{transform:scale(1.14,.9) rotate(3deg)}
+    78%{transform:scale(.96,1.05) rotate(-1.5deg)}
+    100%{transform:scale(1,1) rotate(0)}
+  }
+  /* 爆発の破片・閃光 */
+  .shard{
+    position:fixed;z-index:31;pointer-events:none;
+    transform:translate(-50%,-50%);
+    filter:drop-shadow(0 4px 3px rgba(0,0,0,.25));
+  }
+  .boom-mark{
+    position:fixed;z-index:32;pointer-events:none;line-height:1;
+    transform:translate(-50%,-50%);
   }
   /* しつこく触ると画面の外へ逃げる（ぴょんぴょん跳ねながら） */
   .pot-area.flee-left{animation:flee-left .95s ease-in forwards}
@@ -402,6 +437,13 @@
   }
   @keyframes result-in{from{transform:scale(.7) translateY(30px);opacity:0}to{transform:scale(1);opacity:1}}
   .praise{font-size:clamp(24px,6.2vw,32px);font-weight:900;color:var(--accent);margin:0;line-height:1.25}
+  /* 食べた後のリアクションは、ぽんっと大きく出て目立たせる */
+  .praise.reaction-pop{animation:reaction-pop .55s cubic-bezier(.2,1.8,.4,1)}
+  @keyframes reaction-pop{
+    0%{transform:scale(.6) rotate(-3deg)}
+    55%{transform:scale(1.22) rotate(2deg)}
+    100%{transform:scale(1) rotate(0)}
+  }
   .plate{
     --plate:clamp(122px,25svh,190px);
     width:var(--plate);height:var(--plate);margin:10px auto 4px;border-radius:50%;
@@ -514,7 +556,9 @@
     .pot-area.landed,.in-pot .piece.new{animation:none}
     .pot-area.full-shake,.bubble.pop,.ing.nope{animation:none}
     .pot-area.tickle,.dish-visual.weird{animation:none}
-    .pot-area.tickle-hop,.pot-area.tickle-spin,.pot-area.tickle-squish,.pot-area.tickle-dodge{animation:none}
+    .pot-area.tickle-hop,.pot-area.tickle-spin,.pot-area.tickle-squish,.pot-area.tickle-dodge,.pot-area.tickle-roll{animation:none}
+    .pot-area.heating,.pot-area.reform{animation:none}
+    .shard,.boom-mark{display:none}
     .pot-area.flee-left,.pot-area.flee-right,.pot-area.return-left,.pot-area.return-right,.pot-area.spill-tip{animation:none}
     .puddle,.pot-burst{display:none}
     .splash{display:none}
@@ -630,6 +674,7 @@
   var cooking = false;
   var potFleeing = false;   /* おなべが画面外に逃げている間 */
   var potSpilling = false;  /* 中身がこぼれている最中 */
+  var potExploding = false; /* 連打で爆発して、破片が戻るのを待っている間 */
   var soundOn = true;
 
   var bubble = document.getElementById("bubble");
@@ -698,30 +743,61 @@
 
   function speak(text){ speakAll([text]); }
   /* Read several sentences in a row (queued one by one so long
-     comments are not cut off mid-way on iOS). */
+     comments are not cut off mid-way on iOS).
+     注意: cancel() の直後に speak() すると、iOSでは読み上げが
+     捨てられたり詰まったりする。割り込む時だけ、キャンセル後に
+     少し待ってから話す。何も話していない時は即座に話す
+     （タップのジェスチャ内で話し始めるため）。 */
+  var speechToken = 0;
+  var jaVoice = null;
+  function pickJaVoice(){
+    if(jaVoice || !("speechSynthesis" in window)) return;
+    var voices = window.speechSynthesis.getVoices();
+    for(var i=0;i<voices.length;i++){
+      if(voices[i].lang && voices[i].lang.indexOf("ja") === 0){ jaVoice = voices[i]; break; }
+    }
+  }
+  if("speechSynthesis" in window && window.speechSynthesis.addEventListener){
+    window.speechSynthesis.addEventListener("voiceschanged", pickJaVoice);
+  }
   function speakAll(parts){
     if(!soundOn || !("speechSynthesis" in window)) return;
+    var token = ++speechToken;
     try{
-      window.speechSynthesis.cancel();
-      var voice = null;
-      var voices = window.speechSynthesis.getVoices();
-      for(var i=0;i<voices.length;i++){
-        if(voices[i].lang && voices[i].lang.indexOf("ja") === 0){ voice = voices[i]; break; }
-      }
-      parts.forEach(function(text){
-        if(!text) return;
-        var u = new SpeechSynthesisUtterance(text);
-        u.lang = "ja-JP"; u.rate = 0.98; u.pitch = 1.15;
-        if(voice) u.voice = voice;
-        window.speechSynthesis.speak(u);
-      });
+      var synth = window.speechSynthesis;
+      var interrupting = synth.speaking || synth.pending;
+      if(interrupting) synth.cancel();
+      var start = function(){
+        if(token !== speechToken || !soundOn) return;
+        pickJaVoice();
+        parts.forEach(function(text){
+          if(!text) return;
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = "ja-JP"; u.rate = 0.98; u.pitch = 1.15;
+          if(jaVoice) u.voice = jaVoice;
+          synth.speak(u);
+        });
+      };
+      if(interrupting) setTimeout(start, 140);
+      else start();
     }catch(e){ /* voice is a bonus; never break play */ }
+  }
+  /* 連打のたびに読み上げを割り込ませると、声が途切れ途切れに
+     なっておかしく聞こえる。吹き出しは毎回出しつつ、声は
+     1秒ちょっとに1回までに間引く。 */
+  var lastPotSpeakAt = 0;
+  function speakThrottled(line){
+    var now = Date.now();
+    if(now - lastPotSpeakAt < 1150) return;
+    lastPotSpeakAt = now;
+    speak(line);
   }
   function splitSentences(text){
     var parts = text.match(/[^。！]+[。！]?/g) || [text];
     return parts.map(function(s){ return s.trim(); }).filter(function(s){ return s.length; });
   }
   function stopSpeaking(){
+    speechToken++;
     if("speechSynthesis" in window) window.speechSynthesis.cancel();
   }
 
@@ -834,7 +910,7 @@
 
   function toggle(ing, idx){
     if(cooking) return;
-    if(potFleeing || potSpilling){ blockedReaction(ing); return; }
+    if(potFleeing || potSpilling || potExploding){ blockedReaction(ing); return; }
     ctx(); /* unlock audio on first tap */
     if(isSelected(ing)){
       var spotIndex = 0;
@@ -904,7 +980,7 @@
     var line = FULL_LINES[fullCount % FULL_LINES.length];
     fullCount++;
     setBubble("🙅 " + line, true);
-    speak(line);
+    speakThrottled(line);
     potArea.classList.remove("shake", "full-shake", "landed");
     void potArea.offsetWidth;
     potArea.classList.add("full-shake");
@@ -984,11 +1060,15 @@
     "おなべが にげちゃった！ すこし まっててね",
     "おなべは おでかけちゅうだよ。まっててね！"
   ];
-  var TICKLE_ANIMS = ["tickle", "tickle-hop", "tickle-spin", "tickle-squish", "tickle-dodge"];
+  var TICKLE_ANIMS = ["tickle", "tickle-hop", "tickle-spin", "tickle-squish", "tickle-dodge", "tickle-roll"];
   var potStreak = 0;
   var potEmptyLimit = 5, potFilledLimit = 5;
   var potStreakTimer = null, potAnimTimer = null;
   var lastPotLine = "", lastTickleAnim = "", fleeDir = "left";
+  /* 連打（隠しコマンド）の計測: 短い間隔のタップが続いた回数 */
+  var rapidCount = 0, lastPotTapAt = 0, heatingTimer = null;
+  var RAPID_INTERVAL_MS = 270;  /* これより速い間隔を「連打」とみなす */
+  var RAPID_EXPLODE_AT = 9;     /* 連打が9回続く（合計10タップ）と爆発 */
 
   function rollPotLimits(){
     potEmptyLimit = 4 + Math.floor(Math.random() * 4);   /* 4〜7回で逃げる */
@@ -997,26 +1077,42 @@
   rollPotLimits();
   function resetPotStreak(){
     potStreak = 0;
+    rapidCount = 0;
+    lastPotTapAt = 0;
+    potArea.classList.remove("heating");
+    potArea.style.removeProperty("--heat");
     rollPotLimits();
     clearTimeout(potStreakTimer);
   }
-  function pickLine(pool){
-    var line = pool[Math.floor(Math.random() * pool.length)];
-    if(pool.length > 1 && line === lastPotLine){
-      line = pool[(pool.indexOf(line) + 1) % pool.length];
+  /* ランダム選択だと同じセリフ・動きが続いて「増えてない」ように
+     見えるので、プール内を一巡するまで繰り返さないシャッフル方式 */
+  var shuffleBags = new Map();
+  function pickFromBag(pool, lastValue){
+    var bag = shuffleBags.get(pool);
+    if(!bag || !bag.length){
+      bag = pool.slice();
+      for(var i = bag.length - 1; i > 0; i--){
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = bag[i]; bag[i] = bag[j]; bag[j] = tmp;
+      }
+      if(bag.length > 1 && bag[0] === lastValue){
+        var t = bag[0]; bag[0] = bag[1]; bag[1] = t;
+      }
+      shuffleBags.set(pool, bag);
     }
+    return bag.shift();
+  }
+  function pickLine(pool){
+    var line = pickFromBag(pool, lastPotLine);
     lastPotLine = line;
     return line;
   }
   function clearPotAnimClasses(){
     potArea.classList.remove("shake", "full-shake", "landed",
-      "tickle", "tickle-hop", "tickle-spin", "tickle-squish", "tickle-dodge");
+      "tickle", "tickle-hop", "tickle-spin", "tickle-squish", "tickle-dodge", "tickle-roll");
   }
   function playTickleAnim(){
-    var anim = TICKLE_ANIMS[Math.floor(Math.random() * TICKLE_ANIMS.length)];
-    if(anim === lastTickleAnim){
-      anim = TICKLE_ANIMS[(TICKLE_ANIMS.indexOf(anim) + 1) % TICKLE_ANIMS.length];
-    }
+    var anim = pickFromBag(TICKLE_ANIMS, lastTickleAnim);
     lastTickleAnim = anim;
     clearPotAnimClasses();
     void potArea.offsetWidth;
@@ -1052,11 +1148,12 @@
     }
   }
 
-  /* 逃げている／こぼれている間は、他の操作を受け付けず待ってもらう */
+  /* 逃げている／こぼれている／爆発している間は、他の操作を受け付けず待ってもらう */
   function blockedReaction(ing){
-    var line = potSpilling ? "ああ〜！ こぼれちゃった！" : pickLine(POT_WAIT_LINES);
+    var line = potExploding ? "どっかーん！！ ばらばらだよ！"
+      : potSpilling ? "ああ〜！ こぼれちゃった！" : pickLine(POT_WAIT_LINES);
     setBubble(line, true);
-    if(!potSpilling) speak(line);
+    if(!potSpilling && !potExploding) speakThrottled(line);
     if(ing && buttons[ing.id]){
       var btn = buttons[ing.id];
       btn.classList.remove("nope");
@@ -1070,6 +1167,10 @@
 
   function fleePot(){
     potFleeing = true;
+    rapidCount = 0;
+    potArea.classList.remove("heating");
+    potArea.style.removeProperty("--heat");
+    lastPotSpeakAt = Date.now();
     /* フォーカスが残ると、逃げたおなべを追って画面が横に動くことがある */
     if(document.activeElement === potArea) potArea.blur();
     window.scrollTo(0, window.scrollY);
@@ -1116,6 +1217,10 @@
 
   function spillPot(){
     potSpilling = true;
+    rapidCount = 0;
+    potArea.classList.remove("heating");
+    potArea.style.removeProperty("--heat");
+    lastPotSpeakAt = Date.now();
     var pieces = selected.slice();
     var line = pickLine(POT_SPILL_LINES);
     setBubble(line, true);
@@ -1176,21 +1281,240 @@
     }, reduceMotion ? 350 : 980);
   }
 
+  /* ---------- 連打爆発（隠しコマンド） ----------
+     普通のタップでは起きず、速い連打を続けた時だけ爆発する。
+     散らばった破片が集まって固まり、元のおなべに戻る。
+     材料が入っていたら一緒に吹っ飛んでリセットされる。 */
+  var POT_EXPLODE_LINES = [
+    "どっかーん！！ おなべが ばらばらに なっちゃった！",
+    "ばーん！！ れんだしすぎて、ばくはつしちゃった！",
+    "どかーん！！ おなべが とびちっちゃった！"
+  ];
+  var POT_REFORM_LINES = [
+    "あれれ？ あつまって、もとに もどったよ！",
+    "ぴたっと くっついて、もとの おなべに なったよ！",
+    "ふう… もどってきたよ。もう れんだしないでね！"
+  ];
+  function boomSound(){
+    if(!soundOn) return;
+    var ac = ctx(); if(!ac) return;
+    /* 低いドーン */
+    tone(170, .8, "sine", .5, 0, 38);
+    tone(90, .9, "triangle", .35, .02, 30);
+    /* 破裂音（ノイズ） */
+    try{
+      var dur = 0.55;
+      var buffer = ac.createBuffer(1, Math.floor(ac.sampleRate * dur), ac.sampleRate);
+      var data = buffer.getChannelData(0);
+      for(var i = 0; i < data.length; i++){
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 1.6);
+      }
+      var src = ac.createBufferSource(); src.buffer = buffer;
+      var filter = ac.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(3200, ac.currentTime);
+      filter.frequency.exponentialRampToValueAtTime(220, ac.currentTime + dur);
+      var gain = ac.createGain();
+      gain.gain.setValueAtTime(0.5, ac.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
+      src.connect(filter); filter.connect(gain); gain.connect(ac.destination);
+      src.start();
+    }catch(e){ /* 破裂音はおまけ */ }
+    /* 破片が飛ぶキラキラ */
+    [1568, 2093, 2637].forEach(function(f, i){
+      tone(f, .3, "triangle", .1, .12 + i * .1, f * 0.7);
+    });
+  }
+  function explodePot(){
+    potExploding = true;
+    rapidCount = 0;
+    lastPotSpeakAt = Date.now();
+    clearTimeout(potStreakTimer);
+    clearTimeout(potAnimTimer);
+    if(document.activeElement === potArea) potArea.blur();
+    var hadIngredients = selected.length > 0;
+    var pieces = selected.slice();
+    cancelAllFlights();
+    selected = [];
+
+    var line = pickLine(POT_EXPLODE_LINES);
+    setBubble(line, true);
+    speak(line);
+    boomSound();
+    if(navigator.vibrate) navigator.vibrate([90, 50, 140]);
+
+    cookBtn.disabled = true;
+    cookBtn.classList.remove("ready");
+    cookBtn.textContent = "どっかーん！！";
+    clearBtn.disabled = true;
+    potStatus.textContent = "おなべが ばらばらだよ…";
+
+    var rect = potArea.getBoundingClientRect();
+    var cx = rect.left + rect.width / 2;
+    var cy = rect.top + rect.height / 2;
+    clearPotAnimClasses();
+    potArea.classList.remove("heating");
+    potArea.style.removeProperty("--heat");
+    potArea.classList.add("exploded");
+
+    var fragments = [];
+    if(!reduceMotion){
+      /* 閃光 */
+      var flash = document.createElement("span");
+      flash.className = "boom-mark";
+      flash.setAttribute("aria-hidden", "true");
+      flash.textContent = "💥";
+      flash.style.left = cx + "px";
+      flash.style.top = cy + "px";
+      flash.style.fontSize = "130px";
+      document.body.appendChild(flash);
+      var flashAnim = flash.animate([
+        { transform: "translate(-50%,-50%) scale(.35) rotate(-8deg)", opacity: 1 },
+        { transform: "translate(-50%,-50%) scale(2.3) rotate(10deg)", opacity: 0 }
+      ], { duration: 600, easing: "ease-out", fill: "forwards" });
+      flashAnim.onfinish = function(){ if(flash.parentNode) flash.parentNode.removeChild(flash); };
+
+      /* 破片: おなべのかけら＋星＋材料 */
+      var shardColors = ["#ff8a5c", "#e56b3d", "#ffb703", "#ff6b4a", "#ffd9a0"];
+      var shardShapes = [
+        "polygon(50% 0, 100% 100%, 0 85%)",
+        "polygon(0 15%, 85% 0, 100% 90%, 20% 100%)",
+        "polygon(20% 0, 100% 35%, 70% 100%, 0 70%)",
+        "polygon(50% 0, 100% 60%, 55% 100%, 0 55%)"
+      ];
+      var items = [];
+      for(var s = 0; s < 14; s++) items.push({ shard: true });
+      ["⭐", "✨", "🌟", "✨", "⭐"].forEach(function(m){ items.push({ emoji: m }); });
+      pieces.forEach(function(ing){ items.push({ emoji: ing.emoji }); });
+
+      items.forEach(function(item){
+        var el = document.createElement("span");
+        el.setAttribute("aria-hidden", "true");
+        el.style.left = cx + "px";
+        el.style.top = cy + "px";
+        if(item.shard){
+          el.className = "shard";
+          var size = 20 + Math.random() * 30;
+          el.style.width = size + "px";
+          el.style.height = size + "px";
+          el.style.background = shardColors[Math.floor(Math.random() * shardColors.length)];
+          el.style.clipPath = shardShapes[Math.floor(Math.random() * shardShapes.length)];
+        } else {
+          el.className = "boom-mark";
+          el.textContent = item.emoji;
+          el.style.fontSize = (30 + Math.random() * 18) + "px";
+        }
+        document.body.appendChild(el);
+        var angle = Math.random() * Math.PI * 2;
+        var dist = 130 + Math.random() * 230;
+        var dx = Math.cos(angle) * dist;
+        var dy = Math.sin(angle) * dist * 0.72 - 50;
+        var drop = 60 + Math.random() * 90;  /* 散らばった後、少し落ちる */
+        var rot = (Math.random() < 0.5 ? -1 : 1) * (220 + Math.random() * 420);
+        el.animate([
+          { transform: "translate(-50%,-50%) translate(0px,0px) rotate(0deg) scale(1)", opacity: 1 },
+          { transform: "translate(-50%,-50%) translate(" + (dx * 0.82) + "px," + dy + "px) rotate(" +
+              (rot * 0.8) + "deg) scale(1.05)", opacity: 1, offset: 0.62 },
+          { transform: "translate(-50%,-50%) translate(" + dx + "px," + (dy + drop) + "px) rotate(" +
+              rot + "deg) scale(1)", opacity: 1 }
+        ], { duration: 780, easing: "cubic-bezier(.2,.7,.4,1)", fill: "forwards" });
+        fragments.push({ el: el, dx: dx, dy: dy + drop, rot: rot });
+      });
+    }
+
+    /* 少し散らばったままにしてから、集まって固まって元に戻る */
+    setTimeout(function(){
+      if(!reduceMotion){
+        fragments.forEach(function(f, i){
+          f.el.animate([
+            { transform: "translate(-50%,-50%) translate(" + f.dx + "px," + f.dy + "px) rotate(" +
+                f.rot + "deg) scale(1)", opacity: 1 },
+            { transform: "translate(-50%,-50%) translate(" + (f.dx * 0.35) + "px," + (f.dy * 0.35 - 26) +
+                "px) rotate(" + (f.rot * 0.4) + "deg) scale(.75)", opacity: 1, offset: 0.55 },
+            { transform: "translate(-50%,-50%) translate(0px,0px) rotate(0deg) scale(.15)", opacity: .9 }
+          ], { duration: 680, delay: i * 18, easing: "cubic-bezier(.5,0,.7,.4)", fill: "forwards" });
+        });
+        /* 集まるキラキラ音 */
+        [1046.5, 1318.5, 1568, 2093].forEach(function(f, i){
+          tone(f, .26, "triangle", .12, i * .13);
+        });
+      }
+    }, reduceMotion ? 650 : 1250);
+
+    setTimeout(function(){
+      fragments.forEach(function(f){ if(f.el.parentNode) f.el.parentNode.removeChild(f.el); });
+      potArea.classList.remove("exploded");
+      void potArea.offsetWidth;
+      potArea.classList.add("reform");
+      var reformLine = pickLine(POT_REFORM_LINES);
+      if(hadIngredients) reformLine += " ざいりょうは とんでいっちゃった！";
+      setBubble(reformLine, true);
+      lastPotSpeakAt = Date.now();
+      speak(reformLine);
+      popSound(true);
+      tone(783.99, .3, "triangle", .16, .1, 1046.5);
+      if(navigator.vibrate) navigator.vibrate(35);
+      setTimeout(function(){
+        potArea.classList.remove("reform");
+        potExploding = false;
+        cookBtn.disabled = false;
+        resetPotStreak();
+        render();
+      }, reduceMotion ? 150 : 730);
+    }, reduceMotion ? 800 : 2050);
+  }
+
   function potTap(){
-    if(cooking || potFleeing || potSpilling) return;
+    if(cooking || potFleeing || potSpilling || potExploding) return;
     ctx(); /* unlock audio on tap */
-    potStreak++;
+    var now = Date.now();
+    var interval = lastPotTapAt ? now - lastPotTapAt : Infinity;
+    lastPotTapAt = now;
     /* しばらく触らなければ、くすぐったさは落ち着く */
     clearTimeout(potStreakTimer);
     potStreakTimer = setTimeout(resetPotStreak, 6000);
 
+    if(interval < RAPID_INTERVAL_MS){
+      rapidCount++;
+    } else {
+      rapidCount = 0;
+      potArea.classList.remove("heating");
+      potArea.style.removeProperty("--heat");
+    }
+    if(rapidCount >= RAPID_EXPLODE_AT){ explodePot(); return; }
+    if(rapidCount >= 2){
+      /* 連打中: 逃げる／こぼれる判定は進めず、爆発に向けて膨らむ */
+      potArea.style.setProperty("--heat", (rapidCount * 0.016).toFixed(3));
+      potArea.classList.add("heating");
+      if(rapidCount === 4){
+        setBubble("ぷるぷるぷるぷる…！？", true);
+      } else if(rapidCount === 7){
+        var warn = "あぶない！ ぱんぱんに なってきたよ！";
+        setBubble(warn, true);
+        speakThrottled(warn);
+      }
+      playTickleAnim();          /* 汗・笑いマークだけ出す（動きはheatingが優先） */
+      potArea.classList.add("heating");
+      /* 連打が止まったら、膨らみも収まる */
+      clearTimeout(heatingTimer);
+      heatingTimer = setTimeout(function(){
+        rapidCount = 0;
+        potArea.classList.remove("heating");
+        potArea.style.removeProperty("--heat");
+      }, 750);
+      tone(520 + rapidCount * 85, .13, "sine", .15, 0, 760 + rapidCount * 110);
+      if(navigator.vibrate) navigator.vibrate(15);
+      return;
+    }
+
+    potStreak++;
     if(!selected.length){
       if(potStreak >= potEmptyLimit){ fleePot(); return; }
       var emptyLine = potStreak >= potEmptyLimit - 1 ? pickLine(POT_EMPTY_LAST)
         : potStreak >= Math.ceil(potEmptyLimit / 2) ? pickLine(POT_EMPTY_MID)
         : pickLine(POT_EMPTY_EARLY);
       setBubble(emptyLine, true);
-      speak(emptyLine);
+      speakThrottled(emptyLine);
       playTickleAnim();
       giggleSound(potStreak >= potEmptyLimit - 1);
     } else {
@@ -1199,7 +1523,7 @@
         : potStreak >= 2 ? pickLine(POT_FILLED_WARN)
         : pickLine(POT_FILLED_EARLY);
       setBubble(filledLine, true);
-      speak(filledLine);
+      speakThrottled(filledLine);
       playTickleAnim();
       giggleSound(potStreak >= 2);
       if(potStreak >= 2) bubbleSound(); /* スープがちゃぷちゃぷ */
@@ -1272,7 +1596,7 @@
 
   clearBtn.addEventListener("click", function(){
     if(cooking) return;
-    if(potFleeing || potSpilling){ blockedReaction(null); return; }
+    if(potFleeing || potSpilling || potExploding){ blockedReaction(null); return; }
     cancelAllFlights();
     selected = [];
     resetPotStreak();
@@ -1770,12 +2094,38 @@
     {head:"どろを たべたみたいだ！", body:"どろどろの どろを たべたみたいな あじが したよ！"},
     {head:"むしが とんでる きぶんだ！", body:"おくちの なかを むしが ぶんぶん とんでる きぶんだよ！"}
   ];
-  var lastFailEatIdx = -1;
+  /* 食べた後のリアクションは、プールを一巡するまで繰り返さない
+     （ランダムだと同じものばかり出ているように見えるため） */
+  var lastFailEat = null, lastSuccessEat = null;
   function pickFailEatReaction(){
-    var idx = Math.floor(Math.random() * FAIL_EAT_REACTIONS.length);
-    if(idx === lastFailEatIdx) idx = (idx + 1) % FAIL_EAT_REACTIONS.length;
-    lastFailEatIdx = idx;
-    return FAIL_EAT_REACTIONS[idx];
+    lastFailEat = pickFromBag(FAIL_EAT_REACTIONS, lastFailEat);
+    return lastFailEat;
+  }
+  /* 成功時も毎回違うリアクションにする */
+  var SUCCESS_EAT_REACTIONS = [
+    {head:"ぱくぱく… おいしい！", body:"ほっぺが おちそうなくらい おいしいね！"},
+    {head:"うまーい！！", body:"てんさいシェフの あじが するよ！"},
+    {head:"もぐもぐ、さいこう！", body:"おなかが よろこんでるよ！"},
+    {head:"わあ、ほっぺが おちちゃう！", body:"あまくて やさしい あじだね！"},
+    {head:"ぱくっ！ にこにこに なっちゃった！", body:"たべたら げんきが でてきたよ！"},
+    {head:"おかわり ほしいくらい おいしい！", body:"また つくって ほしいな！"},
+    {head:"もぐもぐ… しあわせ〜！", body:"からだの なかが ぽかぽかしてきたよ！"},
+    {head:"すごい！ おみせの あじみたい！", body:"シェフの うでが あがってるね！"},
+    {head:"ぱくぱく、とまらないよ！", body:"おくちの なかが おまつりみたいだね！"},
+    {head:"にこにこ、ごきげんだよ！", body:"おいしくて、うたいたく なっちゃった！"}
+  ];
+  var SUCCESS_DRINK_REACTIONS = [
+    {head:"ごくごく… おいしい！", body:"のどが すっきり、さわやかだね！"},
+    {head:"ごくごくごく！ さいこう！", body:"からだに しみわたる おいしさだよ！"},
+    {head:"わあ、あまい かおり！", body:"ごくごく のんだら げんきに なったよ！"},
+    {head:"ぷはー！ おいしかった！", body:"おなかの なかが ひんやり きもちいいね！"},
+    {head:"ごくっ！ にこにこに なっちゃった！", body:"もう いっぱい のみたいくらいだよ！"},
+    {head:"さわやかで、しあわせ〜！", body:"くだものの あじが ぎゅっと つまってるね！"}
+  ];
+  function pickSuccessEatReaction(drink){
+    var pool = drink ? SUCCESS_DRINK_REACTIONS : SUCCESS_EAT_REACTIONS;
+    lastSuccessEat = pickFromBag(pool, lastSuccessEat);
+    return lastSuccessEat;
   }
   var PRAISES = ["よくできました！", "すごい！ だいせいこう！", "てんさいシェフだね！", "わあ！ おいしそう！"];
 
@@ -1783,7 +2133,7 @@
   var cookTimers = [];
   cookBtn.addEventListener("click", function(){
     if(cooking) return;
-    if(potFleeing || potSpilling){ blockedReaction(null); return; }
+    if(potFleeing || potSpilling || potExploding){ blockedReaction(null); return; }
     ctx();
     resetPotStreak();
     if(!selected.length){
@@ -1916,8 +2266,10 @@
     eaten = false;
     cooking = false;
     potArea.classList.remove("cooking", "shake", "full-shake", "landed", "tickle",
-      "tickle-hop", "tickle-spin", "tickle-squish", "tickle-dodge",
+      "tickle-hop", "tickle-spin", "tickle-squish", "tickle-dodge", "tickle-roll",
+      "heating", "exploded", "reform",
       "flee-left", "flee-right", "return-left", "return-right", "away", "spill-tip");
+    potArea.style.removeProperty("--heat");
     resetPotStreak();
     document.getElementById("resultCard").classList.remove("weird");
     document.getElementById("dishEmoji").classList.remove("weird", "eaten");
@@ -1949,15 +2301,17 @@
     var weird = currentDish && currentDish.weird;
     var dishEmoji = document.getElementById("dishEmoji");
     dishEmoji.classList.add("eaten");
-    var failReaction = weird ? pickFailEatReaction() : null;
-    document.getElementById("praise").textContent = weird
-      ? failReaction.head
-      : drink ? "ごくごく… おいしい！" : "ぱくぱく… おいしい！";
+    var reaction = weird ? pickFailEatReaction() : pickSuccessEatReaction(drink);
+    var praiseEl = document.getElementById("praise");
+    praiseEl.textContent = reaction.head;
+    praiseEl.classList.remove("reaction-pop");
+    void praiseEl.offsetWidth;
+    praiseEl.classList.add("reaction-pop");
     document.getElementById("taste").textContent = weird
-      ? failReaction.body + " でも ぜんぶ " + (drink ? "のんじゃった" : "たべちゃった") +
+      ? reaction.body + " でも ぜんぶ " + (drink ? "のんじゃった" : "たべちゃった") +
         "！ つぎは おいしいのを つくろうね。「ごちそうさま！」を おしてね。"
-      : (drink ? "ぜんぶ のんじゃった！" : "ぜんぶ たべちゃった！") +
-        " 「ごちそうさま！」を おしてね。";
+      : reaction.body + " ぜんぶ " + (drink ? "のんじゃった" : "たべちゃった") +
+        "！ 「ごちそうさま！」を おしてね。";
     eatBtn.textContent = "🙏 ごちそうさま！";
     eatBtn.focus();
 
@@ -1965,17 +2319,16 @@
     hearts.innerHTML = "";
     for(var i=0;i<8;i++){
       var h = document.createElement("i");
-      h.textContent = ["💛","🧡","❤️"][i % 3];
+      h.textContent = (weird ? ["🌀","💨","😆"] : ["💛","🧡","❤️"])[i % 3];
       h.style.left = (18 + Math.random()*64) + "%";
       h.style.top = (45 + Math.random()*25) + "%";
       h.style.fontSize = (20 + Math.random()*16) + "px";
       h.style.animationDelay = (i * 0.12) + "s";
       hearts.appendChild(h);
     }
-    speakAll(weird ? [failReaction.head, failReaction.body,
-                      drink ? "でも ぜんぶ のんじゃった！" : "でも ぜんぶ たべちゃった！"]
-             : drink ? ["ごくごく、おいしい！", "ぜんぶ のんじゃった！"]
-                   : ["ぱくぱく、おいしい！", "ぜんぶ たべちゃった！"]);
+    speakAll([reaction.head, reaction.body,
+              (weird ? "でも ぜんぶ " : "ぜんぶ ") +
+              (drink ? "のんじゃった！" : "たべちゃった！")]);
   });
 
   document.getElementById("againBtn").addEventListener("click", function(){
