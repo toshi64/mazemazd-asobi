@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="apple-touch-icon.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=optional" rel="stylesheet">
 <style>
   :root{
     color-scheme: light dark;
@@ -64,6 +64,7 @@
     -webkit-user-drag:none;
   }
   *::selection{background:transparent}
+  html{scrollbar-gutter:stable}
   html,body{margin:0;padding:0;touch-action:manipulation;overscroll-behavior:none}
   body{
     font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",system-ui,sans-serif;
@@ -71,14 +72,14 @@
     background-image:radial-gradient(var(--dot) 3.5px, transparent 4px);
     background-size:34px 34px;
     color:var(--ink);
-    min-height:100dvh;
+    min-height:100svh;
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   }
   button{font-family:inherit;cursor:pointer;color:inherit}
   button:focus-visible{outline:4px solid var(--sunny);outline-offset:2px}
 
   /* ホーム画面から全画面で開いた時、ステータスバー／ノッチに重ならないように */
-  .wrap{max-width:1080px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px 10px;display:flex;flex-direction:column;min-height:100dvh}
+  .wrap{max-width:1080px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px 10px;display:flex;flex-direction:column;min-height:100svh}
 
   /* ---------- top row: bubble + sound ---------- */
   .toprow{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
@@ -111,7 +112,9 @@
     grid-area:stage;background:var(--panel);border-radius:30px;
     box-shadow:0 6px 0 var(--shadow);padding:10px 14px 14px;text-align:center;
   }
-  .pot-area{position:relative;width:min(340px,82vw);margin:26px auto 0;aspect-ratio:1/.82;cursor:pointer}
+  .pot-area{position:relative;z-index:1;touch-action:manipulation;width:min(340px,82vw);margin:26px auto 0;aspect-ratio:1/.82;cursor:pointer}
+  .pot-area>*{pointer-events:none}
+  .stage-foot{position:relative;z-index:2}
   .pot-area:focus-visible{outline:4px solid var(--sunny);outline-offset:4px;border-radius:50%}
   .steam{position:absolute;top:-24px;left:50%;transform:translateX(-50%);display:flex;gap:26px;pointer-events:none}
   .steam span{
@@ -178,9 +181,9 @@
   .pot-area.tickle{animation:tickle .6s ease-in-out}
   @keyframes tickle{
     0%,100%{transform:rotate(0) scale(1,1)}
-    18%{transform:rotate(-2.4deg) scale(1.02,.97)}
-    38%{transform:rotate(2.4deg) scale(.98,1.03)}
-    58%{transform:rotate(-1.7deg) scale(1.015,.985)}
+    18%{transform:rotate(-3.6deg) scale(1.04,.95)}
+    38%{transform:rotate(3.6deg) scale(.96,1.05)}
+    58%{transform:rotate(-2.6deg) scale(1.03,.97)}
     78%{transform:rotate(1.2deg) scale(.995,1.01)}
   }
   .bubble.pop{animation:bubble-pop .45s ease-out}
@@ -293,14 +296,14 @@
     position:relative;background:var(--panel);border-radius:32px;
     max-width:480px;width:100%;text-align:center;
     padding:18px 18px 16px;box-shadow:0 14px 34px rgba(0,0,0,.3);
-    max-height:calc(100dvh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 28px);
+    max-height:calc(100svh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 28px);
     overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;
     animation:result-in .45s cubic-bezier(.2,1.6,.4,1);
   }
   @keyframes result-in{from{transform:scale(.7) translateY(30px);opacity:0}to{transform:scale(1);opacity:1}}
   .praise{font-size:clamp(24px,6.2vw,32px);font-weight:900;color:var(--accent);margin:0;line-height:1.25}
   .plate{
-    --plate:clamp(122px,25dvh,190px);
+    --plate:clamp(122px,25svh,190px);
     width:var(--plate);height:var(--plate);margin:10px auto 4px;border-radius:50%;
     background:var(--card);
     box-shadow:inset 0 0 0 10px var(--dot),0 6px 0 var(--shadow);
@@ -372,18 +375,18 @@
     body{padding-bottom:0;touch-action:none}
     .wrap{touch-action:none;overscroll-behavior:none}
     .wrap{
-      height:100dvh;min-height:0;
+      height:100svh;min-height:0;
       padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 8px);
     }
     .toprow{margin-bottom:8px;gap:8px}
-    .bubble{min-height:48px;padding:8px 14px;font-size:clamp(17px,4.6vw,22px);border-radius:18px}
+    .bubble{min-height:66px;padding:8px 14px;font-size:clamp(17px,4.6vw,22px);border-radius:18px}
     .sound-btn{width:48px;height:48px;font-size:23px}
     .layout{flex:1;min-height:0;display:flex;flex-direction:column;gap:9px}
     .stage-panel{padding:6px 12px 8px;border-radius:24px}
-    .pot-area{width:min(252px,62vw,28dvh);margin-top:15px}
+    .pot-area{width:min(252px,62vw,28svh);margin-top:15px}
     .steam{top:-17px}
     .steam span{height:26px}
-    .in-pot .piece{font-size:clamp(27px,4.5dvh,42px)}
+    .in-pot .piece{font-size:clamp(27px,4.5svh,42px)}
     .spoon{font-size:52px}
     .stage-foot{display:flex;align-items:center;justify-content:center;gap:4px}
     .pot-status{font-size:16px;min-height:24px;margin-top:0}
@@ -395,7 +398,7 @@
       min-height:0;height:100%;padding:5px 2px 4px;border-radius:18px;
       border-width:3px;gap:1px;justify-content:center;
     }
-    .ing .emoji{font-size:clamp(26px,4.8dvh,44px);line-height:1.12}
+    .ing .emoji{font-size:clamp(26px,4.8svh,44px);line-height:1.12}
     .ing .name{font-size:clamp(11.5px,3.4vw,15px)}
     .ing .check{width:26px;height:26px;font-size:15px;top:-8px;right:-5px}
     .cook-row{position:static;padding-top:0}
@@ -851,7 +854,17 @@
     tone(990, .16, "sine", .12, .22, 1318.5);
     if(navigator.vibrate) navigator.vibrate(20);
   }
-  potArea.addEventListener("click", potTap);
+  /* 実機では、指が少し動くと touchmove 抑止に click が食われることがある。
+     pointerdown で即反応し、直後の click は二重発火として捨てる。 */
+  var lastPotPointerAt = 0;
+  potArea.addEventListener("pointerdown", function(){
+    lastPotPointerAt = Date.now();
+    potTap();
+  });
+  potArea.addEventListener("click", function(){
+    if(Date.now() - lastPotPointerAt < 700) return;
+    potTap();
+  });
   potArea.addEventListener("keydown", function(e){
     if(e.key === "Enter" || e.key === " "){
       e.preventDefault();
@@ -889,7 +902,9 @@
       var cream = dish.kind === "juice" ? 0.06
         : dish.kind === "smoothie" ? 0.3
         : dish.kind === "potage" ? 0.34 : 0.22;
-      document.documentElement.style.setProperty("--soup", blendColor(cream));
+      var soupColor = blendColor(cream);
+      if(dish.kind === "fail") soupColor = weirdColor(soupColor);
+      document.documentElement.style.setProperty("--soup", soupColor);
       potStatus.textContent = selected.length + "つ はいってるよ";
       cookBtn.textContent = dish.emoji + " まぜまぜ " + dish.label + "を つくる！";
       cookBtn.classList.add("ready");
@@ -943,7 +958,7 @@
   var KIND_LABEL = {
     juice:"ジュース", smoothie:"スムージー", potage:"ポタージュ",
     stew:"シチュー", salad:"サラダ", omelette:"オムレツ",
-    gratin:"グラタン", fry:"いためもの", plate:"お料理", milk:"ホットミルク"
+    gratin:"グラタン", fry:"いためもの", plate:"お料理", milk:"ホットミルク", fail:"お料理"
   };
 
   function namesPhrase(list){
@@ -953,9 +968,131 @@
     return names[0] + "と " + names[1] + " たっぷり";
   }
 
+
+  /* ---------- 4〜5個の時の判定 ----------
+     大枠: やさい系 / くだもの系 / 中間食材(ちーず・ぎゅうにゅう) /
+           食べ物系(たまご・さかな)
+     くだもの系に やさい系や食べ物系が1個でも混ざると失敗。
+     くだものだけ・くだもの+中間・やさい+中間・やさい系・さかな系など
+     系統が揃っていれば成功。1〜3個は従来判定のまま。 */
+  function groupOf(ing){
+    if(ing.id === "cheese" || ing.id === "milk") return "mid";
+    if(ing.id === "tamago" || ing.id === "sakana") return "food";
+    return ing.cat; /* veg / fruit */
+  }
+  function countGroup(g){
+    return selected.filter(function(x){ return groupOf(x) === g; }).length;
+  }
+  function isFailCombo(){
+    if(selected.length < 4) return false;
+    return countGroup("fruit") >= 1 &&
+           (countGroup("veg") >= 1 || countGroup("food") >= 1);
+  }
+  /* 同じ組み合わせでは同じ失敗になるよう、並び順によらないハッシュ */
+  function comboHash(){
+    var ids = selected.map(function(x){ return x.id; }).sort();
+    var h = 0;
+    ids.join(",").split("").forEach(function(c){
+      h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    });
+    return h;
+  }
+
+  /* 失敗パターン20種: 名前・コメント・見た目(色/飾り)が少しずつ違う */
+  var FAIL_PATTERNS = [
+    {name:"いぬのうんち", emoji:"💩", deco:["💩","💨"], soup:"#8a6b46", bowl:"#6f5638",
+     comment:"ワンちゃんの うんちみたいな においが するね！ いろいろ まざって、あじが よく わからなくなっちゃった！"},
+    {name:"トカゲスープ", emoji:"🦎", deco:["🦎","🌀"], soup:"#7d9b4a", bowl:"#5d7a36",
+     comment:"トカゲが およいでるみたいな、へんな あじだね！ まぜすぎて あじが どこかへ いっちゃった！"},
+    {name:"ベロベロウンパ", emoji:"👅", deco:["👅","💦"], soup:"#c97b8a", bowl:"#a85a6b",
+     comment:"べろべろ してて、すごく へんな あじだよ！ あまいのか しょっぱいのか わからないね！"},
+    {name:"チロチロリン", emoji:"🌀", deco:["🌀","⭐"], soup:"#8b7bb8", bowl:"#6d5c96",
+     comment:"ちろちろ りんりん、ふしぎな あじが するね！ いろんな あじが まわってて、めが まわりそう！"},
+    {name:"びっきりぴっきり", emoji:"⚡", deco:["⚡","💥"], soup:"#c9a83c", bowl:"#a8892e",
+     comment:"びりびり ぴっきり、たべたことがない あじだね！ あじが けんかしてるみたいだよ！"},
+    {name:"むにゃむにゃムーニョ", emoji:"🌙", deco:["🌙","💤"], soup:"#7b7fae", bowl:"#5c608c",
+     comment:"これは すごく ムチムチして へんな あじだね！ むにゃむにゃして、あじが ねむっちゃったみたい！"},
+    {name:"ぐちゃぐちゃポタージュ", emoji:"🥣", deco:["🌀","💨"], soup:"#9a8a5a", bowl:"#7a6c44",
+     comment:"ぐちゃぐちゃに まざって、なにの あじか わからなくなっちゃった！ でも なんだか わらっちゃうね！"},
+    {name:"へんてこミックススープ", emoji:"🍲", deco:["❓","🌀"], soup:"#6f9a8a", bowl:"#527a6a",
+     comment:"へんてこな あじが するね！ いろいろ いれすぎて、あじが まいごに なっちゃったみたい！"},
+    {name:"ぶよぶよゼリー", emoji:"🫠", deco:["💦","🫧"], soup:"#a8b85c", bowl:"#87963f",
+     comment:"ぶよぶよ ぷるぷる、へんな かんじだね！ あじも ぶよぶよしてて よく わからないよ！"},
+    {name:"ねばねばヌルヌル", emoji:"🐌", deco:["🐌","💦"], soup:"#8aa86b", bowl:"#6b8750",
+     comment:"ねばねば ヌルヌルしてて、はなくそみたいな あじが するよ！ うわあ、へんてこだね！"},
+    {name:"ぷるぷるオバケスープ", emoji:"👻", deco:["👻","💨"], soup:"#b8b4c9", bowl:"#948fb0",
+     comment:"オバケが でてきそうな、ふしぎな あじだね！ きもちわるく なってきた…けど たのしいね！"},
+    {name:"どろどろ沼スープ", emoji:"🐸", deco:["🐸","🫧"], soup:"#5f7d4f", bowl:"#47603a",
+     comment:"ぬまみたいに どろどろだね！ さかなっぽい においも するし、あじが よく わからないよ！"},
+    {name:"くちゃくちゃキャンディー", emoji:"🍬", deco:["🍬","🌀"], soup:"#c98ab0", bowl:"#a86a8f",
+     comment:"あまいような、しょっぱいような、くちゃくちゃな あじだね！ まざりすぎて キャンディーが こまってるよ！"},
+    {name:"ぼこぼこアワアワ", emoji:"🫧", deco:["🫧","💨"], soup:"#7ba8b8", bowl:"#5c8796",
+     comment:"あわが ぼこぼこ でてきて、へんな あじだね！ あじが あわと いっしょに とんでいっちゃった！"},
+    {name:"ぐにゃぐにゃプリン", emoji:"🍮", deco:["🍮","💦"], soup:"#c9a86b", bowl:"#a88950",
+     comment:"ぐにゃぐにゃしてて、プリンじゃないみたいな あじだね！ むちむちして ふしぎだよ！"},
+    {name:"しょっぱあまスープ", emoji:"🧂", deco:["🧂","🍯"], soup:"#b89a6b", bowl:"#967a50",
+     comment:"しょっぱいのか あまいのか、どっちか わからないね！ あじが ふたりで けんかしてるみたい！"},
+    {name:"すっぱにがジュースもどき", emoji:"🍋", deco:["🍋","🌀"], soup:"#b8b85c", bowl:"#96963f",
+     comment:"すっぱくて にがくて、へんな きぶんに なってきた！ ジュースに なりそこねちゃったね！"},
+    {name:"もじゃもじゃサラダ", emoji:"🥗", deco:["🌿","🌀"], soup:"#6b9a5c", bowl:"#507a44",
+     comment:"もじゃもじゃしてて、なにを たべてるか わからないね！ いろんな あじが からまっちゃった！"},
+    {name:"ぺたぺたモチモチ", emoji:"🍡", deco:["🍡","💦"], soup:"#c9b8a8", bowl:"#a89684",
+     comment:"ぺたぺた モチモチして、すごく へんな あじだね！ ほっぺに くっついて はなれないよ！"},
+    {name:"へろへろヘンテコシチュー", emoji:"🥘", deco:["💨","⭐"], soup:"#9a7b5c", bowl:"#7a5f44",
+     comment:"へろへろしてて、たべたことがない あじだね！ いろいろ まざって、あじが よく わからなくなってしまったんだね！"}
+  ];
+
+  /* 4〜5個で成功の時: 最初の3個で何であるかを決め、残りは「添えて」 */
+  function successDish45(h){
+    /* 種類も最初の3個だけで決める。4〜5個目は名前とトッピングだけ。 */
+    var main = selected.slice(0, 3), garnish = selected.slice(3);
+    function hasMain(id){ return main.some(function(x){ return x.id === id; }); }
+    var fruit = main.filter(function(x){ return groupOf(x) === "fruit"; }).length;
+    var veg = main.filter(function(x){ return groupOf(x) === "veg"; }).length;
+    var kind, word, emoji;
+    if(fruit >= 1){
+      if(hasMain("milk")){ kind = "smoothie"; word = "スムージー"; emoji = "🥤"; }
+      else if(hasMain("cheese")){ kind = "salad"; word = "フルーツサラダ"; emoji = "🥗"; }
+      else { kind = "juice"; word = "ミックスジュース"; emoji = "🥤"; }
+    } else if(hasMain("tamago") && (hasMain("cheese") || veg >= 1)){
+      kind = "omelette"; word = "ふわとろオムレツ"; emoji = "🍳";
+    } else if(hasMain("cheese") && veg >= 2){
+      kind = "gratin"; word = "とろーりグラタン"; emoji = "🥘";
+    } else if(hasMain("sakana")){
+      kind = "stew"; word = "あんかけシチュー"; emoji = "🍲";
+    } else if(veg >= 1){
+      kind = (h % 2) ? "stew" : "potage";
+      word = kind === "stew" ? "やさいシチュー" : "やさいポタージュ";
+      emoji = "🍲";
+    } else {
+      kind = "plate"; word = "スペシャルお料理"; emoji = main[0].emoji;
+    }
+    var mainNames = main.map(function(x){ return x.name; }).join("と ");
+    var garnishNames = garnish.map(function(x){ return x.name; }).join("と ");
+    return {
+      name: mainNames + "の " + word + "、" + garnishNames + "を そえて",
+      kind: kind, emoji: emoji, hash: h,
+      label: KIND_LABEL[kind] || "お料理",
+      drink: kind === "juice" || kind === "smoothie",
+      verb: (kind === "juice" || kind === "smoothie") ? "のむ" : "たべる",
+      main: main, garnish: garnish
+    };
+  }
+
   function decideDish(){
     var veg = countCat("veg"), fruit = countCat("fruit"), other = countCat("other");
     var h = hashOf(selected);
+    if(selected.length >= 4){
+      if(isFailCombo()){
+        var pat = FAIL_PATTERNS[comboHash() % FAIL_PATTERNS.length];
+        return {
+          name: pat.name, kind: "fail", emoji: "🍲", hash: h,
+          label: "お料理", drink: false, verb: "たべる",
+          failPattern: pat, garnish: selected.slice(3), main: selected.slice(0, 3)
+        };
+      }
+      return successDish45(h);
+    }
     var kind, name, emoji = "🍲";
     var onlyMilkOther = other === 1 && has("milk");
 
@@ -1058,7 +1195,12 @@
     return "rgb(" + r + "," + g + "," + b + ")";
   }
   function shade(rgb, f){
-    var m = rgb.match(/\d+/g).map(Number);
+    var m;
+    if(rgb.charAt(0) === "#"){
+      m = [1, 3, 5].map(function(i){ return parseInt(rgb.substr(i, 2), 16); });
+    } else {
+      m = rgb.match(/\d+/g).map(Number);
+    }
     return "rgb(" + m.map(function(v){ return Math.max(0, Math.min(255, Math.round(v*f))); }).join(",") + ")";
   }
   /* 「変な味」の時は、少し濁った緑っぽい色合いにする */
@@ -1069,9 +1211,12 @@
       return Math.round(v * 0.55 + murk[i] * 0.45);
     }).join(",") + ")";
   }
-  function garnishSpans(spots, size){
+  function garnishSpans(spots, size, dish){
     var html = "";
-    selected.slice(0, spots.length).forEach(function(ing, i){
+    var order = (dish && dish.garnish && dish.garnish.length)
+      ? dish.garnish.concat(dish.main || [])
+      : selected;
+    order.slice(0, spots.length).forEach(function(ing, i){
       html += '<span class="garnish" style="left:' + spots[i][0] + '%;top:' + spots[i][1] +
               '%;font-size:' + size + 'px;transform:translate(-50%,-50%) rotate(' +
               (i % 2 ? 10 : -10) + 'deg)">' + ing.emoji + '</span>';
@@ -1081,6 +1226,38 @@
 
   function dishVisualHTML(dish){
     var color, dark, light;
+    if(dish.kind === "fail"){
+      var pat = dish.failPattern;
+      var seed = dish.hash % 4;
+      var blobSets = [
+        [[62,84,13],[104,78,17],[140,88,11],[86,96,9]],
+        [[56,90,10],[96,82,14],[138,80,15],[118,97,8]],
+        [[70,80,16],[116,90,12],[146,84,9],[48,92,8]],
+        [[60,88,12],[92,76,10],[128,86,16],[104,98,9]]
+      ];
+      var blobs = blobSets[seed].map(function(b, i){
+        return '<circle cx="' + b[0] + '" cy="' + b[1] + '" r="' + b[2] +
+               '" fill="' + (i % 2 ? shade(pat.soup, 1.18) : shade(pat.soup, 0.78)) +
+               '" opacity=".85"/>';
+      }).join("");
+      return '<svg viewBox="0 0 200 200" aria-hidden="true">' +
+        /* へんなにおいの湯気 */
+        '<path d="M64 42 q12-10 2-22 q-8-10 4-18 M104 40 q12-10 2-22 q-8-10 4-18 M142 44 q12-10 2-22" fill="none" stroke="#8aa86b" stroke-width="6" stroke-linecap="round" opacity=".75"/>' +
+        '<path d="M20 92 L180 92 Q174 160 118 174 L82 174 Q26 160 20 92Z" fill="' + pat.bowl + '"/>' +
+        '<ellipse cx="100" cy="92" rx="80" ry="21" fill="' + pat.soup + '"/>' +
+        blobs +
+        /* ぐるぐる目みたいな渦 */
+        '<path d="M84 88 a9 9 0 1 1 9 9 a6 6 0 1 0 -6 -6" fill="none" stroke="rgba(67,48,42,.55)" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M126 92 a7 7 0 1 1 7 7 a4.5 4.5 0 1 0 -4.5 -4.5" fill="none" stroke="rgba(67,48,42,.45)" stroke-width="3.5" stroke-linecap="round"/>' +
+        /* こぼれたしずく */
+        '<path d="M34 104 q-4 20 5 28 q9-8 5-28Z" fill="' + pat.soup + '" opacity=".9"/>' +
+        '<path d="M164 106 q-4 16 4 23 q8-7 4-23Z" fill="' + pat.soup + '" opacity=".8"/>' +
+        '<rect x="66" y="174" width="68" height="12" rx="6" fill="' + shade(pat.bowl, 0.8) + '"/>' +
+        '</svg>' +
+        '<span class="garnish" style="left:18%;top:16%;font-size:38px;transform:translate(-50%,-50%) rotate(-10deg)">' + pat.deco[0] + '</span>' +
+        '<span class="garnish" style="left:84%;top:20%;font-size:34px;transform:translate(-50%,-50%) rotate(10deg)">' + pat.deco[1] + '</span>' +
+        '<span class="garnish" style="left:50%;top:38%;font-size:40px;transform:translate(-50%,-50%)">' + pat.emoji + '</span>';
+    }
     if(dish.kind === "juice" || dish.kind === "smoothie"){
       color = blendColor(dish.kind === "smoothie" ? 0.34 : 0.08);
       if(dish.weird) color = weirdColor(color);
@@ -1108,7 +1285,7 @@
         '<ellipse cx="100" cy="52" rx="43" ry="10" fill="none" stroke="rgba(120,160,180,.75)" stroke-width="5"/>' +
         '<path d="M58 52 L68 168 Q70 182 86 182 L114 182 Q130 182 132 168 L142 52" fill="none" stroke="rgba(120,160,180,.55)" stroke-width="4"/>' +
         '</svg>' +
-        garnishSpans([[24,20],[80,14]], 40);
+        garnishSpans([[24,20],[80,14],[16,52],[86,48]], 36, dish);
     }
     if(dish.kind === "milk"){
       return '<svg viewBox="0 0 200 200" aria-hidden="true">' +
@@ -1136,7 +1313,7 @@
         '<path d="M58 84 Q84 74 104 84 Q84 92 58 84Z" fill="rgba(255,255,255,.5)"/>' +
         '<rect x="66" y="172" width="68" height="12" rx="6" fill="' + bowlDark + '"/>' +
         '</svg>' +
-        garnishSpans([[34,36],[52,30],[68,37],[44,42],[60,43]], 34);
+        garnishSpans([[34,36],[52,30],[68,37],[44,42],[60,43]], 34, dish);
     }
     if(dish.kind === "omelette" || dish.kind === "fry"){
       return '<svg viewBox="0 0 200 200" aria-hidden="true">' +
@@ -1146,7 +1323,7 @@
         '<path d="M52 104 Q70 76 104 74" fill="none" stroke="#ffe08a" stroke-width="10" stroke-linecap="round"/>' +
         '<path d="M72 44 q8-11 0-22 M108 44 q8-11 0-22" fill="none" stroke="var(--sub)" stroke-width="6" stroke-linecap="round" opacity=".55"/>' +
         '</svg>' +
-        garnishSpans([[36,44],[56,36],[72,46]], 32);
+        garnishSpans([[36,44],[56,36],[72,46],[46,54],[64,56]], 30, dish);
     }
     if(dish.kind === "gratin"){
       color = blendColor(0.3); dark = shade(color, 0.82);
@@ -1159,7 +1336,7 @@
         '<circle cx="66" cy="90" r="9" fill="#ffb703"/><circle cx="102" cy="84" r="11" fill="#ffb703"/>' +
         '<circle cx="134" cy="92" r="8" fill="#f59e0b"/><circle cx="84" cy="98" r="6" fill="#f59e0b"/>' +
         '</svg>' +
-        garnishSpans([[30,34],[70,30]], 34);
+        garnishSpans([[30,34],[70,30],[50,26],[22,48],[80,48]], 32, dish);
     }
     /* plate: single-item dishes and anything else */
     return '<svg viewBox="0 0 200 200" aria-hidden="true">' +
@@ -1171,29 +1348,13 @@
       dish.emoji + '</span>';
   }
 
-  /* すごくミスマッチな組み合わせでは、一部だけ「変な味」になる。
-     条件: 材料4種類以上で、くだものと やさい（または さかな等）が混ざっている。
-     割合は少なめに、対象の組み合わせでも約3分の1だけ。 */
-  var WEIRD_LINES = [
-    "ちょっと へんな あじが するな！",
-    "これは たべたことがない へんな あじだな！",
-    "さかなっぽい においが するな！",
-    "すごく ふしぎで、へんな きぶんに なってきた！",
-    "きもちわるく なってきた…！",
-    "はなくそみたいな あじが するよ！",
-    "ワンちゃんの うんちみたいな においが するね！",
-    "うわあ、へんてこな あじだね！"
-  ];
-  var WEIRD_PRAISES = ["できたけど… あれれ？", "うわあ、なんだか へんだぞ？", "できあがり…？ くんくん…"];
-  function rollWeirdLine(){
-    var fruit = countCat("fruit"), veg = countCat("veg");
-    var mismatch = fruit >= 1 && (veg >= 1 || has("sakana") || countCat("other") >= 2);
-    if(selected.length < 4 || !mismatch) return null;
-    if(Math.random() >= 0.34) return null;
-    return WEIRD_LINES[Math.floor(Math.random() * WEIRD_LINES.length)];
-  }
 
   function tasteComment(dish, weirdLine){
+    if(dish.kind === "fail"){
+      var names = selected.map(function(x){ return x.name; }).join("と ");
+      return "あれれ…？ " + names + "が ぜんぶ まざったら、" +
+             dish.failPattern.comment;
+    }
     if(weirdLine){
       var allNames = selected.map(function(s){ return s.name; }).join("と ");
       return "あれれ…？ " + allNames + "が まざったら、" + weirdLine +
@@ -1221,12 +1382,16 @@
       "まず " + a.name + "の " + a.taste + " あじが ふわっと ひろがって、あとから " + b.name + "の " + b.taste + " あじが やってくるよ。すごい くみあわせだね！",
       a.name + "は " + a.taste + " あじ、" + b.name + "は " + b.taste + " あじ。ふたりが てを つないだみたいに、ぴったりの おいしさだね！"
     ];
-    var extra = selected.length >= 3
-      ? " ほかの ざいりょうも みんなで ちからを あわせてるよ！"
-      : "";
+    var extra = (dish.garnish && dish.garnish.length)
+      ? " " + dish.garnish.map(function(x){ return x.name; }).join("と ") +
+        "を そえてあるから、もっと おいしくなってるよ！"
+      : selected.length >= 3
+        ? " ほかの ざいりょうも みんなで ちからを あわせてるよ！"
+        : "";
     return templates[dish.hash % templates.length] + extra + " " + closing;
   }
 
+  var WEIRD_PRAISES = ["できたけど… あれれ？", "うわあ、なんだか へんだぞ？", "できあがり…？ くんくん…"];
   var PRAISES = ["よくできました！", "すごい！ だいせいこう！", "てんさいシェフだね！", "わあ！ おいしそう！"];
 
   /* ---------- cooking sequence ---------- */
@@ -1272,12 +1437,15 @@
     }, 260);
     cookTimers.push(soundTimer);
 
-    var drink = decideDish().drink;
+    var cookingDish = decideDish();
+    var drink = cookingDish.drink;
+    var willFail = cookingDish.kind === "fail";
     cookTimers.push(setTimeout(function(){
       setBubble(drink ? "あわあわ… じゅーしーに なってきたよ！" : "ぐつぐつ… ぐつぐつ…");
     }, 1000));
     cookTimers.push(setTimeout(function(){
-      setBubble(drink ? "あまい かおりが してきたよ！" : "いい においが してきたよ！");
+      setBubble(willFail ? "なんだか へんな においが してきたよ…！"
+        : drink ? "あまい かおりが してきたよ！" : "いい においが してきたよ！");
       tone(784, .25, "triangle", .16);
       tone(988, .3, "triangle", .16, .16);
     }, 1900));
@@ -1295,9 +1463,8 @@
     cookBtn.classList.add("ready");
 
     var dish = decideDish();
-    var weirdLine = rollWeirdLine();
-    dish.weird = !!weirdLine;
-    dish.weirdLine = weirdLine;
+    dish.weird = dish.kind === "fail";
+    var weirdLine = dish.weird ? dish.failPattern.comment : null;
     currentDish = dish;
     cookBtn.textContent = dish.emoji + " まぜまぜ " + dish.label + "を つくる！";
     var praise = dish.weird
@@ -1306,10 +1473,7 @@
     document.getElementById("praise").textContent = praise;
     document.getElementById("resultCard").classList.toggle("weird", dish.weird);
     var dishEmoji = document.getElementById("dishEmoji");
-    dishEmoji.innerHTML = dishVisualHTML(dish) + (dish.weird
-      ? '<span class="garnish" style="left:16%;top:12%;font-size:34px;transform:translate(-50%,-50%)">🌀</span>' +
-        '<span class="garnish" style="left:86%;top:20%;font-size:30px;transform:translate(-50%,-50%)">💨</span>'
-      : "");
+    dishEmoji.innerHTML = dishVisualHTML(dish);
     dishEmoji.setAttribute("aria-label", dish.name + "の イラスト");
     dishEmoji.classList.remove("eaten");
     dishEmoji.classList.toggle("weird", dish.weird);
