@@ -64,8 +64,8 @@
     -webkit-user-drag:none;
   }
   *::selection{background:transparent}
-  html{scrollbar-gutter:stable}
-  html,body{margin:0;padding:0;touch-action:manipulation;overscroll-behavior:none;overflow-x:hidden;overflow-x:clip}
+  html{scrollbar-gutter:stable;overscroll-behavior:none}
+  html,body{margin:0;padding:0;touch-action:manipulation;overscroll-behavior:none;overscroll-behavior-x:none;overscroll-behavior-y:none;overflow-x:hidden;overflow-x:clip}
   body{
     font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",system-ui,sans-serif;
     background:var(--bg);
@@ -514,10 +514,15 @@
   /* ---------- phones: everything on one screen, no scrolling ---------- */
   @media (max-width:859px){
     /* 一画面に収まる設計なので、スクロール自体を止めて
-       画面端スワイプや引っ張りでページが動かないようにする */
+       画面端スワイプや引っ張りでページが動かないようにする。
+       bodyを固定して、引っ張り更新やゴムバンドで画面自体が
+       ずれることも防ぐ（完成カードの中だけはスクロール可） */
     html,body{height:100%;overflow:hidden;overflow:clip}
-    body{padding-bottom:0;touch-action:none}
+    body{padding-bottom:0;touch-action:none;position:fixed;inset:0;width:100%}
     .wrap{touch-action:none;overscroll-behavior:none}
+    .pot-area,button{touch-action:none}
+    .result{touch-action:pan-y}
+    .result button{touch-action:manipulation}
     .wrap{
       height:100svh;min-height:0;
       padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 8px);
@@ -644,14 +649,69 @@
   });
 
   /* スマホでは一画面に収まるので、スワイプでページが動いたり
-     端から引っ張って戻ったりしないようにする（完成カード内だけ許可） */
+     端から引っ張って戻ったりしないようにする（完成カード内だけ許可）。
+     2本指のピンチは画面の大きさによらず常に止める */
   document.addEventListener("touchmove", function(e){
+    if(e.touches && e.touches.length > 1){ e.preventDefault(); return; }
     if(window.innerWidth > 859) return;
     if(e.target && e.target.closest && e.target.closest(".result")) return;
     e.preventDefault();
   }, { passive: false });
-  /* ピンチズームで画面が拡大して迷子にならないように */
-  document.addEventListener("gesturestart", function(e){ e.preventDefault(); }, { passive: false });
+  /* ピンチズームで画面が拡大して迷子にならないように
+     （iOSのgestureイベントと、トラックパッド等のctrl+ホイール） */
+  ["gesturestart", "gesturechange", "gestureend"].forEach(function(type){
+    document.addEventListener(type, function(e){ e.preventDefault(); }, { passive: false });
+  });
+  document.addEventListener("wheel", function(e){
+    if(e.ctrlKey) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener("dblclick", function(e){ e.preventDefault(); }, { passive: false });
+
+  /* 子供が夢中で連打・スライドして、端スワイプの「戻る」で
+     アプリを閉じてしまわないように、historyにダミーを積んで
+     戻る操作を受け止め、積み直して同じ画面に留まる。
+     Androidのシステムジェスチャ自体はページから止められないが、
+     「戻る」として届く分はここで吸収できる。
+     通常のブラウザ操作を壊さないよう、ホーム画面から開いた時か
+     タッチ主体の小さい画面でのみ有効にし、最初のタップで仕掛ける
+     （操作なしに積んだ履歴はブラウザに戻る時に飛ばされるため） */
+  var backGuardActive = false;
+  var backGuardArmed = false;
+  function shouldGuardBack(){
+    try{
+      if(window.matchMedia("(display-mode: standalone)").matches) return true;
+      if(window.matchMedia("(display-mode: fullscreen)").matches) return true;
+      if(window.navigator.standalone) return true;
+      if(window.matchMedia("(pointer: coarse)").matches &&
+         window.innerWidth <= 1024) return true;
+    }catch(e){ /* 判定できなければ仕掛けない */ }
+    return false;
+  }
+  function pushBackGuard(){
+    try{
+      history.pushState({ mazemazeBackGuard: true }, "");
+      return true;
+    }catch(e){ return false; }
+  }
+  function armBackGuard(){
+    if(backGuardArmed || !shouldGuardBack()) return;
+    if(pushBackGuard()){
+      backGuardArmed = true;
+      backGuardActive = true;
+    }
+  }
+  document.addEventListener("pointerdown", armBackGuard, true);
+  document.addEventListener("touchstart", armBackGuard, { capture: true, passive: true });
+  window.addEventListener("popstate", function(){
+    if(!backGuardActive) return;
+    /* 戻るを受け止めて積み直す。次のタップでもう1つ積めるよう
+       armedは戻しておく（積み直し分が飛ばされる場合の保険） */
+    backGuardArmed = false;
+    pushBackGuard();
+    var bubbleEl = document.getElementById("bubble");
+    if(bubbleEl) bubbleEl.textContent = "まだまだ あそべるよ！";
+    if(navigator.vibrate) navigator.vibrate(20);
+  });
 
   var INGREDIENTS = [
     {id:"kabocha",  name:"かぼちゃ",     emoji:"🎃", cat:"veg",   color:[245,150,40],  taste:"ほくほくして あまい"},

@@ -3,7 +3,7 @@
   "short_name": "まぜまぜ遊び",
   "start_url": ".",
   "scope": ".",
-  "display": "standalone",
+  "display": "fullscreen",
   "background_color": "#e3f4ee",
   "theme_color": "#e3f4ee",
   "icons": [
@@ -13,5 +13,9 @@
       "type": "image/png",
       "purpose": "any"
     }
+  ],
+  "display_override": [
+    "fullscreen",
+    "standalone"
   ]
 }
