@@ -1,0 +1,17 @@
+{
+  "name": "まぜまぜ遊び",
+  "short_name": "まぜまぜ遊び",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#e3f4ee",
+  "theme_color": "#e3f4ee",
+  "icons": [
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
