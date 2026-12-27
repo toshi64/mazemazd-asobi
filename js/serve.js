@@ -4,7 +4,7 @@ import * as L from "./lines.js";
 import { dishHTML } from "./dish.js";
 import { GAGS, runGag, FAIL_FINALES, HAPPY_FINALES } from "./gags.js";
 import { findCombo } from "./combos.js";
-import { sfx, speak, speakThrottled } from "./sound.js";
+import { sfx, speak, speakThrottled, playParty } from "./sound.js";
 import { $, draw, pick, wait, onTap, replay, center, fx, burst, rain, smoke, vibrate, stillMashing } from "./util.js";
 
 const app = $("app"), scene = $("scene"), stage = $("stage"), dishEl = $("dish"), lid = $("lid"), next = $("nextBtn");
@@ -62,7 +62,56 @@ async function feed(e, friend, emoji) {
   bite.remove();
 }
 
-export async function serve({ dish, friend, wished }) {
+/* 出てきたボタンが押されるまで待つ。それまでの間のタップは touch に渡す */
+function waitNext(label, touch) {
+  $("nextText").textContent = label;
+  next.hidden = false; replay(next, "enter", 500);
+  return new Promise(done => {
+    let t = 0;
+    const invite = () => { speak(label); replay(next, "look", 900); };
+    const arm = ms => { clearTimeout(t); t = setTimeout(invite, ms); };
+    arm(9000);
+    onTouch = e => { arm(12000); touch(e); };
+    finish = () => { clearTimeout(t); onTouch = null; finish = null; next.hidden = true; done(); };
+  });
+}
+
+/* 何回かに1度、変身したままの全員が集まって踊る。つつくと鳴いて跳ねる */
+export async function gather(friends) {
+  app.dataset.scene = "serve";
+  scene.hidden = false; scene.className = "disco";
+  lid.className = "lid open"; dishEl.className = "dish empty"; title.textContent = ""; next.hidden = true;
+  stage.className = "stage gather"; stage.replaceChildren();
+  sayBig("🎉 みんな あつまれー！"); speak("みんな あつまれー！");
+  const spots = [[50, 2], [20, 0], [80, 0], [34, 44], [68, 44]], stop = playParty(), timers = [];
+  let partying = true;
+  try {
+    for (let i = 0; i < friends.length; i++) {
+      const f = friends[i], [x, b] = spots[i];
+      f.el.style.setProperty("--i", x); f.el.style.setProperty("--b", b + "%"); f.el.style.setProperty("--z", b ? 0 : 2);
+      f.el.classList.remove("frozen"); f.face("happy", "open");
+      stage.append(f.el); sfx.pop(); f.play("bigjump");
+      onTap(f.el, e => {
+        if (!partying) return;
+        e.stopPropagation();
+        f.face("wow", "open", 900); f.play(pick(["jump", "spin", "stretch", "bigjump"])); sfx.boing();
+        sayBig(f.info.cry); speakThrottled(f.info.cry, { pitch: f.info.pitch });
+        const p = f.mouthPoint(); burst(p.x, p.y, ["💛", "⭐", "🎵"], { n: 8, spread: 120, up: true });
+      });
+      const dance = async () => { while (partying) { await f.play(pick(["dance", "dance", "jump", "nod"])); await wait(200); } };
+      timers.push(setTimeout(dance, 1300 + i * 120));
+      await wait(420);
+    }
+    rain(["🎉", "🎊", "⭐", "🎈"], 30);
+    await wait(2600);
+    await waitNext("また つくろう！", () => { sfx.clink(); rain(["🎉", "⭐"], 6); });
+  } finally {
+    partying = false; stop(); timers.forEach(clearTimeout);
+    stage.className = "stage"; stage.replaceChildren(); scene.className = "";
+  }
+}
+
+export async function serve({ dish, friend, wished }, partyNext) {
   const { items } = dish, thanks = wished && !dish.fail, voice = { pitch: friend.info.pitch };
   const speakAs = (t, o) => speak(t, { ...voice, ...o });
   app.dataset.scene = "serve";
@@ -76,7 +125,7 @@ export async function serve({ dish, friend, wished }) {
   lid.className = "lid";
 
   /* ---- ふた ---- */
-  sayBig("なにが できたかな？"); speak("なにが できたかな？");
+  const ask = draw(L.LID_LINES); sayBig(ask); speak(ask);
   await wait(350);
   await tap(() => { sayBig("👆 ぱかっと あけて！"); speak("ふたを あけてね！"); replay(lid, "rattle", 700); });
   sfx.pop();
@@ -94,15 +143,15 @@ export async function serve({ dish, friend, wished }) {
   title.textContent = dish.name;
   if (dish.fail) {
     sfx.weird(); friend.face("wow", "open"); friend.play("shake");
-    sayBig("うわあ！ へんなの できた！", "weird");
-    speak(["うわあ！ " + dish.shortName + "！", dish.pattern.comment.split("！")[0] + "！"]);
+    const oh = draw(L.FAIL_REVEAL_LINES); sayBig(oh, "weird");
+    speak([oh, dish.shortName + "！", dish.pattern.comment.split("！")[0] + "！"]);
     burst(d.x, d.y, ["🌀", "💨", dish.pattern.emoji], { n: 12, spread: 200 });
   } else if (dish.secret) {
     sfx.bigFanfare(); friend.face("heart", "open"); friend.play("bigjump"); rain(["🎉", "✨", "⭐"], 26);
     sayBig("だいはっけん！！"); speak(["だいはっけん！", dish.shortName + "！"]);
   } else {
     sfx.fanfare(); friend.face("happy", "open"); friend.play("jump");
-    sayBig(pick(["じゃーん！", "できたー！", "わあ！ おいしそう！"])); speak("じゃーん！ " + dish.shortName + "！");
+    const ta = draw(L.REVEAL_LINES); sayBig(ta); speak(ta + " " + dish.shortName + "！");
     burst(d.x, d.y, ["⭐", "✨", "💛"], { n: 14, spread: 210 });
   }
   await wait(900);
@@ -115,7 +164,7 @@ export async function serve({ dish, friend, wished }) {
     const x = bites[i], ing = x || items[0];
     dishEl.classList.add("ready");
     if (!wokeUp) setTimeout(() => { if (onTouch) friend.face("normal", "open"); }, 700);
-    const e = await tap(() => { sayBig("👆 あーん！"); speakAs("あーん！"); friend.face("normal", "open"); replay(dishEl, "tada", 800); });
+    const e = await tap(() => { const l = draw(L.FEED_LINES); sayBig("👆 " + l); speakAs(l); friend.face("normal", "open"); replay(dishEl, "tada", 800); });
     wokeUp = true;
     dishEl.classList.remove("ready");
     await feed(e, friend, ing.emoji);
@@ -150,30 +199,24 @@ export async function serve({ dish, friend, wished }) {
   /* ---- しあげ ---- */
   const end = dish.fail ? draw(L.FAIL_EAT_REACTIONS) : draw(dish.drink ? L.SUCCESS_DRINK_REACTIONS : L.SUCCESS_EAT_REACTIONS);
   if (thanks) {
-    sayBig("💛 ありがとう！ だいすき！"); speakAs(["ありがとう！", "だいすき！"]);
+    const l = draw(L.THANKS_LINES); sayBig("💛 " + l.join(" ")); speakAs(l);
     rain(["💛", "🧡", "❤️"], 22);
   } else { sayBig(end.head, dish.fail ? "weird" : ""); speakAs(end.head); }
   await draw(dish.fail ? FAIL_FINALES : HAPPY_FINALES)(friend);
   if (dish.fail) friend.face("dizzy", "smile");
 
   /* ---- もういっかい。おきゃくさんをつつくと、変身した姿のまま反応する ---- */
-  next.hidden = false; replay(next, "enter", 500);
   let playing = null;
-  await new Promise(done => {
-    const invite = () => { speak("もういっかい つくる？"); replay(next, "look", 900); };
-    let t = setTimeout(invite, 9000);
-    onTouch = async () => {
-      clearTimeout(t); t = setTimeout(invite, 12000);
-      if (playing) return;
-      const x = pick(items), gag = GAGS[x.id];
-      sayBig(x.emoji + " " + gag.line); speakThrottled(gag.line, { ...voice, ...gag.voice });
-      playing = runGag(x.id, friend, Math.min(3, seen[x.id] || 1));
-      await playing;
-      playing = null;
-    };
-    /* つついた時の演出の途中なら、少しだけ待ってから次へ */
-    finish = async () => { clearTimeout(t); onTouch = null; finish = null; next.hidden = true; if (playing) await Promise.race([playing, wait(1500)]); done(); };
+  await waitNext(partyNext ? "みんなを よぼう！" : "もういっかい！", async () => {
+    if (playing) return;
+    const x = pick(items), gag = GAGS[x.id];
+    sayBig(x.emoji + " " + gag.line); speakThrottled(gag.line, { ...voice, ...gag.voice });
+    playing = runGag(x.id, friend, Math.min(3, seen[x.id] || 1));
+    await playing;
+    playing = null;
   });
+  /* つついた時の演出の途中なら、少しだけ待ってから次へ */
+  if (playing) await Promise.race([playing, wait(1500)]);
 }
 
 export function initServe() {

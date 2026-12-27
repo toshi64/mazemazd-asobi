@@ -157,6 +157,8 @@ export function createFriend(id) {
     onHead(emoji, px = 62) {
       const y = top - stack * px * .68;
       stack = Math.min(stack + 1, 6);
+      /* 高く積んだら少し引いて、てっぺんまで見えるように */
+      el.style.setProperty("--tower", 1 - Math.max(0, stack - 1) * .09);
       q(".head-gear").insertAdjacentHTML("beforeend",
         `<g class="hat" style="transform-origin:120px ${y}px"><text x="120" y="${y + 6}" font-size="${px}" text-anchor="middle">${emoji}</text></g>`);
     },

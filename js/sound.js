@@ -7,8 +7,10 @@ function ctx() {
     if (!AC) return null;
     ac = new AC();
     /* 音が重なっても割れないように、最後にまとめて抑える */
-    master = ac.createDynamicsCompressor();
-    master.connect(ac.destination);
+    master = ac.createGain();
+    master.gain.value = 1.5;
+    const limit = ac.createDynamicsCompressor();
+    master.connect(limit); limit.connect(ac.destination);
   }
   return ac;
 }
@@ -91,6 +93,21 @@ export const sfx = {
   },
   stir(p) { const f = 220 + p * 420; tone(f, .12, "sine", .1, 0, f * 1.4); }
 };
+
+/* みんなで踊る時の曲（きらきら星）。止める関数を返す */
+export function playParty() {
+  const C = 523, D = 587, E = 659, F = 698, G = 784, A = 880;
+  const song = [C,C,G,G,A,A,G,0, F,F,E,E,D,D,C,0, G,G,F,F,E,E,D,0, G,G,F,F,E,E,D,0, C,C,G,G,A,A,G,0, F,F,E,E,D,D,C,0];
+  let i = 0;
+  const timer = setInterval(() => {
+    const n = song[i % song.length];
+    if (n) tone(n, .24, "triangle", .17);
+    tone(i % 2 ? 196 : 131, .13, "sine", .16);
+    if (i % 2) noise(.04, .1, 9000, 6000);
+    if (++i >= song.length * 3) clearInterval(timer);   /* 置きっぱなしでも鳴りつづけない */
+  }, 270);
+  return () => clearInterval(timer);
+}
 
 /* ---------- 読み上げ ---------- */
 let token = 0, voice = null, throttleAt = 0;

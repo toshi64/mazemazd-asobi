@@ -115,6 +115,8 @@ function refresh() {
   Object.entries(buttons).forEach(([id, b]) => {
     const n = items.filter(x => x.id === id).length;
     b.classList.toggle("selected", n > 0);
+    /* おきゃくさんがほしがっているものは、ときどき揺れて教える */
+    b.classList.toggle("wanted", n === 0 && items.length < MAX && wish.some(w => w.id === id));
     b.querySelector(".count").textContent = n > 1 ? "×" + n : "✓";
   });
   [...$("wish").children].forEach((s, i) => s.classList.toggle("got", items.includes(wish[i])));
@@ -167,7 +169,7 @@ function stir(dish) {
     const fingers = new Map();   /* 手のひらや2本目の指が触れても、それぞれ別に数える */
     scene = "stir"; app.dataset.scene = "stir";
     meter.replaceChildren(...Array.from({ length: 5 }, () => { const s = document.createElement("i"); s.textContent = "⭐"; return s; }));
-    say("🥄 ぐるぐる まぜて！"); speak("ぐるぐる まぜてね！");
+    const go = draw(L.STIR_LINES); say("🥄 " + go); speak(go);
     potFace("laugh");
 
     const push = amount => { lastInput = performance.now(); hand.classList.remove("show"); speed = Math.min(15, speed + amount); };
@@ -187,7 +189,7 @@ function stir(dish) {
 
     const event = draw(EVENTS);
     const stages = [
-      [.22, () => { say("ぐるぐる〜！"); speak("ぐるぐる、ぐるぐる！"); }],
+      [.22, () => { const l = draw(L.STIR_CHEERS); say(l); speak(l); }],
       [.48, () => { say(event.line); speak(event.line); event.run(); }],
       [.78, () => { const l = dish.fail ? "くんくん… へんな におい！" : "くんくん… いい におい！"; say(l); speak(l); potFace(dish.fail ? "scared" : "laugh"); }]
     ];
@@ -229,8 +231,19 @@ function stir(dish) {
 }
 
 /* ---------- はじめる ---------- */
+/* さっき食べた子が、変身した姿のまま おなべの後ろを通りすぎる */
+function stroll(friend) {
+  const box = $("stroll"), copy = friend.el.cloneNode(true);
+  copy.dataset.eyes = "happy"; copy.dataset.mouth = "smile";
+  box.replaceChildren(copy);
+  box.getAnimations().forEach(a => a.cancel());
+  if (reduceMotion) { box.replaceChildren(); return; }
+  const w = box.parentElement.clientWidth, n = 16;
+  box.animate(Array.from({ length: n + 1 }, (_, i) => ({ transform: `translate(${-w * .35 + w * 1.5 * i / n}px,${i % 2 ? -12 : 0}px) rotate(${i % 2 ? 5 : -5}deg)` })), { duration: 6500, delay: 2200, fill: "both" })
+    .onfinish = () => { if (copy.parentNode === box) box.replaceChildren(); };
+}
 /* おきゃくさんを迎えて、まぜ終わったら料理を返す */
-export function cook(friendInfo) {
+export function cook(friendInfo, before) {
   scene = "cook"; app.dataset.scene = "cook"; openedAt = Date.now();
   $("scene").hidden = true;
   clear(); calmPot(); potFace("smile"); pot.area.classList.remove("done");
@@ -241,9 +254,10 @@ export function cook(friendInfo) {
   $("wish").replaceChildren(...wish.map(w => { const s = document.createElement("span"); s.textContent = w.emoji; return s; }));
   $("wish").classList.toggle("two", wish.length > 1);
   replay($("guest"), "enter", 900);
+  if (before) stroll(before);
   refresh();
   const hello = friendInfo.name + "が きたよ！";
-  say(hello); speak([hello, wishWords() + " たべたいな！"]);
+  say(hello); speak([hello, draw(L.HELLO_LINES), wishWords() + " たべたいな！"]);
   setTimeout(() => { if (scene === "cook" && !items.length && !pot.busy) say(wishMarks() + " " + wishWords() + " たべたいな！"); }, 1700);
   wake();
   return new Promise(r => { finish = r; });
@@ -264,7 +278,7 @@ async function startStir() {
   await stir(dish);
   scene = "off";
   const c = center(pot.area);
-  sfx.poof(); smoke(c.x, c.y - c.h * .2, 1.5); vibrate(40); say("ぼわん！！"); speak("ぼわん！");
+  sfx.poof(); smoke(c.x, c.y - c.h * .2, 1.5); vibrate(40); const boom = draw(L.BOOM_LINES); say(boom); speak(boom);
   pot.area.classList.add("done");
   await wait(650);
   finish({ dish, friend: eater, wished });

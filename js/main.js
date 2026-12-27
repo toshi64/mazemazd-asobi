@@ -3,9 +3,9 @@
 import { FRIENDS } from "./data.js";
 import { initGuard } from "./guard.js";
 import { initKitchen, cook, say } from "./kitchen.js";
-import { initServe, serve } from "./serve.js";
+import { initServe, serve, gather } from "./serve.js";
 import { unlock, isSoundOn, setSound, sfx } from "./sound.js";
-import { $, draw, onTap, wait } from "./util.js";
+import { $, draw, onTap, wait, fx } from "./util.js";
 
 initGuard(() => say("まだまだ あそべるよ！"));
 initKitchen();
@@ -36,10 +36,24 @@ document.addEventListener("pointerdown", e => { if (from && e.pointerId !== from
 document.addEventListener("pointermove", e => { if (from && e.pointerId === from.id && Math.hypot(e.clientX - from.x, e.clientY - from.y) > 20) cancel(); });
 ["pointerup", "pointercancel"].forEach(t => document.addEventListener(t, cancel));
 
+/* どこを触っても、かならず指先が光る */
+document.addEventListener("pointerdown", e => {
+  for (let i = 0; i < 3; i++) {
+    const a = i * 2.1 + Math.random() * 2;
+    fx("✦", e.clientX, e.clientY, [{ transform: "scale(.4)", opacity: 1 }, { transform: `translate(${Math.cos(a) * 44}px,${Math.sin(a) * 44}px) scale(1) rotate(90deg)`, opacity: 0 }], { size: 22, dur: 480, style: { color: ["#ffb703", "#ff6b8a", "#4dabf7"][i] } });
+  }
+}, true);
+
+const PARTY_EVERY = 5;
+
 async function play() {
+  let fed = [];   /* 食べ終わって、変身したままの子たち */
   for (;;) {
     try {
-      await serve(await cook(draw(FRIENDS)));
+      const meal = await cook(draw(FRIENDS), fed[fed.length - 1]);
+      await serve(meal, fed.length === PARTY_EVERY - 1);
+      fed.push(meal.friend);
+      if (fed.length >= PARTY_EVERY) { const all = fed; fed = []; await gather(all); }
     } catch (err) {
       /* 何が起きても、おなべに戻れば遊べる */
       console.error(err);

@@ -69,6 +69,10 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;padding:0}
 .pot-area.p-float .pot-svg,.pot-area.p-float .in-pot{animation:floaty 1.6s ease-in-out infinite}
 @keyframes floaty{50%{transform:translateY(-14px)}}
 
+.stroll{position:absolute;left:0;bottom:26%;width:min(20vw,110px);z-index:0;pointer-events:none}
+.stage-panel{overflow:hidden;overflow:clip}
+[data-scene=stir] .stroll{display:none}
+
 /* おきゃくさんとプレゼントばこ */
 .guest{position:absolute;z-index:3;right:4px;bottom:0;width:min(25vw,112px);height:86%;display:flex;flex-direction:column;justify-content:flex-end}
 .guest .friend{width:100%}
@@ -96,6 +100,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;padding:0}
 .ing .emoji{font-size:clamp(26px,min(calc(5.8*var(--vh)),10.5vw),84px);line-height:1.12}
 .ing .name{font-size:clamp(11px,min(3.3vw,calc(2.1*var(--vh))),22px);line-height:1.2;white-space:nowrap;letter-spacing:-.02em}
 .ing.selected{border-color:var(--pot);background:var(--card);background:color-mix(in srgb,var(--tint) 26%,var(--card))}
+.ing.wanted .emoji{animation:wiggle 2.4s ease-in-out infinite}
 .ing.tapped .emoji{animation:tada .35s}
 .count{position:absolute;top:-7px;right:-4px;min-width:27px;height:27px;padding:0 5px;border-radius:14px;background:var(--accent);color:#fff;font-size:15px;display:none;place-items:center}
 .selected .count{display:grid}
@@ -145,7 +150,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;padding:0}
 .stage .friend{width:min(64vw,calc(35*var(--vh)),380px);margin-bottom:-4%}
 .friend{position:relative;transition:transform .15s;pointer-events:none}
 .friend svg{width:100%;display:block;overflow:visible}
-.f-size{scale:var(--size,1);transform-origin:50% 100%;transition:scale .5s cubic-bezier(.3,1.8,.5,1)}
+.f-size{scale:calc(var(--size,1)*var(--tower,1));transform-origin:50% 100%;transition:scale .5s cubic-bezier(.3,1.8,.5,1)}
 .f-move{transform-origin:50% 88%}
 .friend svg ellipse,.friend svg circle,.friend svg path,.friend svg rect{transition:fill .5s}
 .friend [data-m],.friend [data-e]{display:none}
@@ -160,6 +165,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;padding:0}
 @keyframes hue{from{filter:saturate(2) hue-rotate(0)}to{filter:saturate(2) hue-rotate(360deg)}}
 .iceblock{position:absolute;inset:6% -8% -2%;border-radius:22px;background:linear-gradient(130deg,rgba(255,255,255,.75),rgba(150,215,245,.5) 30%,rgba(190,235,255,.65) 60%,rgba(130,200,240,.55));border:5px solid rgba(255,255,255,.85);animation:tada .5s}
 .clone{position:absolute;bottom:-6%;width:44%;translate:-50% 0;animation:bob .7s ease-in-out infinite}
+/* みんな あつまれ */
+.stage.gather .friend{position:absolute;width:min(36vw,calc(21*var(--vh)),250px);margin:0;pointer-events:auto;translate:-50% 0;left:calc(var(--i)*1%);bottom:var(--b);z-index:var(--z)}
+.stage.gather .f-size{scale:calc(.3 + .7*var(--size,1))}
 .table{position:relative;background:var(--table);border-top:12px solid var(--table-dark);display:flex;flex-direction:column;align-items:center;padding:0 12px calc(var(--safe-b) + 16px);z-index:2;min-height:calc(var(--plate) + 74px)}
 .dish-spot{position:relative;width:var(--plate);height:var(--plate);margin-top:calc(var(--plate)*-.22)}
 .dish{position:absolute;inset:0;scale:calc(.4 + .6*var(--left,1));transform-origin:50% 82%;transition:scale .3s cubic-bezier(.3,1.6,.5,1),opacity .4s}
