@@ -113,7 +113,7 @@ export async function gather(friends) {
 }
 
 export async function serve({ dish, friend, wished }, partyNext) {
-  const { items } = dish, yucky = dish.fail || dish.stinky, thanks = wished && !yucky, voice = { pitch: friend.info.pitch };
+  const { items } = dish, yucky = dish.fail || dish.stinky, voice = { pitch: friend.info.pitch };
   food = items.map(x => x.emoji);
   const speakAs = (t, o) => speak(t, { ...voice, ...o });
   app.dataset.scene = "serve";
@@ -205,12 +205,30 @@ export async function serve({ dish, friend, wished }, partyNext) {
 
   /* ---- しあげ ---- */
   const end = yucky ? draw(L.FAIL_EAT_REACTIONS) : draw(dish.drink ? L.SUCCESS_DRINK_REACTIONS : L.SUCCESS_EAT_REACTIONS);
-  if (thanks) {
+  const kinds = [...new Set(items.map(x => L.MOGU[x.id]).filter(Boolean))], fur = ["--fur", "--fur-dark", "--fur-lite"].map(k => [k, friend.el.style.getPropertyValue(k)]);
+  if (wished && !yucky) {
     const l = draw(L.THANKS_LINES); sayBig("💛 " + l.join(" ")); speakAs(l);
     rain(["💛", "🧡", "❤️"], 22);
-  } else { sayBig(end.head, yucky ? "weird" : ""); speakAs(end.head); }
+  } else {
+    /* 半分くらいは、入れたものの音で言う */
+    const l = !yucky && kinds.length > 1 && Math.random() < .55 ? kinds.slice(0, 2).join("、") + "、おいしいね！" : end.head;
+    sayBig(l, yucky ? "weird" : ""); speakAs(l);
+  }
   await draw(yucky ? FAIL_FINALES : HAPPY_FINALES)(friend);
-  if (yucky) friend.face("dizzy", "smile");
+  if (yucky) {
+    /* 気持ちわるい色は、その場かぎり。子供が変えた色にもどす */
+    fur.forEach(([k, v]) => friend.el.style.setProperty(k, v));
+    friend.face("dizzy", "smile");
+  }
+  if (wished && yucky) {
+    /* へんな料理でも、おねがいを聞いてもらえたら かならず喜ぶ */
+    const l = draw(L.STILL_THANKS_LINES); sayBig("💛 " + l); speakAs(l);
+    friend.face("heart", "smile"); friend.play("jump"); rain(["💛", "🧡", "❤️"], 22);
+    await wait(900);
+  } else if (!wished) {
+    const l = draw(L.GOCHISOU_LINES); sayBig("🙏 ごちそうさま！ " + l); speakAs(["ごちそうさま！", l]);
+    friend.play("nod"); await wait(900);
+  }
 
   /* ---- もういっかい。おきゃくさんをつつくと、変身した姿のまま反応する ---- */
   let playing = null;

@@ -44,7 +44,9 @@ export const GAGS = {
     sfx.boing(); f.onFace(afro(n)); f.face("happy", "smile"); await f.play("shake");
   } },
   potato: { line: "ぷぅ〜！ おなら でちゃった！", async run(f, n) {
-    f.face("squint", "chew"); await f.play("shiver"); await fart(f, n);
+    f.face("squint", "chew");
+    /* つづけて食べた時は、ぷっぷっと軽く。毎回とんでいくと長い */
+    if (n === 2 || n === 3 || n === 4) { sfx.fart(); await f.play("bigjump"); } else { await f.play("shiver"); await fart(f, n); }
     f.behind(`<g class="hat" style="transform-origin:200px 250px" fill="#d9cf8a" opacity=".9"><circle cx="${206 + n * 14}" cy="${250 - n * 10}" r="${18 + n * 5}"/><circle cx="${232 + n * 14}" cy="${236 - n * 14}" r="${22 + n * 5}"/><circle cx="${238 + n * 14}" cy="${266 - n * 8}" r="16"/></g>`);
   } },
   onion: { line: "なみだが とまらないよー！", async run(f, n) {

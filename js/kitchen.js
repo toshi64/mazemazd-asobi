@@ -193,7 +193,7 @@ function stir(dish) {
     const stages = [
       [.22, () => { say(draw(L.STIR_CHEERS)); }],
       [.48, () => { say(event.line); speak(event.line); event.run(); }],
-      [.78, () => { const l = dish.fail || dish.stinky ? "くんくん… へんな におい！" : "くんくん… いい におい！"; say(l); speak(l); potFace(dish.fail || dish.stinky ? "scared" : "laugh"); }]
+      [.78, () => { const l = draw(L.SMELL_LINES[dish.fail || dish.stinky ? "weird" : dish.drink ? "sweet" : "yummy"]); say(l); speak(l); potFace(dish.fail || dish.stinky ? "scared" : "laugh"); }]
     ];
     function frame(now) {
       try { if (step(now)) return; } catch (err) { console.error(err); progress = Math.min(1, progress + .01); }
