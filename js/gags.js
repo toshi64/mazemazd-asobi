@@ -37,17 +37,19 @@ export const GAGS = {
   corn: { line: "ぽんぽん ぽっぷこーん！", async run(f, n) {
     f.face("wow", "open"); const p = at(f);
     for (let i = 0; i < 5; i++) { sfx.pop(); burst(p.x, p.y, ["🍿"], { n: 4 + n * 2, spread: 200, up: true, fall: 260, dur: 1300, size: 36 }); f.play("nod"); await wait(210); }
-    await wait(300);
+    f.onHead("🍿", 58); sfx.plop(); f.face("happy", "smile"); await wait(300);
   } },
   broccoli: { line: "もじゃもじゃあたまー！", async run(f, n) {
     sfx.boing(); f.onFace(afro(n)); f.face("happy", "smile"); await f.play("shake");
   } },
   potato: { line: "ぷぅ〜！ おなら でちゃった！", quiet: true, async run(f, n) {
     f.face("squint", "chew"); await f.play("shiver"); await fart(f, n);
+    f.behind(`<g class="hat" style="transform-origin:200px 250px" fill="#d9cf8a" opacity=".9"><circle cx="${206 + n * 14}" cy="${250 - n * 10}" r="${18 + n * 5}"/><circle cx="${232 + n * 14}" cy="${236 - n * 14}" r="${22 + n * 5}"/><circle cx="${238 + n * 14}" cy="${266 - n * 8}" r="16"/></g>`);
   } },
-  onion: { line: "なみだが とまらないよー！", async run(f) {
+  onion: { line: "なみだが とまらないよー！", async run(f, n) {
     f.face("squint", "cry"); sfx.splash(); const p = head(f);
     for (let i = 0; i < 4; i++) { [-1, 1].forEach(s => burst(p.x + s * p.w * .16, p.y + p.w * .38, ["💧"], { n: 5, spread: 150, up: true, fall: 220, size: 26 })); await wait(260); }
+    f.onFace([62, 178].map(x => `<path class="hat" d="M${x} ${118 + n * 6} q-15 25 0 30 q15 -5 0 -30Z" fill="#6cc3f5" stroke="#fff" stroke-width="2"/>`).join(""));
     await f.play("shake"); f.face("happy", "smile");
   } },
   kinoko: { line: "おおきく なっちゃった！", async run(f) {
@@ -60,11 +62,13 @@ export const GAGS = {
   } },
   banana: { line: "つるーん！ すべっちゃった！", async run(f, n) {
     const p = at(f); fx("🍌", p.x, p.y + p.w * .75, [{ opacity: 1 }, { opacity: 1, offset: .8 }, { opacity: 0 }], { size: 60, dur: 1600 });
-    sfx.fall(); f.face("wow", "open"); await f.play(n > 1 ? "bigjump" : "slip"); f.face("happy", "smile");
+    sfx.fall(); f.face("wow", "open"); await f.play(n > 1 ? "bigjump" : "slip"); f.onHead("🍌", 58); sfx.plop(); f.face("happy", "smile");
   } },
   ichigo: { line: "だいすきー！ ちゅっ！", async run(f, n) {
     f.face("heart", "smile"); sfx.sparkle(); const p = at(f);
-    burst(p.x, p.y, ["💗", "❤️", "💕"], { n: 12 + n * 4, spread: 220, up: true, fall: -40, dur: 1600, size: 40 }); await f.play("dance");
+    burst(p.x, p.y, ["💗", "❤️", "💕"], { n: 12 + n * 4, spread: 220, up: true, fall: -40, dur: 1600, size: 40 });
+    f.onFace(`<g class="hat" style="transform-origin:120px 140px" fill="#ff5d86">${[52, 188].map(x => `<path d="M${x} ${156 - n * 2} C${x - 30} ${134} ${x - 13} ${116} ${x} ${132} C${x + 13} ${116} ${x + 30} ${134} ${x} ${156 - n * 2}Z"/>`).join("")}</g>`);
+    await f.play("dance");
   } },
   budou: { line: "いっぱいに ふえちゃった！", async run(f, n) {
     f.face("wow", "open"); sfx.poof(); const p = at(f); smoke(p.x, p.y);
@@ -95,6 +99,7 @@ export const GAGS = {
   sakana: { line: "おさかなが ぴちぴちー！", async run(f, n) {
     f.face("wow", "open"); sfx.splash(); const p = at(f);
     for (let i = 0; i < 3; i++) { burst(p.x, p.y, ["🐟", "💦", "🐠"], { n: 6 + n * 2, spread: 220, up: true, fall: 260, dur: 1400, size: 44 }); sfx.splash(); await wait(330); }
+    f.onHead("🐟", 62);
     f.face("happy", "smile"); await f.play("nod");
   } },
   /* ---------- ふしぎなもの ---------- */
@@ -144,7 +149,7 @@ export const GAGS = {
     f.face("closed", "smile"); sfx.up(); await f.play("shiver"); f.onHead("🌻", 76 + n * 6); f.face("happy", "smile"); const p = head(f); burst(p.x, p.y, ["🦋", "🌼", "🐝"], { n: 10, spread: 190, dur: 1600 }); await f.play("jump");
   } },
   onpu: { line: "からだが おどっちゃう！", async run(f) {
-    f.face("happy", "open"); sfx.tune(); const p = head(f); for (let i = 0; i < 3; i++) setTimeout(() => burst(p.x, p.y, ["🎵", "🎶"], { n: 6, spread: 200, up: true, dur: 1500, fall: -20 }), i * 500); await f.play("dance");
+    f.face("happy", "open"); sfx.tune(); const p = head(f); for (let i = 0; i < 3; i++) setTimeout(() => burst(p.x, p.y, ["🎵", "🎶"], { n: 6, spread: 200, up: true, dur: 1500, fall: -20 }), i * 500); f.onHead("🎵", 60); await f.play("dance");
   } },
   unchi: { line: "うんちが のっちゃった！！", async run(f) {
     f.face("wow", "open"); sfx.fall(); await wait(450); f.onHead("💩", 72); sfx.fart(); const p = head(f); burst(p.x, p.y, ["💨", "💩"], { n: 9, spread: 160 }); f.face("dizzy", "yuck"); await f.play("shake"); f.face("happy", "smile");
@@ -153,7 +158,7 @@ export const GAGS = {
     f.face("wow", "open"); sfx.down(); f.grow(.62); await f.play("stretch"); f.face("happy", "smile"); await f.play("jump");
   } },
   niji: { line: "なないろに ひかってるー！", async run(f) {
-    if (f.id === "panda" || f.id === "usagi" || f.id === "obake") f.color("#ff8fa0"); f.addClass("rainbow"); f.face("happy", "open"); sfx.bigFanfare(); f.behind('<text x="120" y="96" font-size="230" text-anchor="middle">🌈</text>'); await f.play("spin");
+    if (f.id === "panda" || f.id === "usagi" || f.id === "obake") f.color("#ff8fa0"); f.addClass("rainbow"); f.face("happy", "open"); sfx.bigFanfare(); f.behind(["#ff6b6b", "#ffa94d", "#ffe066", "#69db7c", "#4dabf7", "#b197fc"].map((c, i) => `<path d="M${-34 + i * 11} 190 A${154 - i * 11} ${154 - i * 11} 0 0 1 ${274 - i * 11} 190" fill="none" stroke="${c}" stroke-width="12"/>`).join("")); await f.play("spin");
   } },
   tako: { line: "すみを ぶしゃーーっ！", async run(f) {
     f.face("wow", "open"); noise(.6, .4, 1200, 200); const w = innerWidth, h = innerHeight;
@@ -170,6 +175,11 @@ export async function fart(f, n = 1) {
   sfx.fart(); const p = at(f);
   burst(p.x + p.w * .3, p.y + p.w * .6, ["💨"], { n: 7 + n * 3, spread: 150 + n * 40, size: 46 });
   f.face("wow", "open"); await f.play(n > 1 ? "rocket" : "bigjump"); f.face("happy", "smile");
+}
+
+/* 演出のどれかが失敗しても、ごはんは続ける */
+export async function runGag(id, friend, n) {
+  try { await GAGS[id].run(friend, n); } catch (err) { console.error(id, err); friend.face("happy", "smile"); }
 }
 
 /* へんてこ料理を食べ終わった時。どれが来るかはお楽しみ */

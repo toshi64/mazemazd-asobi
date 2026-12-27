@@ -18,7 +18,7 @@ const LOOKS = {
   buta:   { fur: "#ffb0bd", back: both(() => path("M52 84 Q38 36 58 32 Q86 40 98 62Z", DARK)), front: ell(120, 130, 25, 17, DARK) + ell(111, 130, 5, 7, "#a04a5c") + ell(129, 130, 5, 7, "#a04a5c") },
   kaeru:  { fur: "#7fcb62", back: both(() => circ(78, 62, 28, FUR)), eyeY: 62, eyeX: 42, eyeWhite: true, front: circ(113, 122, 3, INK) + circ(127, 122, 3, INK) },
   zou:    { fur: "#a9bcd6", back: both(() => ell(34, 112, 42, 52, FUR) + ell(36, 114, 27, 36, "#f3c1cf")),
-            front: path("M120 116 Q124 148 156 146 Q184 142 180 112", "none", `stroke="${DARK}" stroke-width="25" stroke-linecap="round"`) + path("M120 116 Q124 146 156 144 Q182 140 180 112", "none", `stroke="${FUR}" stroke-width="18" stroke-linecap="round"`), mouthY: 14 },
+            front: path("M120 118 C122 172 196 172 194 116", "none", `stroke="${DARK}" stroke-width="32" stroke-linecap="round"`) + path("M120 118 C122 172 196 172 194 116", "none", `stroke="${FUR}" stroke-width="25" stroke-linecap="round"`), mouthY: 22 },
   lion:   { fur: "#f9c65a", back: Array.from({ length: 14 }, (_, i) => circ(120 + Math.cos(i * .449) * 84, 116 + Math.sin(i * .449) * 78, 28, "#d9722e")).join(""), muzzle: true, nose: true },
   panda:  { fur: "#fbfaf7", back: both(() => circ(56, 56, 26, "#3b3638")), patch: true, muzzle: true, nose: true, arm: "#3b3638" },
   hiyoko: { fur: "#ffdc4f", back: path("M112 52 Q104 22 118 18 M120 50 Q122 14 136 20 M128 52 Q142 28 150 34", "none", `stroke="${DARK}" stroke-width="8" stroke-linecap="round"`), beak: true },
@@ -68,7 +68,7 @@ function eyes(l) {
     `<g data-e="squint">${patch}${line(`M${L - 11} ${y - 11} l20 11 l-20 11`)}${line(`M${R + 11} ${y - 11} l-20 11 l20 11`)}</g>`;
 }
 function bodyShape(l) {
-  if (l.ghost) return path("M36 120 Q36 40 120 40 Q204 40 204 120 L210 268 Q194 288 178 268 Q160 288 140 268 Q120 288 100 268 Q80 288 62 268 Q46 288 30 268Z", FUR) + both(() => ell(34, 190, 15, 11, FUR));
+  if (l.ghost) return path("M36 120 Q36 40 120 40 Q204 40 204 120 L210 268 Q194 288 178 268 Q160 288 140 268 Q120 288 100 268 Q80 288 62 268 Q46 288 30 268Z", FUR, 'stroke="#c9bfe6" stroke-width="5"') + both(() => ell(34, 190, 15, 11, FUR));
   if (l.tako) return [-1, 1].map(s => [0, 1, 2].map(i => path(`M${120 + s * (18 + i * 20)} 196 Q${120 + s * (26 + i * 34)} 236 ${120 + s * (30 + i * 42)} ${280 - i * 22}`, "none", `stroke="${i % 2 ? DARK : FUR}" stroke-width="25" stroke-linecap="round"`)).join("")).join("") + ell(120, 120, 86, 86, FUR) + circ(70, 66, 8, LITE) + circ(92, 52, 5, LITE);
   const arm = l.arm || FUR, cloth = l.cloth;
   const torso = l.square ? `<rect x="66" y="184" width="108" height="98" rx="16" fill="${DARK}"/><circle cx="120" cy="230" r="14" fill="#ffd23c"/>`

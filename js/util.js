@@ -4,7 +4,7 @@ export const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").match
 export const wait = ms => new Promise(r => setTimeout(r, ms));
 export const rand = (a, b) => a + Math.random() * (b - a);
 export const pick = list => list[Math.floor(Math.random() * list.length)];
-export const vibrate = p => { if (navigator.vibrate) navigator.vibrate(p); };
+export const vibrate = p => { if (navigator.vibrate && navigator.userActivation?.hasBeenActive !== false) navigator.vibrate(p); };
 
 /* ランダムだと同じものが続いて「増えてない」ように見えるので、
    一巡するまで同じものを出さない */

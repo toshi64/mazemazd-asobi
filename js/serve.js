@@ -2,7 +2,7 @@
    画面のどこをタップしても次に進む（料理をなぞって口まで運んでもよい） */
 import * as L from "./lines.js";
 import { dishHTML } from "./dish.js";
-import { GAGS, FAIL_FINALES, HAPPY_FINALES } from "./gags.js";
+import { GAGS, runGag, FAIL_FINALES, HAPPY_FINALES } from "./gags.js";
 import { sfx, speak, speakThrottled } from "./sound.js";
 import { $, draw, pick, wait, onTap, replay, center, fx, burst, rain, smoke, vibrate } from "./util.js";
 
@@ -62,7 +62,7 @@ async function feed(e, friend, emoji) {
 }
 
 export async function serve({ dish, friend, wished }) {
-  const { items } = dish, voice = { pitch: friend.info.pitch };
+  const { items } = dish, thanks = wished && !dish.fail, voice = { pitch: friend.info.pitch };
   const speakAs = (t, o) => speak(t, { ...voice, ...o });
   app.dataset.scene = "serve";
   scene.hidden = false; scene.className = "";
@@ -133,13 +133,13 @@ export async function serve({ dish, friend, wished }) {
     sayBig(x.emoji + " " + gag.line);
     speakAs(gag.line, gag.voice);
     vibrate(30);
-    await gag.run(friend, n);
+    await runGag(x.id, friend, n);
   }
 
   /* ---- しあげ ---- */
   dishEl.classList.add("empty"); title.textContent = "";
   const end = dish.fail ? draw(L.FAIL_EAT_REACTIONS) : draw(dish.drink ? L.SUCCESS_DRINK_REACTIONS : L.SUCCESS_EAT_REACTIONS);
-  if (wished && !dish.fail) {
+  if (thanks) {
     sayBig("💛 ありがとう！ だいすき！"); speakAs(["ありがとう！", "だいすき！"]);
     rain(["💛", "🧡", "❤️"], 22);
   } else { sayBig(end.head, dish.fail ? "weird" : ""); speakAs(end.head); }
@@ -159,7 +159,7 @@ export async function serve({ dish, friend, wished }) {
       playing = true;
       const x = pick(items), gag = GAGS[x.id];
       sayBig(x.emoji + " " + gag.line); speakThrottled(gag.line, { ...voice, ...gag.voice });
-      await gag.run(friend, Math.min(3, seen[x.id] || 1));
+      await runGag(x.id, friend, Math.min(3, seen[x.id] || 1));
       playing = false;
     };
     finish = () => { clearTimeout(t); onTouch = null; finish = null; done(); };

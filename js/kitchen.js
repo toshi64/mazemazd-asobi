@@ -1,5 +1,5 @@
 /* だいどころ: ざいりょうを入れて、自分の手でまぜる */
-import { INGREDIENTS, MAGIC } from "./data.js";
+import { INGREDIENTS, MAGIC, RECIPES } from "./data.js";
 import * as L from "./lines.js";
 import { decideDish, soupColor } from "./dish.js";
 import { createFriend } from "./friend.js";
@@ -11,13 +11,16 @@ const MAX = 5;
 const SPOTS = [[50, 30], [33, 27], [67, 27], [41, 38], [59, 38]];
 const app = $("app"), bubble = $("bubble"), inPot = $("inPot"), cookBtn = $("cookBtn"), clearBtn = $("clearBtn"), gift = $("gift");
 const buttons = {};
-let items = [], scene = "off", finish = null, guest = null, wish = null, fullCount = 0;
+let items = [], scene = "off", finish = null, guest = null, wish = [], fullCount = 0, fullTaps = 0;
 let idleTimer = 0, flights = new Set();
 
 export function say(text) {
   bubble.textContent = text;
   replay(bubble, "pop", 450);
 }
+const granted = () => wish.length > 0 && wish.every(w => items.includes(w));
+const wishWords = () => wish.map(w => w.name).join("と ");
+const wishMarks = () => wish.map(w => w.emoji).join("");
 const find = id => INGREDIENTS.find(x => x.id === id);
 
 /* ---------- 入れる ---------- */
@@ -71,14 +74,15 @@ function react(ing, count) {
     : count === MAX ? ing.name + "だらけー！" : ing.name + "、" + ["もういっこ！", "もっともっと！", "まだいれるの！？"][count - 2];
   say(isFull ? ing.emoji + " おなべ いっぱい！ まぜまぜしよう！" : ing.emoji + " " + word);
   speak(isFull ? [word, "いっぱいに なったよ。まぜまぜしよう！"] : word);
-  if (ing.id === wish.id) {
+  if (wish.includes(ing)) {
     guest.face("heart", "open", 1800); guest.play("jump");
     const c = center($("guest")); burst(c.x, c.y, ["💛", "🧡"], { n: 7, spread: 80, up: true, size: 24 });
-    $("wish").classList.add("got");
   } else if (ing.cat === "magic" || count > 2) { guest.face("wow", "open", 1400); guest.play("shake"); }
   else { guest.face("happy", "smile", 900); guest.play("nod"); }
 }
 function full(ing) {
+  /* 「まぜまぜ」のボタンに気づかなくても、押しつづければ先に進む */
+  if (++fullTaps >= 3) { say("もう まぜちゃうよー！"); startStir(); return; }
   const line = L.FULL_LINES[fullCount++ % L.FULL_LINES.length];
   say("🙅 " + line); speakThrottled(line);
   replay(pot.area, "full-shake", 560); potFace("scared", 900);
@@ -95,7 +99,7 @@ function blocked() {
 /* ---------- 見た目 ---------- */
 function clear() {
   flights.forEach(f => { f.cancelled = true; }); flights.clear();
-  items = [];
+  items = []; fullTaps = 0;
   inPot.replaceChildren();
 }
 function refresh() {
@@ -106,7 +110,8 @@ function refresh() {
     b.classList.toggle("selected", n > 0);
     b.querySelector(".count").textContent = n > 1 ? "×" + n : "✓";
   });
-  if (!items.some(x => x.id === (wish && wish.id))) $("wish").classList.remove("got");
+  [...$("wish").children].forEach((s, i) => s.classList.toggle("got", items.includes(wish[i])));
+  $("wish").classList.toggle("got", granted());
   cookBtn.classList.toggle("ready", some && !pot.busy);
   cookBtn.classList.toggle("full", items.length >= MAX);
   cookBtn.textContent = pot.busy === "flee" ? "まっててね…" : pot.busy === "boom" ? "どっかーん！！"
@@ -213,15 +218,18 @@ export function cook(friendInfo) {
   scene = "cook"; app.dataset.scene = "cook";
   $("scene").hidden = true;
   clear(); calmPot(); potFace("smile"); pot.area.classList.remove("done");
-  wish = find(pick(friendInfo.likes));
+  /* ときどき2つおねがいする。その2つだけ入れると、ひみつの料理になる */
+  const pairs = RECIPES.filter(r => r.needs.length === 2);
+  wish = Math.random() < .35 ? draw(pairs).needs.map(find) : [find(pick(friendInfo.likes))];
   guest = createFriend(friendInfo.id);
   $("guestBody").replaceChildren(guest.el);
-  $("wish").textContent = wish.emoji; $("wish").classList.remove("got");
+  $("wish").replaceChildren(...wish.map(w => { const s = document.createElement("span"); s.textContent = w.emoji; return s; }));
+  $("wish").classList.toggle("two", wish.length > 1);
   replay($("guest"), "enter", 900);
   refresh();
   const hello = friendInfo.name + "が きたよ！";
-  say(hello); speak([hello, wish.name + " たべたいな！"]);
-  setTimeout(() => { if (scene === "cook" && !items.length && !pot.busy) say(wish.emoji + " " + wish.name + " たべたいな！"); }, 1700);
+  say(hello); speak([hello, wishWords() + " たべたいな！"]);
+  setTimeout(() => { if (scene === "cook" && !items.length && !pot.busy) say(wishMarks() + " " + wishWords() + " たべたいな！"); }, 1700);
   wake();
   return new Promise(r => { finish = r; });
 }
@@ -236,7 +244,7 @@ async function startStir() {
   }
   clearTimeout(idleTimer);
   flights.clear(); [...inPot.children].forEach(p => p.classList.remove("pending"));
-  const used = items.slice(), dish = decideDish(used), eater = guest, wished = used.some(x => x.id === wish.id);
+  const used = items.slice(), dish = decideDish(used), eater = guest, wished = granted();
   calmPot();
   await stir(dish);
   scene = "off";
@@ -267,8 +275,8 @@ export function initKitchen() {
     if (scene !== "cook" || !guest) return;
     wake();
     guest.face("happy", "open", 1000); guest.play("jump");
-    const line = guest.info.cry + " " + wish.name + " ちょうだい！";
-    say(wish.emoji + " " + line); speakThrottled(line, { pitch: guest.info.pitch }); sfx.boing();
+    const line = guest.info.cry + " " + wishWords() + " ちょうだい！";
+    say(wishMarks() + " " + line); speakThrottled(line, { pitch: guest.info.pitch }); sfx.boing();
   });
   onTap(cookBtn, startStir);
   onTap(clearBtn, () => {
