@@ -114,6 +114,8 @@
   }
   .pot-area{position:relative;z-index:1;touch-action:manipulation;width:min(340px,82vw);margin:26px auto 0;aspect-ratio:1/.82;cursor:pointer;transition:transform .35s ease,opacity .3s ease}
   .pot-area>*{pointer-events:none}
+  /* くすぐったがって動くおなべを連打しても外れにくいよう、当たり判定を少し広げる */
+  .pot-area::after{content:"";position:absolute;inset:-14px;border-radius:50%}
   .stage-foot{position:relative;z-index:2}
   .pot-area:focus-visible{outline:4px solid var(--sunny);outline-offset:4px;border-radius:50%}
   .steam{position:absolute;top:-24px;left:50%;transform:translateX(-50%);display:flex;gap:26px;pointer-events:none}
@@ -1065,10 +1067,17 @@
   var potEmptyLimit = 5, potFilledLimit = 5;
   var potStreakTimer = null, potAnimTimer = null;
   var lastPotLine = "", lastTickleAnim = "", fleeDir = "left";
-  /* 連打（隠しコマンド）の計測: 短い間隔のタップが続いた回数 */
-  var rapidCount = 0, lastPotTapAt = 0, heatingTimer = null;
-  var RAPID_INTERVAL_MS = 270;  /* これより速い間隔を「連打」とみなす */
-  var RAPID_EXPLODE_AT = 9;     /* 連打が9回続く（合計10タップ）と爆発 */
+  /* 連打（隠しコマンド）の計測: 直近のタップ時刻の列で判定する。
+     以前は「270ms未満の間隔が9回連続」で、途中で1回でも少し
+     遅れるとリセットされ、代わりに逃げる／こぼれる判定が進んで
+     先に発動してしまい、実機の連打ではまず爆発しなかった。
+     今は「3秒以内に8タップ」（平均約430ms間隔より速い連打）で
+     爆発する。1回くらい間隔が空いても、窓の中なら数え続ける。 */
+  var potTapTimes = [], lastPotTapAt = 0, heatingTimer = null;
+  var RAPID_WINDOW_MS = 3000;   /* この窓の中のタップを数える */
+  var RAPID_EXPLODE_TAPS = 8;   /* 窓の中で8タップで爆発 */
+  var RAPID_INTERVAL_MS = 420;  /* これより速い間隔は「連打中」として
+                                   逃げる／こぼれる判定を進めない */
 
   function rollPotLimits(){
     potEmptyLimit = 4 + Math.floor(Math.random() * 4);   /* 4〜7回で逃げる */
@@ -1077,7 +1086,7 @@
   rollPotLimits();
   function resetPotStreak(){
     potStreak = 0;
-    rapidCount = 0;
+    potTapTimes = [];
     lastPotTapAt = 0;
     potArea.classList.remove("heating");
     potArea.style.removeProperty("--heat");
@@ -1167,7 +1176,7 @@
 
   function fleePot(){
     potFleeing = true;
-    rapidCount = 0;
+    potTapTimes = [];
     potArea.classList.remove("heating");
     potArea.style.removeProperty("--heat");
     lastPotSpeakAt = Date.now();
@@ -1217,7 +1226,7 @@
 
   function spillPot(){
     potSpilling = true;
-    rapidCount = 0;
+    potTapTimes = [];
     potArea.classList.remove("heating");
     potArea.style.removeProperty("--heat");
     lastPotSpeakAt = Date.now();
@@ -1327,7 +1336,7 @@
   }
   function explodePot(){
     potExploding = true;
-    rapidCount = 0;
+    potTapTimes = [];
     lastPotSpeakAt = Date.now();
     clearTimeout(potStreakTimer);
     clearTimeout(potAnimTimer);
@@ -1474,37 +1483,42 @@
     clearTimeout(potStreakTimer);
     potStreakTimer = setTimeout(resetPotStreak, 6000);
 
-    if(interval < RAPID_INTERVAL_MS){
-      rapidCount++;
-    } else {
-      rapidCount = 0;
-      potArea.classList.remove("heating");
-      potArea.style.removeProperty("--heat");
+    /* 直近3秒のタップを数える。1回間隔が空いてもリセットされない */
+    potTapTimes.push(now);
+    while(potTapTimes.length && now - potTapTimes[0] > RAPID_WINDOW_MS){
+      potTapTimes.shift();
     }
-    if(rapidCount >= RAPID_EXPLODE_AT){ explodePot(); return; }
-    if(rapidCount >= 2){
-      /* 連打中: 逃げる／こぼれる判定は進めず、爆発に向けて膨らむ */
-      potArea.style.setProperty("--heat", (rapidCount * 0.016).toFixed(3));
+    var tapCount = potTapTimes.length;
+    if(tapCount >= RAPID_EXPLODE_TAPS){ explodePot(); return; }
+    if(interval <= RAPID_INTERVAL_MS && tapCount >= 4){
+      /* 連打中: 逃げる／こぼれる判定は進めず、爆発に向けて膨らむ。
+         連打に入ったら、それまでのくすぐり回数も数え直しにする
+         （連打をやめてから1回触っただけで逃げないように） */
+      potStreak = 0;
+      potArea.style.setProperty("--heat", ((tapCount - 3) * 0.022).toFixed(3));
       potArea.classList.add("heating");
-      if(rapidCount === 4){
+      if(tapCount === 5){
         setBubble("ぷるぷるぷるぷる…！？", true);
-      } else if(rapidCount === 7){
+      } else if(tapCount === 6){
         var warn = "あぶない！ ぱんぱんに なってきたよ！";
         setBubble(warn, true);
         speakThrottled(warn);
       }
       playTickleAnim();          /* 汗・笑いマークだけ出す（動きはheatingが優先） */
       potArea.classList.add("heating");
-      /* 連打が止まったら、膨らみも収まる */
+      /* 連打が止まったら、膨らみも収まる（タップの記録は窓が切れるまで残る） */
       clearTimeout(heatingTimer);
       heatingTimer = setTimeout(function(){
-        rapidCount = 0;
         potArea.classList.remove("heating");
         potArea.style.removeProperty("--heat");
-      }, 750);
-      tone(520 + rapidCount * 85, .13, "sine", .15, 0, 760 + rapidCount * 110);
+      }, 900);
+      tone(520 + tapCount * 85, .13, "sine", .15, 0, 760 + tapCount * 110);
       if(navigator.vibrate) navigator.vibrate(15);
       return;
+    }
+    if(interval > RAPID_INTERVAL_MS){
+      potArea.classList.remove("heating");
+      potArea.style.removeProperty("--heat");
     }
 
     potStreak++;
