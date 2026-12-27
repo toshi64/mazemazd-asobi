@@ -1,0 +1,1092 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<title>まぜまぜ遊び</title>
+<!-- ホーム画面に追加した時にアプリのように開けるように -->
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="まぜまぜ遊び" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#e3f4ee" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#16202b" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="icon" type="image/png" href="apple-touch-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#e3f4ee;
+    --dot:#c9e8dc;
+    --panel:#fffdf7;
+    --card:#ffffff;
+    --ink:#43302a;
+    --sub:#8a7168;
+    --accent:#ff6b4a;
+    --accent-dark:#e04e2e;
+    --sunny:#ffb703;
+    --ring:#ff8a5c;
+    --soup:#ffe3b3;
+    --pot:#ff8a5c;
+    --pot-dark:#e56b3d;
+    --shadow:rgba(67,48,42,.16);
+    --backdrop:rgba(67,48,42,.45);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#16202b;
+      --dot:#1e2d3d;
+      --panel:#1f2e3f;
+      --card:#27394e;
+      --ink:#f7efe4;
+      --sub:#b9c4cf;
+      --accent:#ff7a57;
+      --accent-dark:#d9532f;
+      --ring:#ffa07e;
+      --pot:#e56b3d;
+      --pot-dark:#c2542c;
+      --shadow:rgba(0,0,0,.4);
+      --backdrop:rgba(0,0,0,.6);
+    }
+  }
+  *{
+    box-sizing:border-box;-webkit-tap-highlight-color:transparent;
+    /* 子供の長押しでコピー／選択メニューが出ないように */
+    -webkit-user-select:none;user-select:none;
+    -webkit-touch-callout:none;
+    -webkit-user-drag:none;
+  }
+  *::selection{background:transparent}
+  html,body{margin:0;padding:0;touch-action:manipulation;overscroll-behavior:none}
+  body{
+    font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",system-ui,sans-serif;
+    background:var(--bg);
+    background-image:radial-gradient(var(--dot) 3.5px, transparent 4px);
+    background-size:34px 34px;
+    color:var(--ink);
+    min-height:100dvh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font-family:inherit;cursor:pointer;color:inherit}
+  button:focus-visible{outline:4px solid var(--sunny);outline-offset:2px}
+
+  /* ホーム画面から全画面で開いた時、ステータスバー／ノッチに重ならないように */
+  .wrap{max-width:1080px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px 10px;display:flex;flex-direction:column;min-height:100dvh}
+
+  /* ---------- top row: bubble + sound ---------- */
+  .toprow{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
+  .bubble{
+    flex:1;background:var(--panel);border-radius:22px;padding:12px 18px;
+    font-size:clamp(19px,4.6vw,26px);font-weight:900;line-height:1.35;
+    box-shadow:0 4px 0 var(--shadow);position:relative;min-height:56px;
+    display:flex;align-items:center;
+  }
+  .bubble::after{
+    content:"";position:absolute;left:44px;bottom:-9px;width:20px;height:20px;
+    background:var(--panel);transform:rotate(45deg);border-radius:4px;
+  }
+  .sound-btn{
+    flex:0 0 auto;width:56px;height:56px;border:none;border-radius:50%;
+    background:var(--panel);font-size:26px;box-shadow:0 4px 0 var(--shadow);
+    display:grid;place-items:center;
+  }
+  .sound-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--shadow)}
+
+  /* ---------- layout ---------- */
+  .layout{display:grid;gap:14px;grid-template-areas:"stage" "grid" "cook"}
+  @media (min-width:860px){
+    .layout{grid-template-columns:minmax(360px,5fr) 6fr;grid-template-areas:"stage grid" "cook grid";align-items:start}
+    .stage-panel{position:sticky;top:14px}
+  }
+
+  /* ---------- stage / pot ---------- */
+  .stage-panel{
+    grid-area:stage;background:var(--panel);border-radius:30px;
+    box-shadow:0 6px 0 var(--shadow);padding:10px 14px 14px;text-align:center;
+  }
+  .pot-area{position:relative;width:min(340px,82vw);margin:26px auto 0;aspect-ratio:1/.82}
+  .steam{position:absolute;top:-24px;left:50%;transform:translateX(-50%);display:flex;gap:26px;pointer-events:none}
+  .steam span{
+    display:block;width:12px;height:34px;border-radius:50%;
+    border:5px solid transparent;border-left-color:var(--sub);
+    opacity:0;animation:steamup 2.6s ease-in-out infinite;
+  }
+  .steam span:nth-child(2){animation-delay:.7s}
+  .steam span:nth-child(3){animation-delay:1.4s}
+  @keyframes steamup{
+    0%{opacity:0;transform:translateY(8px) scaleY(.7)}
+    35%{opacity:.55}
+    100%{opacity:0;transform:translateY(-16px) scaleY(1.15)}
+  }
+  .pot-svg{width:100%;height:100%;display:block;overflow:visible}
+  .soup-surface{fill:var(--soup);transition:fill .5s}
+  .in-pot{position:absolute;inset:0;pointer-events:none}
+  .in-pot .piece{
+    position:absolute;font-size:clamp(34px,9vw,46px);line-height:1;
+    transform:translate(-50%,-50%);
+    filter:drop-shadow(0 3px 2px rgba(0,0,0,.18));
+    animation:bob 2.2s ease-in-out infinite;
+  }
+  @keyframes bob{0%,100%{margin-top:0}50%{margin-top:-7px}}
+  .spoon{
+    position:absolute;left:50%;top:16%;font-size:64px;line-height:1;
+    transform-origin:50% 92%;opacity:0;pointer-events:none;
+    filter:drop-shadow(0 4px 3px rgba(0,0,0,.2));
+  }
+  .bubbles{position:absolute;inset:0;pointer-events:none}
+  .bubbles i{
+    position:absolute;border-radius:50%;background:rgba(255,255,255,.75);
+    opacity:0;
+  }
+  .pot-area.cooking{animation:wobble .45s ease-in-out infinite}
+  @keyframes wobble{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+  .pot-area.cooking .spoon{opacity:1;animation:stir .8s ease-in-out infinite}
+  @keyframes stir{
+    0%,100%{transform:translate(-88%,-30%) rotate(-24deg)}
+    50%{transform:translate(-12%,-30%) rotate(24deg)}
+  }
+  .pot-area.cooking .in-pot .piece{animation:swirl .8s ease-in-out infinite}
+  @keyframes swirl{
+    0%,100%{margin-left:-12px;margin-top:2px;rotate:-14deg}
+    50%{margin-left:12px;margin-top:-8px;rotate:14deg}
+  }
+  .pot-area.cooking .bubbles i{animation:pop-bubble .9s ease-out infinite}
+  @keyframes pop-bubble{
+    0%{opacity:0;transform:translateY(6px) scale(.5)}
+    40%{opacity:.9}
+    100%{opacity:0;transform:translateY(-26px) scale(1.25)}
+  }
+  .pot-area.shake{animation:shake .4s ease-in-out}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+  .pot-area.full-shake{animation:full-shake .55s ease-in-out}
+  @keyframes full-shake{
+    0%,100%{transform:translateX(0) rotate(0)}
+    18%{transform:translateX(-9px) rotate(-2.2deg)}
+    38%{transform:translateX(9px) rotate(2.2deg)}
+    58%{transform:translateX(-7px) rotate(-1.6deg)}
+    78%{transform:translateX(6px) rotate(1.4deg)}
+  }
+  .bubble.pop{animation:bubble-pop .45s ease-out}
+  @keyframes bubble-pop{
+    0%{transform:scale(1)}
+    35%{transform:scale(1.045) rotate(-.6deg)}
+    70%{transform:scale(.99) rotate(.4deg)}
+    100%{transform:scale(1)}
+  }
+  .ing.nope{animation:nope .45s ease-in-out}
+  @keyframes nope{
+    0%,100%{transform:translateX(0) rotate(0)}
+    22%{transform:translateX(-6px) rotate(-3deg)}
+    48%{transform:translateX(6px) rotate(3deg)}
+    72%{transform:translateX(-4px) rotate(-2deg)}
+  }
+  .pot-area.landed{animation:landed .45s ease-out}
+  @keyframes landed{
+    0%{transform:scale(1,1)}
+    35%{transform:scale(1.04,.95)}
+    70%{transform:scale(.99,1.02)}
+    100%{transform:scale(1,1)}
+  }
+  /* ingredient flying into / out of the pot */
+  .fly-piece{
+    position:fixed;z-index:30;pointer-events:none;line-height:1;
+    transform:translate(-50%,-50%);
+    filter:drop-shadow(0 6px 5px rgba(0,0,0,.25));
+  }
+  .splash{
+    position:fixed;z-index:29;pointer-events:none;width:78px;height:32px;
+    border:5px solid rgba(255,255,255,.95);border-radius:50%;
+    transform:translate(-50%,-50%);
+    animation:splash-ring .55s ease-out forwards;
+  }
+  .splash::after{
+    content:"";position:absolute;inset:5px;border-radius:50%;
+    border:4px solid rgba(255,183,3,.85);
+  }
+  @keyframes splash-ring{
+    0%{transform:translate(-50%,-50%) scale(.35);opacity:.95}
+    100%{transform:translate(-50%,-50%) scale(1.55);opacity:0}
+  }
+  .in-pot .piece.pending{opacity:0}
+  .in-pot .piece.new{animation:piece-pop .5s ease-out,bob 2.2s ease-in-out .5s infinite}
+  @keyframes piece-pop{
+    0%{transform:translate(-50%,-50%) scale(.3)}
+    55%{transform:translate(-50%,-64%) scale(1.3)}
+    100%{transform:translate(-50%,-50%) scale(1)}
+  }
+
+  .pot-status{font-size:19px;font-weight:900;min-height:28px;margin-top:2px}
+  .clear-btn{
+    margin-top:4px;border:none;background:none;color:var(--sub);
+    font-size:15px;font-weight:700;padding:10px 16px;min-height:40px;
+    text-decoration:underline;text-underline-offset:3px;
+  }
+  .clear-btn:disabled{opacity:.35;cursor:default}
+
+  /* ---------- ingredient grid ---------- */
+  .grid-panel{grid-area:grid}
+  .grid-title{font-size:18px;font-weight:900;margin:2px 4px 10px;color:var(--ink)}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  @media (max-width:380px){.grid{gap:8px}}
+  .ing{
+    position:relative;border:4px solid transparent;border-radius:22px;
+    background:var(--card);padding:12px 2px 9px;min-height:96px;
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    box-shadow:0 4px 0 var(--shadow);transition:transform .12s,border-color .12s,background .12s;
+  }
+  .ing .emoji{font-size:clamp(36px,9.5vw,48px);line-height:1.15}
+  .ing .name{font-size:clamp(12px,3.3vw,16px);font-weight:900;line-height:1.2;white-space:nowrap;letter-spacing:-.02em}
+  .ing:active{transform:scale(.94)}
+  .ing.selected{border-color:var(--ring);transform:translateY(-4px) scale(1.03)}
+  .ing .check{
+    position:absolute;top:-9px;right:-6px;width:30px;height:30px;border-radius:50%;
+    background:var(--accent);color:#fff;font-size:17px;font-weight:900;
+    display:none;place-items:center;box-shadow:0 2px 0 var(--shadow);
+  }
+  .ing.selected .check{display:grid}
+
+  /* ---------- cook button ---------- */
+  .cook-row{
+    grid-area:cook;position:sticky;
+    bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 10px);
+    padding-top:2px;z-index:5;
+  }
+  @media (min-width:860px){.cook-row{position:static}}
+  .cook-btn{
+    width:100%;border:none;border-radius:999px;padding:18px 16px;
+    background:var(--accent);color:#fff;
+    font-size:clamp(22px,5.6vw,28px);font-weight:900;letter-spacing:.02em;
+    box-shadow:0 7px 0 var(--accent-dark),0 12px 18px var(--shadow);
+    transition:transform .1s,box-shadow .1s,background .2s;
+  }
+  .cook-btn:active{transform:translateY(5px);box-shadow:0 2px 0 var(--accent-dark)}
+  .cook-btn:disabled{opacity:.75;cursor:default}
+  .cook-btn.ready{animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.14)}}
+
+  /* ---------- result overlay ---------- */
+  .overlay{
+    position:fixed;inset:0;background:var(--backdrop);z-index:20;
+    touch-action:none;overscroll-behavior:none;
+    display:none;align-items:center;justify-content:center;padding:14px;
+    padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 14px);
+  }
+  .overlay.open{display:flex}
+  .result{
+    position:relative;background:var(--panel);border-radius:32px;
+    max-width:480px;width:100%;text-align:center;
+    padding:18px 18px 16px;box-shadow:0 14px 34px rgba(0,0,0,.3);
+    max-height:calc(100dvh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 28px);
+    overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;
+    animation:result-in .45s cubic-bezier(.2,1.6,.4,1);
+  }
+  @keyframes result-in{from{transform:scale(.7) translateY(30px);opacity:0}to{transform:scale(1);opacity:1}}
+  .praise{font-size:clamp(24px,6.2vw,32px);font-weight:900;color:var(--accent);margin:0;line-height:1.25}
+  .plate{
+    --plate:clamp(122px,25dvh,190px);
+    width:var(--plate);height:var(--plate);margin:10px auto 4px;border-radius:50%;
+    background:var(--card);
+    box-shadow:inset 0 0 0 10px var(--dot),0 6px 0 var(--shadow);
+    display:grid;place-items:center;position:relative;
+  }
+  .dish-emoji{font-size:calc(var(--plate)*.55);line-height:1;animation:dish-bounce 1.4s ease-in-out infinite}
+  @keyframes dish-bounce{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9px) rotate(3deg)}}
+  .dish-emoji.eaten{animation:none;transform:scale(.55);opacity:.85;transition:transform .5s,opacity .5s}
+  .dish-name{font-size:clamp(20px,5.6vw,28px);font-weight:900;line-height:1.3;margin:8px 0 2px}
+  .taste{font-size:clamp(15px,4.2vw,17px);font-weight:700;line-height:1.6;margin:5px 2px 0}
+  .used{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:11px}
+  .used span{
+    background:var(--card);border-radius:999px;padding:4px 11px;
+    font-size:14px;font-weight:900;box-shadow:0 2px 0 var(--shadow);
+  }
+  .result-btns{display:flex;gap:10px;margin-top:15px}
+  .eat-btn,.again-btn{
+    border:none;border-radius:999px;padding:14px 8px;font-weight:900;
+    font-size:clamp(17px,4.8vw,21px);min-height:58px;white-space:nowrap;
+  }
+  .eat-btn{flex:1}
+  .again-btn{flex:1.3}
+  .eat-btn{background:var(--sunny);color:#5a3b00;box-shadow:0 6px 0 #d99a00}
+  .again-btn{background:var(--accent);color:#fff;box-shadow:0 6px 0 var(--accent-dark)}
+  .eat-btn:active,.again-btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--shadow)}
+  .confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:32px}
+  .confetti i{
+    position:absolute;top:-30px;font-style:normal;opacity:0;
+    animation:fall 2.4s ease-in forwards;
+  }
+  @keyframes fall{
+    0%{opacity:0;transform:translateY(0) rotate(0)}
+    12%{opacity:1}
+    100%{opacity:0;transform:translateY(560px) rotate(320deg)}
+  }
+  .hearts{position:absolute;inset:0;pointer-events:none}
+  .hearts i{position:absolute;font-style:normal;opacity:0;animation:heartup 1.6s ease-out forwards}
+  @keyframes heartup{
+    0%{opacity:0;transform:translateY(10px) scale(.6)}
+    25%{opacity:1}
+    100%{opacity:0;transform:translateY(-110px) scale(1.25)}
+  }
+
+  /* ---------- phones: everything on one screen, no scrolling ---------- */
+  @media (max-width:859px){
+    /* 一画面に収まる設計なので、スクロール自体を止めて
+       画面端スワイプや引っ張りでページが動かないようにする */
+    html,body{height:100%;overflow:hidden}
+    body{padding-bottom:0;touch-action:none}
+    .wrap{touch-action:none;overscroll-behavior:none}
+    .wrap{
+      height:100dvh;min-height:0;
+      padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 8px);
+    }
+    .toprow{margin-bottom:8px;gap:8px}
+    .bubble{min-height:48px;padding:8px 14px;font-size:clamp(17px,4.6vw,22px);border-radius:18px}
+    .sound-btn{width:48px;height:48px;font-size:23px}
+    .layout{flex:1;min-height:0;display:flex;flex-direction:column;gap:9px}
+    .stage-panel{padding:6px 12px 8px;border-radius:24px}
+    .pot-area{width:min(252px,62vw,28dvh);margin-top:15px}
+    .steam{top:-17px}
+    .steam span{height:26px}
+    .in-pot .piece{font-size:clamp(27px,4.5dvh,42px)}
+    .spoon{font-size:52px}
+    .stage-foot{display:flex;align-items:center;justify-content:center;gap:4px}
+    .pot-status{font-size:16px;min-height:24px;margin-top:0}
+    .clear-btn{min-height:34px;padding:5px 10px;font-size:14px;margin-top:0}
+    .grid-panel{flex:1;min-height:0;display:flex;flex-direction:column}
+    .grid-title{font-size:15px;margin:0 4px 6px}
+    .grid{flex:1;min-height:0;grid-template-rows:repeat(4,1fr);gap:8px}
+    .ing{
+      min-height:0;height:100%;padding:5px 2px 4px;border-radius:18px;
+      border-width:3px;gap:1px;justify-content:center;
+    }
+    .ing .emoji{font-size:clamp(26px,4.8dvh,44px);line-height:1.12}
+    .ing .name{font-size:clamp(11.5px,3.4vw,15px)}
+    .ing .check{width:26px;height:26px;font-size:15px;top:-8px;right:-5px}
+    .cook-row{position:static;padding-top:0}
+    .cook-btn{padding:14px 16px;font-size:clamp(21px,5.6vw,26px)}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .steam span,.in-pot .piece,.dish-emoji,.cook-btn.ready{animation:none}
+    .pot-area.cooking,.pot-area.cooking .spoon,.pot-area.cooking .in-pot .piece{animation:none}
+    .pot-area.cooking .spoon{opacity:1}
+    .result{animation:none}
+    .confetti i,.hearts i{display:none}
+    .pot-area.landed,.in-pot .piece.new{animation:none}
+    .pot-area.full-shake,.bubble.pop,.ing.nope{animation:none}
+    .splash{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="toprow">
+    <div class="bubble" id="bubble" role="status" aria-live="polite">すきな ざいりょうを えらんでね！</div>
+    <button class="sound-btn" id="soundBtn" type="button" aria-label="おとを けす" aria-pressed="true">🔊</button>
+  </div>
+
+  <div class="layout">
+    <section class="stage-panel" aria-label="おなべ">
+      <div class="pot-area" id="potArea">
+        <div class="steam" aria-hidden="true"><span></span><span></span><span></span></div>
+        <svg class="pot-svg" viewBox="0 0 340 280" aria-hidden="true">
+          <!-- handles -->
+          <ellipse cx="34" cy="118" rx="30" ry="17" fill="none" stroke="var(--pot-dark)" stroke-width="15"/>
+          <ellipse cx="306" cy="118" rx="30" ry="17" fill="none" stroke="var(--pot-dark)" stroke-width="15"/>
+          <!-- body -->
+          <path d="M52 96 L66 224 Q70 258 108 258 L232 258 Q270 258 274 224 L288 96 Z" fill="var(--pot)"/>
+          <path d="M52 96 L66 224 Q70 258 108 258 L140 258 Q104 190 96 96 Z" fill="rgba(255,255,255,.18)"/>
+          <!-- rim + soup -->
+          <ellipse cx="170" cy="96" rx="122" ry="30" fill="var(--pot-dark)"/>
+          <ellipse class="soup-surface" id="soupSurface" cx="170" cy="94" rx="108" ry="24"/>
+          <!-- face -->
+          <circle cx="138" cy="176" r="7" fill="#43302a"/>
+          <circle cx="202" cy="176" r="7" fill="#43302a"/>
+          <path d="M156 192 Q170 204 184 192" fill="none" stroke="#43302a" stroke-width="6" stroke-linecap="round"/>
+          <ellipse cx="112" cy="194" rx="13" ry="8" fill="rgba(255,120,120,.55)"/>
+          <ellipse cx="228" cy="194" rx="13" ry="8" fill="rgba(255,120,120,.55)"/>
+        </svg>
+        <div class="in-pot" id="inPot" aria-hidden="true"></div>
+        <div class="bubbles" id="bubbles" aria-hidden="true"></div>
+        <div class="spoon" aria-hidden="true">🥄</div>
+      </div>
+      <div class="stage-foot">
+        <div class="pot-status" id="potStatus">おなべは からっぽだよ</div>
+        <button class="clear-btn" id="clearBtn" type="button">ぜんぶ やりなおす</button>
+      </div>
+    </section>
+
+    <section class="grid-panel" aria-label="ざいりょう">
+      <div class="grid-title">🥕 やさい・くだもの・たべもの</div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <div class="cook-row">
+      <button class="cook-btn" id="cookBtn" type="button">ざいりょうを えらんでね</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="dishName">
+  <div class="result" id="resultCard">
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+    <p class="praise" id="praise">よくできました！</p>
+    <div class="plate">
+      <div class="dish-emoji" id="dishEmoji">🍲</div>
+      <div class="hearts" id="hearts" aria-hidden="true"></div>
+    </div>
+    <p class="dish-name" id="dishName"></p>
+    <p class="taste" id="taste"></p>
+    <div class="used" id="used"></div>
+    <div class="result-btns">
+      <button class="eat-btn" id="eatBtn" type="button">😋 たべる！</button>
+      <button class="again-btn" id="againBtn" type="button">もういちど つくる</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* 長押し・右クリックでの選択／コピーメニューを出さない（タップは通常通り） */
+  ["contextmenu", "selectstart", "dragstart"].forEach(function(type){
+    document.addEventListener(type, function(e){ e.preventDefault(); }, { passive: false });
+  });
+
+  /* スマホでは一画面に収まるので、スワイプでページが動いたり
+     端から引っ張って戻ったりしないようにする（完成カード内だけ許可） */
+  document.addEventListener("touchmove", function(e){
+    if(window.innerWidth > 859) return;
+    if(e.target && e.target.closest && e.target.closest(".result")) return;
+    e.preventDefault();
+  }, { passive: false });
+  /* ピンチズームで画面が拡大して迷子にならないように */
+  document.addEventListener("gesturestart", function(e){ e.preventDefault(); }, { passive: false });
+
+  var INGREDIENTS = [
+    {id:"kabocha",  name:"かぼちゃ",     emoji:"🎃", cat:"veg",   color:[245,150,40],  taste:"ほくほくして あまい"},
+    {id:"ninjin",   name:"にんじん",     emoji:"🥕", cat:"veg",   color:[250,130,50],  taste:"あまくて やさしい"},
+    {id:"tomato",   name:"とまと",       emoji:"🍅", cat:"veg",   color:[240,80,70],   taste:"すっぱくて さっぱりした"},
+    {id:"corn",     name:"とうもろこし", emoji:"🌽", cat:"veg",   color:[250,205,60],  taste:"ぷちぷち あまい"},
+    {id:"broccoli", name:"ぶろっこりー", emoji:"🥦", cat:"veg",   color:[90,180,90],   taste:"もりもり げんきな"},
+    {id:"potato",   name:"じゃがいも",   emoji:"🥔", cat:"veg",   color:[215,180,120], taste:"ほくほく ほっこりした"},
+    {id:"onion",    name:"たまねぎ",     emoji:"🧅", cat:"veg",   color:[235,205,170], taste:"とろとろ あまい"},
+    {id:"kinoko",   name:"きのこ",       emoji:"🍄", cat:"veg",   color:[200,110,90],  taste:"ぷりぷりした"},
+    {id:"ringo",    name:"りんご",       emoji:"🍎", cat:"fruit", color:[235,70,70],   taste:"しゃきしゃき あまい"},
+    {id:"banana",   name:"ばなな",       emoji:"🍌", cat:"fruit", color:[250,220,80],  taste:"とろっと あまい"},
+    {id:"ichigo",   name:"いちご",       emoji:"🍓", cat:"fruit", color:[245,90,120],  taste:"あまずっぱい"},
+    {id:"budou",    name:"ぶどう",       emoji:"🍇", cat:"fruit", color:[150,100,200], taste:"じゅーしーで あまい"},
+    {id:"tamago",   name:"たまご",       emoji:"🥚", cat:"other", color:[250,230,180], taste:"ふわふわ やさしい"},
+    {id:"cheese",   name:"ちーず",       emoji:"🧀", cat:"other", color:[250,190,60],  taste:"とろーり こくのある"},
+    {id:"milk",     name:"ぎゅうにゅう", emoji:"🥛", cat:"other", color:[245,240,230], taste:"まろやかで やさしい"},
+    {id:"sakana",   name:"さかな",       emoji:"🐟", cat:"other", color:[120,180,220], taste:"ふっくら うまみのある"}
+  ];
+  var MAX = 5;
+  var selected = [];   // ingredient objects, in tap order
+  var cooking = false;
+  var soundOn = true;
+
+  var bubble = document.getElementById("bubble");
+  var grid = document.getElementById("grid");
+  var inPot = document.getElementById("inPot");
+  var bubblesBox = document.getElementById("bubbles");
+  var potArea = document.getElementById("potArea");
+  var potStatus = document.getElementById("potStatus");
+  var clearBtn = document.getElementById("clearBtn");
+  var cookBtn = document.getElementById("cookBtn");
+  var soundBtn = document.getElementById("soundBtn");
+  var overlay = document.getElementById("overlay");
+
+  /* ---------- sound (WebAudio, synthesized) ---------- */
+  var audioCtx = null;
+  function ctx(){
+    if(!audioCtx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return null;
+      audioCtx = new AC();
+    }
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }
+  function tone(freq, dur, type, vol, delay, slideTo){
+    if(!soundOn) return;
+    var ac = ctx(); if(!ac) return;
+    var t = ac.currentTime + (delay || 0);
+    var osc = ac.createOscillator(), gain = ac.createGain();
+    osc.type = type || "sine";
+    osc.frequency.setValueAtTime(freq, t);
+    if(slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(vol || 0.18, t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(gain); gain.connect(ac.destination);
+    osc.start(t); osc.stop(t + dur + 0.05);
+  }
+  function popSound(up){
+    if(up){ tone(520, .16, "sine", .22, 0, 940); }
+    else  { tone(700, .16, "sine", .16, 0, 380); }
+  }
+  function bubbleSound(){
+    var f = 160 + Math.random() * 260;
+    tone(f, .22, "sine", .12, 0, f * 1.9);
+  }
+  function clinkSound(){ tone(2100 + Math.random()*600, .09, "triangle", .05); }
+  function fanfare(){
+    var notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach(function(n, i){ tone(n, .38, "triangle", .22, i * .13); });
+    tone(1318.5, .55, "triangle", .18, .55);
+    tone(1567.98, .7, "sine", .12, .68);
+  }
+  function nomSound(){
+    tone(320, .14, "sine", .22, 0, 150);
+    tone(340, .14, "sine", .22, .2, 160);
+    tone(380, .2,  "sine", .22, .4, 180);
+    tone(880, .3, "triangle", .16, .68, 1174.66);
+  }
+
+  function speak(text){ speakAll([text]); }
+  /* Read several sentences in a row (queued one by one so long
+     comments are not cut off mid-way on iOS). */
+  function speakAll(parts){
+    if(!soundOn || !("speechSynthesis" in window)) return;
+    try{
+      window.speechSynthesis.cancel();
+      var voice = null;
+      var voices = window.speechSynthesis.getVoices();
+      for(var i=0;i<voices.length;i++){
+        if(voices[i].lang && voices[i].lang.indexOf("ja") === 0){ voice = voices[i]; break; }
+      }
+      parts.forEach(function(text){
+        if(!text) return;
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = "ja-JP"; u.rate = 0.98; u.pitch = 1.15;
+        if(voice) u.voice = voice;
+        window.speechSynthesis.speak(u);
+      });
+    }catch(e){ /* voice is a bonus; never break play */ }
+  }
+  function splitSentences(text){
+    var parts = text.match(/[^。！]+[。！]?/g) || [text];
+    return parts.map(function(s){ return s.trim(); }).filter(function(s){ return s.length; });
+  }
+  function stopSpeaking(){
+    if("speechSynthesis" in window) window.speechSynthesis.cancel();
+  }
+
+  /* ---------- ingredient grid ---------- */
+  var buttons = {};
+  INGREDIENTS.forEach(function(ing, idx){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "ing";
+    b.setAttribute("aria-pressed", "false");
+    b.setAttribute("aria-label", ing.name);
+    b.innerHTML = '<span class="check" aria-hidden="true">✓</span>' +
+                  '<span class="emoji" aria-hidden="true">' + ing.emoji + '</span>' +
+                  '<span class="name">' + ing.name + '</span>';
+    b.addEventListener("click", function(){ toggle(ing, idx); });
+    grid.appendChild(b);
+    buttons[ing.id] = b;
+  });
+
+  /* positions of pieces floating on the soup */
+  var SPOTS = [
+    {x:50,y:30},{x:33,y:27},{x:67,y:27},
+    {x:41,y:38},{x:59,y:38},{x:50,y:20}
+  ];
+
+  function isSelected(ing){
+    return selected.some(function(s){ return s.id === ing.id; });
+  }
+
+  /* ---------- fly-into-the-pot animation ---------- */
+  var pendingIds = {};  /* in the pot logically, still flying visually */
+  var flights = {};     /* id -> {el, anim} */
+  var reduceMotion = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function buttonPoint(ing){
+    var btn = buttons[ing.id];
+    var em = btn.querySelector(".emoji");
+    var r = (em || btn).getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, size: r.height };
+  }
+  function potPoint(spotIndex){
+    var r = potArea.getBoundingClientRect();
+    var spot = SPOTS[Math.min(spotIndex, SPOTS.length - 1)];
+    return { x: r.left + r.width * spot.x / 100, y: r.top + r.height * spot.y / 100 };
+  }
+  function cancelFlight(id, keepPending){
+    var f = flights[id];
+    if(f){
+      f.anim.onfinish = null;
+      f.anim.cancel();
+      if(f.el.parentNode) f.el.parentNode.removeChild(f.el);
+      delete flights[id];
+    }
+    if(!keepPending) delete pendingIds[id];
+  }
+  function cancelAllFlights(){
+    Object.keys(flights).forEach(cancelFlight);
+    pendingIds = {};
+  }
+  function flyPiece(ing, from, to, endScale, onLand){
+    cancelFlight(ing.id, true);
+    if(reduceMotion || !document.body.animate){
+      if(onLand) onLand();
+      return;
+    }
+    var el = document.createElement("span");
+    el.className = "fly-piece";
+    el.textContent = ing.emoji;
+    el.setAttribute("aria-hidden", "true");
+    el.style.left = from.x + "px";
+    el.style.top = from.y + "px";
+    el.style.fontSize = Math.max(38, Math.min(52, from.size || 44)) + "px";
+    document.body.appendChild(el);
+
+    var dir = to.x >= from.x ? 1 : -1;
+    var midX = (from.x + to.x) / 2;
+    var midY = Math.min(from.y, to.y) - 66;  /* arc up, then drop in */
+    var anim = el.animate([
+      { left: from.x + "px", top: from.y + "px",
+        transform: "translate(-50%,-50%) scale(1) rotate(0deg)" },
+      { left: midX + "px", top: midY + "px", offset: 0.55,
+        transform: "translate(-50%,-50%) scale(1.18) rotate(" + (-16 * dir) + "deg)" },
+      { left: to.x + "px", top: to.y + "px",
+        transform: "translate(-50%,-50%) scale(" + endScale + ") rotate(" + (7 * dir) + "deg)" }
+    ], { duration: 640, easing: "cubic-bezier(.35,.65,.45,1)", fill: "forwards" });
+    flights[ing.id] = { el: el, anim: anim };
+    anim.onfinish = function(){
+      delete flights[ing.id];
+      if(el.parentNode) el.parentNode.removeChild(el);
+      if(onLand) onLand();
+    };
+  }
+  function splashAt(point){
+    if(reduceMotion) return;
+    var s = document.createElement("span");
+    s.className = "splash";
+    s.setAttribute("aria-hidden", "true");
+    s.style.left = point.x + "px";
+    s.style.top = point.y + "px";
+    document.body.appendChild(s);
+    setTimeout(function(){
+      if(s.parentNode) s.parentNode.removeChild(s);
+    }, 600);
+  }
+  function plopSound(){
+    tone(430, .2, "sine", .24, 0, 140);
+    bubbleSound();
+  }
+
+  function toggle(ing, idx){
+    if(cooking) return;
+    ctx(); /* unlock audio on first tap */
+    if(isSelected(ing)){
+      var spotIndex = 0;
+      selected.forEach(function(s, i){ if(s.id === ing.id) spotIndex = i; });
+      var fromPot = potPoint(spotIndex);
+      cancelFlight(ing.id);
+      selected = selected.filter(function(s){ return s.id !== ing.id; });
+      popSound(false);
+      setBubble(ing.name + "を だしたよ");
+      render();
+      flyPiece(ing, fromPot, buttonPoint(ing), 1, null);
+    } else {
+      if(selected.length >= MAX){
+        fullReaction(ing);
+        return;
+      }
+      selected.push(ing);
+      pendingIds[ing.id] = true;
+      tone(480 + idx * 28, .18, "sine", .2, 0, 820 + idx * 28);
+      if(selected.length >= MAX){
+        setBubble("おなべが いっぱいに なったよ！ まぜまぜしよう！");
+        speak(ing.name + "。おなべが いっぱいに なったよ。まぜまぜしよう！");
+      } else {
+        setBubble(ing.emoji + " " + ing.name + "、はいったよ！");
+        speak(ing.name);
+      }
+      render();
+      var target = potPoint(selected.length - 1);
+      flyPiece(ing, buttonPoint(ing), target, 0.85, function(){
+        delete pendingIds[ing.id];
+        var piece = inPot.querySelector('[data-id="' + ing.id + '"]');
+        if(piece){
+          piece.classList.remove("pending");
+          piece.classList.add("new");
+        }
+        splashAt(target);
+        potArea.classList.remove("landed");
+        void potArea.offsetWidth;
+        potArea.classList.add("landed");
+        plopSound();
+      });
+    }
+  }
+
+  function setBubble(text, pop){
+    bubble.textContent = text;
+    if(pop){
+      bubble.classList.remove("pop");
+      void bubble.offsetWidth;
+      bubble.classList.add("pop");
+    }
+  }
+
+  /* pot is full: say so out loud, wobble the pot and the tapped button */
+  var FULL_LINES = [
+    "もう いっぱいだよ！",
+    "そんなに 入れないで〜！",
+    "これ以上 入れられないから、へらしてね！",
+    "おなべが ぱんぱんだよ！ まぜまぜしよう！"
+  ];
+  var fullCount = 0;
+  function fullReaction(ing){
+    var line = FULL_LINES[fullCount % FULL_LINES.length];
+    fullCount++;
+    setBubble("🙅 " + line, true);
+    speak(line);
+    potArea.classList.remove("shake", "full-shake", "landed");
+    void potArea.offsetWidth;
+    potArea.classList.add("full-shake");
+    var btn = buttons[ing.id];
+    if(btn){
+      btn.classList.remove("nope");
+      void btn.offsetWidth;
+      btn.classList.add("nope");
+      setTimeout(function(){ btn.classList.remove("nope"); }, 500);
+    }
+    /* a gentle two-tone "nope", not a buzzer */
+    tone(392, .16, "triangle", .2, 0, 370);
+    tone(330, .24, "triangle", .2, .15, 294);
+    if(navigator.vibrate) navigator.vibrate(35);
+  }
+
+  function render(){
+    INGREDIENTS.forEach(function(ing){
+      var on = isSelected(ing);
+      buttons[ing.id].classList.toggle("selected", on);
+      buttons[ing.id].setAttribute("aria-pressed", on ? "true" : "false");
+      var tint = "rgb(" + ing.color.join(",") + ")";
+      buttons[ing.id].style.background = on
+        ? "color-mix(in srgb, " + tint + " 26%, var(--card))"
+        : "";
+    });
+
+    inPot.innerHTML = "";
+    selected.forEach(function(ing, i){
+      var p = document.createElement("span");
+      p.className = "piece" + (pendingIds[ing.id] ? " pending" : "");
+      p.setAttribute("data-id", ing.id);
+      p.textContent = ing.emoji;
+      p.style.left = SPOTS[i].x + "%";
+      p.style.top = SPOTS[i].y + "%";
+      p.style.animationDelay = (i * 0.28) + "s";
+      inPot.appendChild(p);
+    });
+
+    /* soup color = blend of what's inside */
+    if(selected.length){
+      var r=0,g=0,b=0;
+      selected.forEach(function(ing){ r+=ing.color[0]; g+=ing.color[1]; b+=ing.color[2]; });
+      var n = selected.length;
+      /* soften toward a creamy soup */
+      r = Math.round(r/n*.72 + 255*.28);
+      g = Math.round(g/n*.72 + 238*.28);
+      b = Math.round(b/n*.72 + 205*.28);
+      document.documentElement.style.setProperty("--soup", "rgb("+r+","+g+","+b+")");
+      potStatus.textContent = selected.length + "つ はいってるよ";
+      cookBtn.textContent = "🥄 まぜまぜ お料理する！";
+      cookBtn.classList.add("ready");
+      clearBtn.disabled = false;
+    } else {
+      document.documentElement.style.setProperty("--soup", "#ffe3b3");
+      potStatus.textContent = "おなべは からっぽだよ";
+      cookBtn.textContent = "ざいりょうを えらんでね";
+      cookBtn.classList.remove("ready");
+      clearBtn.disabled = true;
+    }
+  }
+
+  clearBtn.addEventListener("click", function(){
+    if(cooking) return;
+    cancelAllFlights();
+    selected = [];
+    popSound(false);
+    setBubble("すきな ざいりょうを えらんでね！");
+    render();
+  });
+
+  soundBtn.addEventListener("click", function(){
+    soundOn = !soundOn;
+    soundBtn.textContent = soundOn ? "🔊" : "🔇";
+    soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+    soundBtn.setAttribute("aria-label", soundOn ? "おとを けす" : "おとを だす");
+    if(!soundOn && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    if(soundOn) popSound(true);
+  });
+
+  /* ---------- dish logic ---------- */
+  function hashOf(list){
+    var h = 0;
+    list.forEach(function(ing){
+      for(var i=0;i<ing.id.length;i++) h = (h*31 + ing.id.charCodeAt(i)) >>> 0;
+    });
+    return h;
+  }
+  function has(id){ return selected.some(function(s){ return s.id === id; }); }
+  function countCat(cat){ return selected.filter(function(s){ return s.cat === cat; }).length; }
+
+  function decideDish(){
+    var veg = countCat("veg"), fruit = countCat("fruit");
+    var h = hashOf(selected);
+    var type, emoji;
+
+    if(fruit >= 1 && veg === 0 && has("milk") && !has("tamago") && !has("cheese") && !has("sakana")){
+      type = fruit >= 2 ? "フルーツスムージー" : "ミルクシェイク"; emoji = "🥤";
+    } else if(fruit >= 2 && veg === 0 && !has("tamago") && !has("cheese") && !has("sakana")){
+      type = h % 2 ? "フルーツサラダ" : "フルーツポンチ"; emoji = h % 2 ? "🥗" : "🍧";
+    } else if(has("tamago") && has("cheese")){
+      type = "ふわとろオムレツ"; emoji = "🍳";
+    } else if(has("tamago") && veg >= 1){
+      type = h % 2 ? "やさいオムレツ" : "やさいチャーハン"; emoji = h % 2 ? "🍳" : "🍚";
+    } else if(has("cheese") && (has("potato") || has("kabocha"))){
+      type = "とろーりグラタン"; emoji = "🥘";
+    } else if(has("sakana") && veg >= 1){
+      type = "さかなの やさいあんかけ"; emoji = "🍲";
+    } else if(has("sakana")){
+      type = "ふっくら さかなソテー"; emoji = "🍽️";
+    } else if(has("milk") && (has("kabocha") || has("corn") || has("potato"))){
+      type = "まろやかポタージュ"; emoji = "🍲";
+    } else if(veg >= 4){
+      type = h % 2 ? "やさいたっぷりカレー" : "やさいたっぷりスープ";
+      emoji = h % 2 ? "🍛" : "🍲";
+    } else if(fruit >= 1 && veg >= 1){
+      type = "にじいろサラダ"; emoji = "🥗";
+    } else if(selected.length === 1){
+      type = selected[0].cat === "fruit" ? "スペシャルデザート" : "スペシャルスープ";
+      emoji = selected[0].cat === "fruit" ? "🍮" : "🍲";
+    } else {
+      var options = [
+        {type:"あったかスープ", emoji:"🍲"},
+        {type:"まぜまぜサラダ", emoji:"🥗"},
+        {type:"ほくほく煮もの", emoji:"🍲"},
+        {type:"にこにこいためもの", emoji:"🍳"}
+      ];
+      var pick = options[h % options.length];
+      type = pick.type; emoji = pick.emoji;
+    }
+
+    var names = selected.map(function(s){ return s.name; });
+    var name;
+    if(names.length === 1) name = names[0] + "の " + type;
+    else if(names.length === 2) name = names[0] + "と " + names[1] + "の " + type;
+    else name = names[0] + "と " + names[1] + " たっぷりの " + type;
+
+    return { name: name, emoji: emoji, hash: h };
+  }
+
+  function tasteComment(dish){
+    var a = selected[0];
+    var b = selected[1];
+    if(!b){
+      return a.name + "の " + a.taste + " あじが ぎゅっと つまってるよ。" +
+             "ひとくち たべたら、にこにこに なっちゃう おいしさだね！";
+    }
+    var templates = [
+      a.name + "の " + a.taste + " あじと、" + b.name + "の " + b.taste + " あじが なかよく まざって、とっても おいしいね！",
+      "まず " + a.name + "の " + a.taste + " あじが ふわっと ひろがって、あとから " + b.name + "の " + b.taste + " あじが やってくるよ。すごい くみあわせだね！",
+      a.name + "は " + a.taste + " あじ、" + b.name + "は " + b.taste + " あじ。ふたりが てを つないだみたいに、ぴったりの おいしさだね！"
+    ];
+    var extra = selected.length >= 3
+      ? " ほかの ざいりょうも みんなで ちからを あわせてるよ！"
+      : "";
+    return templates[dish.hash % templates.length] + extra;
+  }
+
+  var PRAISES = ["よくできました！", "すごい！ だいせいこう！", "てんさいシェフだね！", "わあ！ おいしそう！"];
+
+  /* ---------- cooking sequence ---------- */
+  var cookTimers = [];
+  cookBtn.addEventListener("click", function(){
+    if(cooking) return;
+    ctx();
+    if(!selected.length){
+      setBubble("まずは ざいりょうを タップして えらんでね！");
+      potArea.classList.remove("shake");
+      void potArea.offsetWidth;
+      potArea.classList.add("shake");
+      tone(300, .18, "sine", .16, 0, 220);
+      speak("ざいりょうを えらんでね");
+      return;
+    }
+    cooking = true;
+    cancelAllFlights();  /* settle any ingredient still flying in */
+    render();
+    cookBtn.disabled = true;
+    cookBtn.classList.remove("ready");
+    cookBtn.textContent = "まぜまぜ… まぜまぜ…";
+    potArea.classList.add("cooking");
+    setBubble("まぜまぜ、まぜまぜ…");
+    speak("まぜまぜ、まぜまぜ");
+
+    /* bubbles in the soup */
+    bubblesBox.innerHTML = "";
+    for(var i=0;i<10;i++){
+      var dot = document.createElement("i");
+      var size = 8 + Math.random()*14;
+      dot.style.width = size + "px";
+      dot.style.height = size + "px";
+      dot.style.left = (26 + Math.random()*48) + "%";
+      dot.style.top = (22 + Math.random()*12) + "%";
+      dot.style.animationDelay = (Math.random()*0.8) + "s";
+      bubblesBox.appendChild(dot);
+    }
+
+    var soundTimer = setInterval(function(){
+      bubbleSound();
+      if(Math.random() < .5) clinkSound();
+    }, 260);
+    cookTimers.push(soundTimer);
+
+    cookTimers.push(setTimeout(function(){
+      setBubble("ぐつぐつ… ぐつぐつ…");
+    }, 1000));
+    cookTimers.push(setTimeout(function(){
+      setBubble("いい においが してきたよ！");
+      tone(784, .25, "triangle", .16);
+      tone(988, .3, "triangle", .16, .16);
+    }, 1900));
+    cookTimers.push(setTimeout(function(){
+      clearInterval(soundTimer);
+      finishCooking();
+    }, 2800));
+  });
+
+  function finishCooking(){
+    cooking = false;
+    potArea.classList.remove("cooking");
+    bubblesBox.innerHTML = "";
+    cookBtn.disabled = false;
+    cookBtn.textContent = "🥄 まぜまぜ お料理する！";
+    cookBtn.classList.add("ready");
+
+    var dish = decideDish();
+    var praise = PRAISES[dish.hash % PRAISES.length];
+    document.getElementById("praise").textContent = praise;
+    var dishEmoji = document.getElementById("dishEmoji");
+    dishEmoji.textContent = dish.emoji;
+    dishEmoji.classList.remove("eaten");
+    document.getElementById("dishName").textContent = dish.name;
+    var tasteText = tasteComment(dish);
+    document.getElementById("taste").textContent = tasteText;
+
+    var used = document.getElementById("used");
+    used.innerHTML = "";
+    selected.forEach(function(ing){
+      var chip = document.createElement("span");
+      chip.textContent = ing.emoji + " " + ing.name;
+      used.appendChild(chip);
+    });
+
+    var eatBtn = document.getElementById("eatBtn");
+    eaten = false;
+    eatBtn.disabled = false;
+    eatBtn.textContent = "😋 たべる！";
+
+    /* confetti stars */
+    var confetti = document.getElementById("confetti");
+    confetti.innerHTML = "";
+    var marks = ["⭐","✨","💛","🎉","🌟"];
+    for(var i=0;i<26;i++){
+      var m = document.createElement("i");
+      m.textContent = marks[i % marks.length];
+      m.style.left = (Math.random()*96) + "%";
+      m.style.fontSize = (15 + Math.random()*17) + "px";
+      m.style.animationDelay = (Math.random()*0.7) + "s";
+      confetti.appendChild(m);
+    }
+
+    overlay.classList.add("open");
+    fanfare();
+    setBubble("できあがり！");
+    /* read the whole thing aloud: praise, dish name, and the taste comment */
+    speakAll([praise + " " + dish.name + "の できあがり！"].concat(splitSentences(tasteText)));
+    document.getElementById("againBtn").focus();
+  }
+
+  /* ---------- eat / gochisousama / again ---------- */
+  var eaten = false;
+
+  /* Close the modal and return to a fresh, empty pot for another round.
+     keepSpeaking: the gochisousama line keeps playing after closing. */
+  function resetForNext(bubbleText, keepSpeaking){
+    overlay.classList.remove("open");
+    if(!keepSpeaking) stopSpeaking();
+    cancelAllFlights();
+    selected = [];
+    eaten = false;
+    cooking = false;
+    potArea.classList.remove("cooking", "shake", "full-shake", "landed");
+    bubblesBox.innerHTML = "";
+    cookBtn.disabled = false;
+    setBubble(bubbleText, true);
+    render();
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  document.getElementById("eatBtn").addEventListener("click", function(){
+    var eatBtn = this;
+    if(eatBtn.disabled) return;
+
+    if(eaten){
+      /* 「ごちそうさま！」: say it, close the modal, start over */
+      eatBtn.disabled = true;
+      tone(880, .3, "triangle", .18, 0, 1174.66);
+      tone(1318.5, .45, "triangle", .16, .18);
+      speakAll(["ごちそうさま！", "また つくってね！"]);
+      resetForNext("ごちそうさま！ また つくってね！", true);
+      return;
+    }
+
+    /* 「たべる！」: eating show, then the button becomes ごちそうさま */
+    eaten = true;
+    nomSound();
+    var dishEmoji = document.getElementById("dishEmoji");
+    dishEmoji.classList.add("eaten");
+    document.getElementById("praise").textContent = "ぱくぱく… おいしい！";
+    document.getElementById("taste").textContent =
+      "ぜんぶ たべちゃった！ 「ごちそうさま！」を おしてね。";
+    eatBtn.textContent = "🙏 ごちそうさま！";
+    eatBtn.focus();
+
+    var hearts = document.getElementById("hearts");
+    hearts.innerHTML = "";
+    for(var i=0;i<8;i++){
+      var h = document.createElement("i");
+      h.textContent = ["💛","🧡","❤️"][i % 3];
+      h.style.left = (18 + Math.random()*64) + "%";
+      h.style.top = (45 + Math.random()*25) + "%";
+      h.style.fontSize = (20 + Math.random()*16) + "px";
+      h.style.animationDelay = (i * 0.12) + "s";
+      hearts.appendChild(h);
+    }
+    speakAll(["ぱくぱく、おいしい！", "ぜんぶ たべちゃった！"]);
+  });
+
+  document.getElementById("againBtn").addEventListener("click", function(){
+    popSound(true);
+    resetForNext("つぎは なにを つくろうか？", false);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
