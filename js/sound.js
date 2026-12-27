@@ -1,5 +1,7 @@
 /* 音はぜんぶその場で合成する（音声ファイルなし）。声は端末の読み上げ */
-let ac = null, master = null, soundOn = true, unlocked = false, pending = null;
+let ac = null, master = null, soundOn = true, running = false;
+const synth = window.speechSynthesis;
+let voiceOk = false, tried = 0, triedAt = 0, pending = null;
 
 function ctx() {
   if (!ac) {
@@ -14,15 +16,21 @@ function ctx() {
   }
   return ac;
 }
-/* 指を離すまで音を出せないブラウザがあるので、離した時に改めて起こし、
-   最初のタップで言うはずだった言葉もここで言う */
-export function unlock() {
+/* 指を離すまで音を出せないブラウザがあるので、離した時に改めて起こす。
+   声はもっと厳しく、iOSでは touchend か click の中で1度しゃべるまで、ずっと無視される。
+   本当に声が出た（onstart）と分かるまで、触るたびに言いそびれた言葉で試す */
+export function unlock(e) {
   const c = ctx();
   if (c && c.state !== "running") c.resume().catch(() => {});
-  if (!unlocked) {
-    unlocked = true;
-    if (pending) { const p = pending; pending = null; speak(p.parts, p.opt); }
-  }
+  if (voiceOk || !synth || !soundOn || document.hidden || e.type === "pointerup" || Date.now() - triedAt < 500) return;
+  triedAt = Date.now(); tried++;
+  try {
+    if (synth.speaking || synth.pending) synth.cancel();
+    const p = pending || { parts: " ", opt: {} };
+    token++; utter(p.parts, p.opt);
+    /* 合図をくれない端末で、ずっと言い直しつづけないように */
+    if (tried >= 4) { voiceOk = true; pending = null; }
+  } catch { /* 声はおまけ */ }
 }
 export function isSoundOn() { return soundOn; }
 export function setSound(on) {
@@ -30,10 +38,16 @@ export function setSound(on) {
   if (!on) stopSpeaking();
 }
 
+/* 電話などで音が止められている間は、ためこまない（戻った時に一度に鳴ってしまう） */
+function canPlay() {
+  if (!soundOn || document.hidden || !ctx()) return false;
+  if (ac.state === "running") running = true;
+  return !running || ac.state === "running";
+}
 /* 音はおまけ。鳴らせなくても遊びは止めない */
 const safe = fn => (...a) => { try { fn(...a); } catch (err) { console.warn(err); } };
 export const tone = safe((freq, dur, type = "sine", vol = .18, delay = 0, slideTo = 0) => {
-  if (!soundOn || document.hidden || !ctx()) return;
+  if (!canPlay()) return;
   const t = ac.currentTime + delay, osc = ac.createOscillator(), g = ac.createGain();
   osc.type = type;
   osc.frequency.setValueAtTime(freq, t);
@@ -45,7 +59,7 @@ export const tone = safe((freq, dur, type = "sine", vol = .18, delay = 0, slideT
   osc.start(t); osc.stop(t + dur + .05);
 });
 export const noise = safe((dur, vol = .3, from = 3200, to = 220, delay = 0) => {
-  if (!soundOn || document.hidden || !ctx()) return;
+  if (!canPlay()) return;
   const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * dur), ac.sampleRate), d = buf.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 1.6);
   const t = ac.currentTime + delay, src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
@@ -111,32 +125,33 @@ export function playParty() {
 
 /* ---------- 読み上げ ---------- */
 let token = 0, voice = null, throttleAt = 0;
-const synth = window.speechSynthesis;
 function pickVoice() {
   if (synth && !voice) voice = synth.getVoices().find(v => v.lang && v.lang.replace("_", "-").startsWith("ja")) || null;
 }
 if (synth && synth.addEventListener) synth.addEventListener("voiceschanged", pickVoice);
 
+function utter(parts, opt) {
+  pickVoice();
+  [].concat(parts).filter(Boolean).forEach(text => {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "ja-JP"; u.rate = opt.rate || 1; u.pitch = opt.pitch || 1.15;
+    if (voice) u.voice = voice;
+    u.onstart = () => { voiceOk = true; pending = null; };
+    synth.speak(u);
+  });
+}
 /* cancel() の直後に speak() すると、iOSでは捨てられたり詰まったりする。
    割り込む時だけ、少し待ってから話す */
+let cancelAt = 0;
 export function speak(parts, opt = {}) {
   if (!soundOn || !synth || document.hidden) return;
-  if (!unlocked) { pending = { parts, opt }; return; }
-  const my = ++token, list = [].concat(parts).filter(Boolean);
+  if (!voiceOk) { pending = { parts, opt }; if (!tried) return; }
+  const my = ++token;
   try {
-    const busy = synth.speaking || synth.pending;
-    if (busy) synth.cancel();
-    const start = () => {
-      if (my !== token || !soundOn) return;
-      pickVoice();
-      list.forEach(text => {
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = "ja-JP"; u.rate = opt.rate || 1; u.pitch = opt.pitch || 1.15;
-        if (voice) u.voice = voice;
-        synth.speak(u);
-      });
-    };
-    if (busy) setTimeout(start, 140); else start();
+    if (synth.speaking || synth.pending) { synth.cancel(); cancelAt = Date.now(); }
+    const rest = cancelAt + 140 - Date.now();
+    const start = () => { if (my === token && soundOn && !document.hidden) utter(parts, opt); };
+    if (rest > 0) setTimeout(start, rest); else start();
   } catch { /* 声はおまけ。出なくても遊べる */ }
 }
 /* 連打のたびに割り込ませると声が途切れるので、声は1秒ちょっとに1回まで */
@@ -146,13 +161,14 @@ export function speakThrottled(line, opt) {
   speak(line, opt);
 }
 export function holdThrottle() { throttleAt = Date.now(); }
-export function stopSpeaking() {
-  token++; pending = null;
+function stopSpeaking() {
+  token++; cancelAt = Date.now();
+  if (voiceOk || !soundOn) pending = null;
   if (synth) synth.cancel();
 }
 
 /* 裏に回ったら黙る。戻ってきたら、また鳴る */
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) { stopSpeaking(); if (ac) ac.suspend().catch(() => {}); }
-  else if (ac && unlocked) ac.resume().catch(() => {});
+  else if (ac) ac.resume().catch(() => {});
 });

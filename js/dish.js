@@ -112,7 +112,6 @@ export function decideDish(items) {
     ...dish,
     shortName: dish.name,
     name: dish.name + (garnish.length ? "、" + names(garnish) + "を そえて" : ""),
-    label: LABEL[dish.kind],
     stinky: items.some(x => x.id === "unchi" || x.id === "kutsushita"),   /* 料理は成功でも、くさい */
     fail: dish.kind === "fail", secret: dish.kind === "secret",
     items, giant, drink, hash: h

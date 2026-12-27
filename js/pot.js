@@ -44,10 +44,11 @@ const MAGIC_REACTIONS = {
 const LOOKS = Object.values(MAGIC_REACTIONS).flatMap(r => [r[1], r[2]]).filter(Boolean);
 let moveTimer = 0;
 export function resetPotLook() { clearTimeout(moveTimer); area.classList.remove(...LOOKS); }
+export function potLook(id) { const look = MAGIC_REACTIONS[id][1]; if (look) area.classList.add(look); }
 export function potReact(id) {
-  const [line, look, motion, face, sound] = MAGIC_REACTIONS[id];
+  const [line, , motion, face, sound] = MAGIC_REACTIONS[id];
   resetPotLook();
-  if (look) area.classList.add(look);
+  potLook(id);
   if (motion) { area.classList.add(motion); moveTimer = setTimeout(() => area.classList.remove(motion), 2200); }
   potFace(face, 2200); sound();
   return line;

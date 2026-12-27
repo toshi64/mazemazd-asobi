@@ -44,6 +44,30 @@ const cases = {
     if (await page.locator(".piece").count() !== 1) throw new Error("戻っていない");
   }
 };
+/* iPhone の決まり: touchend か click の中で1度しゃべるまで、声はずっと無視される */
+cases["iPhone でも、2回さわるまでに声が出る"] = async page => {
+  await page.evaluate(() => {
+    window.said = []; let ok = false;
+    speechSynthesis.cancel = () => {};
+    speechSynthesis.speak = u => { if (["touchend", "click"].includes(window.event && event.type)) ok = true; if (ok) { said.push(u.text); setTimeout(() => u.onstart && u.onstart(), 30); } };
+    /* 遊ぶ前に、画面を1回消してつける */
+    let hidden = true; Object.defineProperty(document, "hidden", { get: () => hidden, configurable: true });
+    document.dispatchEvent(new Event("visibilitychange")); hidden = false; document.dispatchEvent(new Event("visibilitychange"));
+  });
+  const cdp = await page.context().newCDPSession(page);
+  const touch = async (x, y) => { await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] }); await wait(80); await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await wait(900); };
+  await touch(195, 5);
+  const b = await page.locator('.ing[aria-label="りんご"]').boundingBox();
+  await touch(b.x + b.width / 2, b.y + b.height / 2);
+  const said = await page.evaluate(() => said);
+  if (!said.some(t => t.includes("りんご"))) throw new Error("声が出ていない " + said);
+};
+cases["飛んでいる途中で取り出しても、ほかのものは残る"] = async page => {
+  await tap(page, "#gift"); await wait(60); await tap(page, '.ing[aria-label="りんご"]'); await wait(60); await tap(page, "#clearBtn");
+  await wait(900);
+  const n = await page.locator(".piece").count(), waiting = await page.locator(".piece.pending").count();
+  if (n !== 1 || waiting) throw new Error("数 " + n + " 待ち " + waiting);
+};
 let bad = 0;
 await Promise.all(Object.entries(cases).map(async ([name, run]) => {
   const { browser, page, errors } = await open();

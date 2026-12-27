@@ -16,6 +16,8 @@ async function parade(marks, cry, n = 11) {
     [at(0, 0), at(.25, -34), at(.45, 0), at(.5, 26, 95), at(.5, 26, 88), at(.5, 26, 95), at(.55, -20, 0), at(1, 0)],                                   /* すってんころりん */
     [at(0, 0), at(.4, -34), at(.6, 0), { ...at(.6, -60, 0, 1.5) }, at(.3, 0, 0, 1.5), at(.3, -40), at(.7, 0), at(1, -20)]                              /* いったりきたり */
   ][act];
+  /* 動きを減らす設定の時は、並んで出てくるだけ */
+  if (reduceMotion) for (let i = 0; i < 5; i++) fx(marks[i % marks.length], innerWidth * (i + .5) / 5, y, [{ opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 1, offset: .8 }, { opacity: 0 }], { size: 62, dur: 2800 });
   for (let i = 0; i < n; i++) {
     if (!reduceMotion && i === odd) fx(marks[0], dir > 0 ? -80 : innerWidth + 80, y - 30, solo, { size: 104, dur: 4200, delay: i * 210, easing: "linear" });
     else if (!reduceMotion) fx(marks[i % marks.length], dir > 0 ? -80 : innerWidth + 80, y - (i % 3) * 16, hop, { size: 62 + (i % 3) * 14, dur: 3000, delay: i * 210, easing: "linear" });

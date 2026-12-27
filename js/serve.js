@@ -222,8 +222,8 @@ export async function serve({ dish, friend, wished }, partyNext) {
     await playing;
     playing = null;
   });
-  /* つついた時の演出の途中なら、少しだけ待ってから次へ */
-  if (playing) await Promise.race([playing, wait(1500)]);
+  /* つついた時の演出の途中なら、終わってから次へ（次の画面に煙や音がはみ出さない） */
+  if (playing) await Promise.race([playing, wait(3500)]);
 }
 
 /* 演出の途中のタップにも、必ず目に見えて応える（ことばは足さない） */

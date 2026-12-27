@@ -134,6 +134,8 @@ export function createFriend(id) {
   /* 頭のてっぺんの高さ。目が上にある子や帽子の子は高め */
   const top = { ousama: 4, kaeru: 40, usagi: 34, robot: 46, kyouryu: 26 }[id] ?? 50;
 
+  /* つつかれるたびに増えつづけないように、古いものから外す */
+  const gear = (part, html) => { const g = q(part); g.insertAdjacentHTML("beforeend", html); while (g.childElementCount > 8) g.firstElementChild.remove(); };
   const f = {
     id, info, el, eyeY: look.eyeY || 108,
     face(eyesName = "normal", mouth = "smile", ms = 0) {
@@ -156,14 +158,15 @@ export function createFriend(id) {
     /* 頭の上にどんどん積む */
     onHead(emoji, px = 62) {
       const y = top - stack * px * .68;
+      if (stack >= 6) q(".head-gear").lastElementChild.remove();   /* てっぺんだけ入れかえる */
       stack = Math.min(stack + 1, 6);
       /* 高く積んだら少し引いて、てっぺんまで見えるように */
       el.style.setProperty("--tower", 1 - Math.max(0, stack - 1) * .09);
       q(".head-gear").insertAdjacentHTML("beforeend",
         `<g class="hat" style="transform-origin:120px ${y}px"><text x="120" y="${y + 6}" font-size="${px}" text-anchor="middle">${emoji}</text></g>`);
     },
-    behind(html) { q(".behind").insertAdjacentHTML("beforeend", html); },
-    onFace(html) { q(".face-gear").insertAdjacentHTML("beforeend", html); },
+    behind(html) { gear(".behind", html); },
+    onFace(html) { gear(".face-gear", html); },
     mouthPoint() {
       const r = q("svg").getBoundingClientRect();
       if (!r.width) return { x: innerWidth / 2, y: innerHeight * .4, w: 200 };

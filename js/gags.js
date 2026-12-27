@@ -43,7 +43,7 @@ export const GAGS = {
   broccoli: { line: "もじゃもじゃあたまー！", async run(f, n) {
     sfx.boing(); f.onFace(afro(n)); f.face("happy", "smile"); await f.play("shake");
   } },
-  potato: { line: "ぷぅ〜！ おなら でちゃった！", quiet: true, async run(f, n) {
+  potato: { line: "ぷぅ〜！ おなら でちゃった！", async run(f, n) {
     f.face("squint", "chew"); await f.play("shiver"); await fart(f, n);
     f.behind(`<g class="hat" style="transform-origin:200px 250px" fill="#d9cf8a" opacity=".9"><circle cx="${206 + n * 14}" cy="${250 - n * 10}" r="${18 + n * 5}"/><circle cx="${232 + n * 14}" cy="${236 - n * 14}" r="${22 + n * 5}"/><circle cx="${238 + n * 14}" cy="${266 - n * 8}" r="16"/></g>`);
   } },
@@ -133,7 +133,7 @@ export const GAGS = {
     if (!f.hasClass("frozen")) { f.addClass("frozen"); f.el.insertAdjacentHTML("beforeend", '<div class="iceblock"></div>'); }
     await wait(900); thaw(f); await wait(300);
   } },
-  kyouryu: { line: "がおーーーっ！！", quiet: true, async run(f) {
+  kyouryu: { line: "がおーーーっ！！", async run(f) {
     f.color("#6cbf4f"); f.behind(`<path d="M34 110 L4 84 L40 72 L26 30 L70 44 L84 -4 L120 32 L156 -4 L170 44 L214 30 L200 72 L236 84 L206 110Z" fill="#f28b50"/>`);
     f.face("squint", "open"); f.grow(1.15); sfx.roar(); shakeScreen(); await f.play("roar"); sfx.roar(); shakeScreen(); await f.play("roar"); f.face("happy", "smile");
   } },

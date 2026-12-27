@@ -82,7 +82,7 @@ export function burst(x, y, marks, opt = {}) {
       { transform: "scale(.3)", opacity: 1 },
       { transform: `translate(${dx}px,${dy}px) rotate(${r}deg) scale(1)`, opacity: 1, offset: .6 },
       { transform: `translate(${dx * 1.1}px,${dy + (opt.fall ?? 60)}px) rotate(${r * 1.3}deg) scale(.8)`, opacity: 0 }
-    ], { size: (opt.size || 32) * rand(.75, 1.25), dur: (opt.dur || 1000) * rand(.85, 1.2), delay: i * (opt.step || 0) });
+    ], { size: (opt.size || 32) * rand(.75, 1.25), dur: (opt.dur || 1000) * rand(.85, 1.2) });
   }
 }
 /* 空からたくさん降ってくる */

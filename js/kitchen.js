@@ -3,7 +3,7 @@ import { INGREDIENTS, MAGIC, RECIPES } from "./data.js";
 import * as L from "./lines.js";
 import { decideDish, soupColor } from "./dish.js";
 import { createFriend } from "./friend.js";
-import { pot, initPot, potFace, sleepPot, calmPot, potReact, resetPotLook } from "./pot.js";
+import { pot, initPot, potFace, sleepPot, calmPot, potReact, potLook, resetPotLook } from "./pot.js";
 import { sfx, tone, speak, speakThrottled } from "./sound.js";
 import { $, draw, pick, wait, rand, onTap, replay, center, fx, burst, smoke, vibrate, reduceMotion, tapGap, stillMashing } from "./util.js";
 
@@ -25,8 +25,10 @@ const wishMarks = () => wish.map(w => w.emoji).join("");
 const find = id => INGREDIENTS.find(x => x.id === id);
 
 /* ---------- 入れる ---------- */
+/* 前の画面での連打が残っている間は、まだ受け付けない */
+const notYet = () => scene !== "cook" || (!items.length && stillMashing(openedAt, 1600));
 function add(ing, from) {
-  if (scene !== "cook" || (!items.length && stillMashing(openedAt, 1600))) return;
+  if (notYet()) return;
   wake();
   if (pot.busy) { blocked(); return; }
   if (items.length >= MAX) { full(ing); return; }
@@ -46,11 +48,11 @@ function add(ing, from) {
   inPot.append(piece);
 
   const to = { x: r.x + r.w * (SPOTS[i][0] - 50) / 100, y: r.y + r.h * (SPOTS[i][1] - 50) / 100 };
-  const flight = { cancelled: false };
+  const flight = { cancelled: false, piece, el: null };
   flights.add(flight);
   potFace("open", 900);
   const dx = to.x - from.x, dy = to.y - from.y;
-  fx(ing.emoji, from.x, from.y, [
+  if (!reduceMotion) flight.el = fx(ing.emoji, from.x, from.y, [
     { transform: "scale(1)" },
     { transform: `translate(${dx * .5}px,${Math.min(0, dy) - 66}px) rotate(180deg) scale(1.35)`, offset: .55 },
     { transform: `translate(${dx}px,${dy}px) rotate(360deg) scale(.9)` }
@@ -88,7 +90,7 @@ function full(ing) {
   /* 「まぜまぜ」のボタンに気づかなくても、押しつづければ先に進む */
   if (tapGap > 400) fullTaps++;
   /* 落ち着いて3回、または連打のまま3秒たったら進む */
-  if (fullTaps >= 3 || Date.now() - fullSince > 3000) { say("もう まぜちゃうよー！"); startStir(); return; }
+  if (fullTaps >= 3 || (tapGap < 400 && Date.now() - fullSince > 3000)) { say("もう まぜちゃうよー！"); startStir(); return; }
   const line = L.FULL_LINES[fullCount++ % L.FULL_LINES.length];
   say("🙅 " + line); speakThrottled(line);
   replay(pot.area, "full-shake", 560); potFace("scared", 900);
@@ -303,7 +305,7 @@ export function initKitchen() {
     buttons[ing.id] = b;
   });
   onTap(gift, () => {
-    if (scene !== "cook") return;
+    if (notYet()) return;
     if (!pot.busy && items.length < MAX) { replay(gift, "opened", 600); sfx.sparkle(); }
     /* 満員の時は、まだ出ていないものを使ってしまわない */
     add(pot.busy || items.length >= MAX ? MAGIC[0] : draw(MAGIC), center(gift));
@@ -321,10 +323,11 @@ export function initKitchen() {
     /* ひとつだけ取り出す。うっかり触っても、ぜんぶは消えない */
     wake();
     const x = items.pop(), piece = inPot.lastElementChild, c = center(pot.area), to = buttons[x.id] ? center(buttons[x.id]) : center(gift);
-    flights.forEach(f => { f.cancelled = true; }); flights.clear();
-    piece.remove(); [...inPot.children].forEach(p => p.classList.remove("pending"));
+    /* まだ飛んでいる途中なら、それだけを止める */
+    flights.forEach(f => { if (f.piece === piece) { f.cancelled = true; if (f.el) f.el.remove(); flights.delete(f); } });
+    piece.remove();
     fx(x.emoji, c.x, c.y - c.h * .2, [{ transform: "none" }, { transform: `translate(${(to.x - c.x) * .5}px,${Math.min(0, to.y - c.y) - 90}px) scale(1.3)`, offset: .45 }, { transform: `translate(${to.x - c.x}px,${to.y - c.y}px) scale(.7) rotate(-360deg)` }], { size: 46, dur: 520 });
-    if (!items.some(i => i.cat === "magic")) resetPotLook();
+    if (x.cat === "magic") { const left = items.filter(i => i.cat === "magic").pop(); resetPotLook(); if (left) potLook(left.id); }
     fullTaps = 0; calmPot(); refresh(); sfx.unpop(); potFace("open", 500);
     const l = x.name + "、ぽーい！"; say(x.emoji + " " + l); speakThrottled(l);
   });
