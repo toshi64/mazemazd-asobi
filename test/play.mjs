@@ -14,7 +14,7 @@ export const server = http.createServer((q, r) => {
   r.writeHead(200, { "content-type": type[path.extname(f)] || "image/png" }).end(fs.readFileSync(f));
 }).listen(0);
 await new Promise(r => server.on("listening", r));
-export const url = `http://localhost:${server.address().port}/`;
+export const url = `http://localhost:${server.address().port}/menu/`;
 
 export async function open(opt = {}) {
   const browser = await chromium.launch();

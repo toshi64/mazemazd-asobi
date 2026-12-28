@@ -1,7 +1,8 @@
 {
   "name": "まぜまぜ遊び",
   "short_name": "まぜまぜ遊び",
-  "start_url": ".",
+  "id": "/mazemazd-asobi/",
+  "start_url": "menu/",
   "scope": ".",
   "display": "fullscreen",
   "background_color": "#e3f4ee",
