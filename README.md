@@ -35,6 +35,7 @@ https://toshi64.github.io/mazemazd-asobi/
 | ページ | 中身 |
 |---|---|
 | `index.html` | サイトの紹介と5つの遊び |
+| `about/ryouri/` `kazoe/` `suuji/` `sagashi/` `card/` | ゲームごとのくわしい説明。ゲームの中身を変えたらここも直す |
 | `menu/index.html` | ゲームの選択画面と5つのゲーム。`menu/#count` のように開くと、そのゲームが直接始まる（`maze` `count` `find` `seek` `memory`） |
 | `about/bunsu/index.html` | 記事「3分の1をピザで思い浮かべられる子」 |
 | `about/nakama/index.html` | 記事「きゅうりとなすは何の仲間？」 |

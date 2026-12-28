@@ -9,19 +9,11 @@ const cases = {};
 
 for (const [w, h] of [[320, 568], [390, 664], [390, 844], [820, 1180], [844, 390]])
   cases[`棚が5段とも1画面に収まる ${w}x${h}`] = [{ viewport: { width: w, height: h } }, "menu/", async page => {
-    const bad = await page.evaluate(() => [...document.querySelectorAll(".menu-shelf,.menu-name,.menu-pic")].filter(e => {
+    const bad = await page.evaluate(() => [...document.querySelectorAll(".menu-shelf,.menu-name,.menu-pic,.menu-home")].filter(e => {
       const b = e.getBoundingClientRect();
-      return b.left < 0 || b.top < 0 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1 || b.width < 40 || b.height < 24 || e.scrollWidth > e.clientWidth + 1 && e.matches(".menu-name");
+      return b.left < 0 || b.top < 0 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1 || b.width < 40 || b.height < 24 || e.matches(".menu-name") && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1);
     }).length);
     must(!bad, "はみ出し " + bad);
-    await page.click("#menuNoteOpen");
-    const v = await page.evaluate(() => {
-      const e = document.querySelector(".menu-paper"), b = e.getBoundingClientRect(), c = document.querySelector("#menuNoteClose").getBoundingClientRect();
-      return { fits: b.top >= 0 && b.left >= 0 && b.bottom <= innerHeight + 1 && b.right <= innerWidth + 1, close: c.bottom <= innerHeight && c.right <= innerWidth, hidden: e.scrollHeight - e.clientHeight };
-    });
-    must(v.fits && v.close && v.hidden <= 1, "説明の紙 " + JSON.stringify(v));
-    await page.click("#menuNoteClose");
-    must(!(await page.isVisible("#menuNote")), "説明が閉じない");
   }];
 
 for (const [name, id] of Object.entries(GAMES)) {
@@ -44,10 +36,36 @@ for (const [name, id] of Object.entries(GAMES)) {
       await page.waitForTimeout(Math.random() * 200);
     }
     must(await screen(page) === name, "勝手に画面が変わった");
-    await send("touchStart", [{ x: 33, y: 33 }]); await page.waitForTimeout(5600); await send("touchEnd", []);
+    await send("touchStart", [{ x: 33, y: 33 }]); await page.waitForTimeout(3500); await send("touchEnd", []);
     must(await screen(page) === "menu", "長押しで戻れない");
   }];
+  cases[`${name} 戻るボタンは、途中で離したときだけ長押しの案内が出る`] = [{}, "menu/", async page => {
+    await page.evaluate(() => { window.said = []; speechSynthesis.speak = u => said.push(u.text); });
+    const told = async () => ({ voice: await page.evaluate(() => said.filter(t => t.includes("長押し")).length), text: await page.isVisible("#holdTip") });
+    await page.tap(`#menu${id}Btn`);
+    const cdp = await page.context().newCDPSession(page);
+    const hold = async ms => {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 33, y: 33 }] });
+      await page.waitForTimeout(ms);
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await page.waitForTimeout(150);
+    };
+    await hold(100);
+    let t = await told(); must(t.voice === 1 && t.text, "短く押したとき " + JSON.stringify(t));
+    await hold(1500);
+    t = await told(); must(t.voice === 2 && t.text && await screen(page) === name, "途中で離したとき " + JSON.stringify(t));
+    await hold(3400);
+    t = await told(); must(t.voice === 2 && !t.text && await screen(page) === "menu", "戻れたとき " + JSON.stringify(t));
+  }];
 }
+
+cases["選択画面の下から、説明のあるトップページに行ける（ホーム画面のアイコンから開いたときも）"] = [{}, "menu/", async page => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
+  await page.reload(); await page.waitForTimeout(400);
+  await page.tap(".menu-home"); await page.waitForTimeout(1000);
+  must(new URL(page.url()).hash === "#asobi" && !page.url().includes("/menu/"), "行けない " + page.url());
+  must(await page.locator('a[href^="about/"]', { hasText: "くわしい説明" }).count() === 5, "説明へのリンクがない");
+}];
 
 let bad = 0;
 const list = Object.entries(cases);

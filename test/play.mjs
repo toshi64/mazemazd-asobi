@@ -11,7 +11,7 @@ const root = path.resolve(import.meta.dirname, "..");
 const type = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webmanifest": "application/json" };
 export const server = http.createServer((q, r) => {
   const p = q.url.split("?")[0];
-  const f = path.join(root, p === "/" ? "/test/kitchen.html" : p.replace(/\/$/, "/index.html"));
+  const f = path.join(root, p === "/" && !q.headers.referer ? "/test/kitchen.html" : p.replace(/\/$/, "/index.html"));
   if (!fs.existsSync(f)) { r.writeHead(404).end(); return; }
   r.writeHead(200, { "content-type": type[path.extname(f)] || "image/png" }).end(fs.readFileSync(f));
 }).listen(0);

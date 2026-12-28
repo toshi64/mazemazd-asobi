@@ -1423,13 +1423,13 @@
   }
   .menu-shelves{flex:1;min-height:0;display:flex;flex-direction:column;padding-top:8px}
   .menu-shelf{
-    flex:1 1 0;min-height:0;width:100%;margin:0;padding:10px 4% 0;border:0;background:none;color:inherit;
+    flex:1 1 0;min-height:0;width:100%;margin:0;padding:10px 2% 0;border:0;background:none;color:inherit;
     border-bottom:13px solid #9c5a30;box-shadow:0 5px 0 #7c4322;border-radius:0;
     display:flex;align-items:flex-end;gap:4%;text-align:left;touch-action:none;
     margin-bottom:5px;
   }
   .menu-pic{
-    flex:0 0 42%;width:42%;height:100%;display:block;overflow:visible;
+    flex:0 0 37%;width:37%;height:100%;display:block;overflow:visible;
     transform-origin:50% 100%;animation:menu-sway 2.8s ease-in-out infinite;
   }
   .menu-shelf:nth-child(even) .menu-pic{animation-delay:-1.4s}
@@ -1443,23 +1443,13 @@
   .menu-shelf:active .menu-pic{animation:none;transform:translateY(-6px) scale(1.05)}
   .menu-shelf:focus-visible{outline:4px solid #1d5fbf;outline-offset:-4px}
   @keyframes menu-sway{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.4deg)}}
-  .menu-hint{flex:none;margin:12px 0 0;text-align:center;font-size:13px;font-weight:700}
-  /* 大人むけの説明。棚には何も足さず、下の小さな文字から1枚の紙で出す */
-  .menu-note-open{
-    flex:none;align-self:center;min-height:40px;padding:0 20px;border:0;background:none;color:inherit;
-    font:700 14px/1 "Zen Maru Gothic",sans-serif;text-decoration:underline;text-underline-offset:4px;
+  /* 大人むけ。子供が押しにくいよう、棚から離して一番下に小さめに置く */
+  .menu-home{
+    flex:none;align-self:center;display:flex;align-items:center;min-height:44px;margin-top:4px;padding:0 14px;
+    color:inherit;white-space:nowrap;font-size:clamp(11px,3.4vmin,15px);font-weight:700;text-underline-offset:4px;
   }
-  .menu-note{position:absolute;inset:0;z-index:1;display:grid;place-items:center;padding:14px;background:rgba(67,48,42,.45)}
-  .menu-note[hidden]{display:none}
-  .menu-paper{
-    box-sizing:border-box;width:100%;max-width:480px;max-height:100%;overflow:auto;background:#fffaf0;border-radius:6px;
-    padding:20px 22px 12px;text-align:center;
-  }
-  .menu-paper dl{margin:0;text-align:left}
-  .menu-paper dt{font:500 clamp(15px,4.4vmin,20px)/1.4 "Kiwi Maru","Zen Maru Gothic",serif;color:#b5311d}
-  .menu-paper dd{margin:2px 0 12px;font:500 clamp(13px,3.7vmin,16px)/1.55 "Zen Maru Gothic",sans-serif}
-  .menu-note-close{min-height:44px;padding:0 28px;border:0;border-radius:6px;background:#9c5a30;color:#fff;font:700 15px/1 "Zen Maru Gothic",sans-serif}
-  .menu-note-open:focus-visible,.menu-note-close:focus-visible{outline:4px solid #1d5fbf;outline-offset:2px}
+  .menu-home:focus-visible{outline:4px solid #1d5fbf}
+  .menu-hint{flex:none;margin:12px 0 0;text-align:center;white-space:nowrap;font-size:clamp(11px,3.4vmin,15px);font-weight:700}
   @media (max-height:480px){
     html:not(.is-rotated) .menu-hint{display:none}
   }
@@ -1467,7 +1457,7 @@
     .menu-pic{animation:none}
   }
 
-  /* ゲーム中、左上を5秒長押しでメニューに戻る（大人の操作用）。
+  /* ゲーム中、左上を3秒長押しでメニューに戻る（大人の操作用）。
      連打・スライド・通常タップでは切り替わらない */
   #menuHold{
     position:fixed;z-index:60;
@@ -1484,6 +1474,12 @@
     stroke-dasharray:119.38;stroke-dashoffset:119.38;
   }
   #menuHold .hold-home{font-size:19px;line-height:1;opacity:.8}
+  /* 途中で離したときの案内。声が出ない設定でも分かるように文字も出す */
+  #holdTip{
+    position:fixed;z-index:61;top:calc(env(safe-area-inset-top,0px) + 66px);left:10px;
+    max-width:250px;padding:12px 16px;border-radius:6px;background:#fff;color:#43302a;
+    box-shadow:0 3px 12px rgba(0,0,0,.25);font-size:15px;font-weight:700;line-height:1.6;pointer-events:none;
+  }
   /* 長押しボタンと重ならないよう、両ゲームの左上を少し空ける */
   .toprow{margin-left:50px}
   #screen-count{
@@ -1633,20 +1629,8 @@
         <span class="menu-name">かーどあわせ</span>
       </button>
     </div>
-    <p class="menu-hint">ゲーム中は 左上を 5秒長押しすると ここに戻ります</p>
-    <button class="menu-note-open" id="menuNoteOpen" type="button">あそびの説明</button>
-  </div>
-  <div class="menu-note" id="menuNote" role="dialog" aria-modal="true" aria-label="あそびの説明" hidden>
-    <div class="menu-paper">
-      <dl>
-        <dt>お料理まぜまぜ</dt><dd>材料を入れて混ぜて、お客さんに食べさせます。へんな料理ほど面白くなります。</dd>
-        <dt>かぞえてあそぼう</dt><dd>動物やくだものをひとつずつ触って数え、合う数字を選びます。</dd>
-        <dt>すうじさがし</dt><dd>絵の中に散らばった1から10の数字を順番に押します。</dd>
-        <dt>さがしてあそぼう</dt><dd>「どこ？」と聞かれた動物や形を、動きまわる絵の中から見つけます。</dd>
-        <dt>かーどあわせ</dt><dd>カードを2枚めくって同じ絵をそろえます。めくると名前を読み上げます。</dd>
-      </dl>
-      <button class="menu-note-close" id="menuNoteClose" type="button">とじる</button>
-    </div>
+    <p class="menu-hint">ゲーム中は 左上を 3秒長押しすると ここに戻ります</p>
+    <a class="menu-home" href="../#asobi">おうちの方へ　遊びの説明はホームページに</a>
   </div>
 </section>
 
@@ -1839,10 +1823,11 @@
 </div>
 </section>
 
-<button id="menuHold" type="button" hidden aria-label="メニューに もどる（5びょう ながおし）">
+<button id="menuHold" type="button" hidden aria-label="メニューに もどる（3びょう ながおし）">
   <svg viewBox="0 0 44 44" aria-hidden="true"><circle class="hold-track" cx="22" cy="22" r="19"/><circle class="hold-ring" id="holdRing" cx="22" cy="22" r="19"/></svg>
   <span class="hold-home" aria-hidden="true">🏠</span>
 </button>
+<div id="holdTip" role="status" hidden>長押ししてね。<br>子供の誤操作を防ぐため、戻るボタンは長押しにしています。</div>
 </div>
 
 <script>
@@ -4025,7 +4010,7 @@
     later(function () { confettiBurst(70); }, 1800);
     /* 大成功画面で止まって困らないよう、約4秒見せたら自動で
        星・履歴をリセットして新しい問題を出し、そのままもう一回遊べるようにする
-       （メニューには戻さない。メニューへは左上の5秒長押しだけ）。
+       （メニューには戻さない。メニューへは左上の3秒長押しだけ）。
        「もういっかい あそぶ」を先に押した場合は newQuestion() がタイマーを消す */
     later(restartFromFinale, 4000);
   }
@@ -6009,7 +5994,7 @@
 (function(){
   "use strict";
 
-  /* ---------- shell: menu screen + 5s long-press return ---------- */
+  /* ---------- shell: menu screen + 3s long-press return ---------- */
   var menuEl = document.getElementById("screen-menu");
   var mazeEl = document.getElementById("screen-maze");
   var countEl = document.getElementById("screen-count");
@@ -6019,7 +6004,7 @@
   var holdBtn = document.getElementById("menuHold");
   var holdRing = document.getElementById("holdRing");
   var CIRC = 2 * Math.PI * 19;
-  var HOLD_MS = 5000;
+  var HOLD_MS = 3000;
 
   /* menu tap pop (own tiny synth; respects the shared sound switch) */
   var shellCtx = null;
@@ -6046,6 +6031,7 @@
   }
 
   function setScreen(name){
+    hideHoldTip();
     window.__asobi.screen = name;
     document.body.setAttribute("data-screen", name);
     menuEl.hidden = name !== "menu";
@@ -6073,7 +6059,6 @@
     memory: { btn: "menuMemoryBtn", note: 1320, enter: "__memoryEnter" }
   };
   function openGame(name){
-    note.hidden = true;
     setScreen(name);
     var enter = GAMES[name].enter;
     if(enter && window[enter]) window[enter]();
@@ -6084,19 +6069,6 @@
       openGame(name);
     });
   });
-  /* あそびの説明。紙の外を押しても閉じる */
-  var note = document.getElementById("menuNote");
-  var noteOpen = document.getElementById("menuNoteOpen");
-  var noteClose = document.getElementById("menuNoteClose");
-  function closeNote(){ note.hidden = true; noteOpen.focus({ preventScroll: true }); }
-  noteOpen.addEventListener("click", function(){ note.hidden = false; noteClose.focus({ preventScroll: true }); });
-  noteClose.addEventListener("click", closeNote);
-  note.addEventListener("click", function(e){ if(e.target === note) closeNote(); });
-  note.addEventListener("keydown", function(e){
-    if(e.key === "Escape") closeNote();
-    if(e.key === "Tab") e.preventDefault();   /* 押せるものは「とじる」だけ */
-  });
-
   /* 紹介ページでゲームを押したら、選択画面をはさまずに始める。
      # は消しておき、読み込み直しやホーム画面への追加では選択画面が出るようにする */
   function openFromLink(){
@@ -6143,7 +6115,7 @@
     }
   });
 
-  /* 左上を5秒長押しでメニューへ。途中で離す・ずらす・別の指が触れると中止。
+  /* 左上を3秒長押しでメニューへ。途中で離す・ずらす・別の指が触れると中止。
      連打やスライド、通常タップでは切り替わらない */
   var holding = false, holdPointerId = null, holdStartAt = 0, holdRaf = 0;
   var holdStartX = 0, holdStartY = 0;
@@ -6159,6 +6131,25 @@
     holdBtn.classList.remove("holding");
     holdRing.style.transition = "stroke-dashoffset .25s ease";
     drawRing(0);
+  }
+  /* 3秒たたずに離したら、長押しだと声と文字で知らせる。戻れたときは出さない。
+     iPhone は touchend の中でないと最初の声が出ないので、指のときは touchend で話す */
+  var holdTip = document.getElementById("holdTip"), holdTipTimer = 0, holdFailed = false;
+  function hideHoldTip(){
+    clearTimeout(holdTipTimer);
+    if(holdTip) holdTip.hidden = true;
+    holdFailed = false;
+  }
+  function tellHold(){
+    if(!holdFailed) return;
+    hideHoldTip();
+    holdTip.hidden = false;
+    holdTipTimer = setTimeout(hideHoldTip, 6000);
+    if(!window.__asobi.soundOn || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance("長押ししてね。子供の操作防止のために、戻るボタンは長押しにしています。");
+    u.lang = "ja-JP";
+    window.speechSynthesis.speak(u);
   }
   function completeHold(){
     holding = false;
@@ -6180,6 +6171,7 @@
   }
   function startHold(pointerId, x, y){
     if(holding || window.__asobi.screen === "menu") return;
+    hideHoldTip();
     holding = true;
     holdPointerId = pointerId;
     holdStartX = x; holdStartY = y;
@@ -6199,12 +6191,15 @@
   holdBtn.addEventListener("pointermove", function(e){
     if(!holding || e.pointerId !== holdPointerId) return;
     var dx = e.clientX - holdStartX, dy = e.clientY - holdStartY;
-    if(dx * dx + dy * dy > 26 * 26) cancelHold();
+    if(dx * dx + dy * dy > 26 * 26){ cancelHold(); holdFailed = true; }
   });
-  ["pointerup", "pointercancel"].forEach(function(type){
-    holdBtn.addEventListener(type, function(e){
-      if(holding && e.pointerId === holdPointerId) cancelHold();
-    });
+  holdBtn.addEventListener("pointerup", function(e){
+    if(holding && e.pointerId === holdPointerId){ cancelHold(); holdFailed = true; }
+    if(e.pointerType !== "touch") tellHold();
+  });
+  holdBtn.addEventListener("touchend", tellHold);
+  holdBtn.addEventListener("pointercancel", function(e){
+    if(holding && e.pointerId === holdPointerId) cancelHold();
   });
   /* 別の指が画面に触れたら中止（子供の手が当たった場合など） */
   document.addEventListener("pointerdown", function(e){
@@ -6223,7 +6218,7 @@
     }
   });
   holdBtn.addEventListener("keyup", function(e){
-    if(e.key === "Enter" || e.key === " ") cancelHold();
+    if((e.key === "Enter" || e.key === " ") && holding){ cancelHold(); holdFailed = true; tellHold(); }
   });
   holdBtn.addEventListener("blur", cancelHold);
 })();
