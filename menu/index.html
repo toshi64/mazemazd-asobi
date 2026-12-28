@@ -1406,22 +1406,40 @@
     background-color:#a9d6d3;
     background-image:linear-gradient(#c3e4e1 3px,transparent 3px),linear-gradient(90deg,#c3e4e1 3px,transparent 3px);
     background-size:64px 64px;
-    padding:env(safe-area-inset-top,0px) 16px
+    padding:0 16px
             calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 10px);
     touch-action:none;overscroll-behavior:none;
   }
   /* パソコンで、スクロールバー用の余白が右端に帯のように見えないようにする */
   html:has(body[data-screen="menu"]){scrollbar-gutter:auto}
   .menu-inner{height:100%;max-width:640px;margin:0 auto;display:flex;flex-direction:column}
+  /* 紹介ページと同じ、のれんを吊った木の板。左右は画面の端まで伸ばす */
+  .menu-board{
+    flex:none;margin:0;padding:calc(env(safe-area-inset-top,0px) + 6px) 0 6px;text-align:center;white-space:nowrap;
+    background:#7c4322;color:#fff;box-shadow:0 0 0 100vmax #7c4322;clip-path:inset(0 -100vmax);
+    font:500 clamp(13px,3.7vmin,22px)/1.4 "Kiwi Maru","Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
+  }
+  /* 1段目のお鍋がしゃべっている吹き出し */
+  .menu-ask{
+    flex:none;align-self:flex-start;position:relative;z-index:1;margin:12px 0 0 5%;padding:.45em 1em;background:#fff;border-radius:1.2em;
+    font:500 clamp(17px,4.9vmin,30px)/1.2 "Kiwi Maru","Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
+  }
+  .menu-ask::after{
+    content:"";position:absolute;left:2.6em;top:calc(100% - 1px);border:solid transparent;
+    border-width:.6em .5em 0 .1em;border-top-color:#fff;
+  }
+  @media (max-height:600px){
+    html:not(.is-rotated) .menu-ask{display:none}
+  }
   .menu-noren{
-    flex:none;display:flex;gap:3px;margin:0 -6px;padding:0 6px;border-top:12px solid #7c4322;
-    font:500 clamp(26px,7.6vmin,46px)/1 "Kiwi Maru","Zen Maru Gothic",serif;color:#fff;
+    flex:none;display:flex;gap:3px;margin:0;padding:0;
+    font:500 clamp(26px,7.6vmin,46px)/1 "Kiwi Maru","Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;color:#fff;
   }
   .menu-noren span{
     flex:1 1 0;min-width:0;height:1.75em;display:grid;place-items:center;
     background:#cb3a24;border-radius:0 0 4px 4px;box-shadow:inset 5px 0 0 #b5311d;
   }
-  .menu-shelves{flex:1;min-height:0;display:flex;flex-direction:column;padding-top:8px}
+  .menu-shelves{flex:1;min-height:0;display:flex;flex-direction:column;padding-top:4px}
   .menu-shelf{
     flex:1 1 0;min-height:0;width:100%;margin:0;padding:10px 2% 0;border:0;background:none;color:inherit;
     border-bottom:13px solid #9c5a30;box-shadow:0 5px 0 #7c4322;border-radius:0;
@@ -1436,7 +1454,7 @@
   .menu-name{
     flex:1 1 0;min-width:0;align-self:center;background:#fff;border-radius:6px;
     padding:.7em .3em;text-align:center;white-space:nowrap;
-    font:500 clamp(13px,4.7vmin,31px)/1.2 "Kiwi Maru","Zen Maru Gothic",serif;
+    font:500 clamp(13px,4.7vmin,31px)/1.2 "Kiwi Maru","Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
     transition:transform .12s ease;
   }
   .menu-shelf:active .menu-name{transform:scale(.95)}
@@ -1606,7 +1624,9 @@
 <div id="portraitStage">
 <section id="screen-menu" aria-label="ゲームを えらぶ">
   <div class="menu-inner">
-    <h1 class="menu-noren" aria-label="どれで あそぶ？"><span aria-hidden="true">ど</span><span aria-hidden="true">れ</span><span aria-hidden="true">で</span><span aria-hidden="true">あ</span><span aria-hidden="true">そ</span><span aria-hidden="true">ぶ</span><span aria-hidden="true">？</span></h1>
+    <p class="menu-board">2・3・4歳児のための無料知育アプリ</p>
+    <h1 class="menu-noren" aria-label="まぜまぜ遊び"><span aria-hidden="true">ま</span><span aria-hidden="true">ぜ</span><span aria-hidden="true">ま</span><span aria-hidden="true">ぜ</span><span aria-hidden="true">遊</span><span aria-hidden="true">び</span></h1>
+    <p class="menu-ask">どれで あそぶ？</p>
     <div class="menu-shelves">
       <button class="menu-shelf" id="menuMazeBtn" type="button">
         <svg class="menu-pic" viewBox="-120 -92 240 174" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g transform="translate(0 6) rotate(0) scale(1.18)"><g transform="translate(-102 -86) rotate(0) scale(0.6)"><ellipse cx="34" cy="118" rx="30" ry="17" fill="none" stroke="#e2683c" stroke-width="15"></ellipse><ellipse cx="306" cy="118" rx="30" ry="17" fill="none" stroke="#e2683c" stroke-width="15"></ellipse><path d="M52 96 L66 224 Q70 258 108 258 L232 258 Q270 258 274 224 L288 96 Z" fill="#ff8a5c"></path><path d="M52 96 L66 224 Q70 258 108 258 L140 258 Q104 190 96 96 Z" fill="#fff" opacity=".18"></path><ellipse cx="170" cy="96" rx="122" ry="30" fill="#e2683c"></ellipse><ellipse cx="170" cy="94" rx="108" ry="24" fill="#ffe0a8"></ellipse><g transform="translate(170 176) scale(1)"><circle cx="-32" cy="0" r="7" fill="#43302a"></circle><circle cx="32" cy="0" r="7" fill="#43302a"></circle><path d="M-14 16 Q0 28 14 16" fill="none" stroke="#43302a" stroke-width="6" stroke-linecap="round"></path><ellipse cx="-58" cy="18" rx="13" ry="8" fill="#ff7878" opacity=".55"></ellipse><ellipse cx="58" cy="18" rx="13" ry="8" fill="#ff7878" opacity=".55"></ellipse></g></g></g></svg>

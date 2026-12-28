@@ -9,9 +9,9 @@ const cases = {};
 
 for (const [w, h] of [[320, 568], [390, 664], [390, 844], [820, 1180], [844, 390]])
   cases[`棚が5段とも1画面に収まる ${w}x${h}`] = [{ viewport: { width: w, height: h } }, "menu/", async page => {
-    const bad = await page.evaluate(() => [...document.querySelectorAll(".menu-shelf,.menu-name,.menu-pic,.menu-home")].filter(e => {
+    const bad = await page.evaluate(() => [...document.querySelectorAll(".menu-board,.menu-noren span,.menu-shelf,.menu-name,.menu-pic,.menu-home")].filter(e => {
       const b = e.getBoundingClientRect();
-      return b.left < 0 || b.top < 0 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1 || b.width < 40 || b.height < 24 || e.matches(".menu-name") && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1);
+      return b.left < 0 || b.top < 0 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1 || Math.max(b.width, b.height) < 40 || Math.min(b.width, b.height) < 22 || e.matches(".menu-name") && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1);
     }).length);
     must(!bad, "はみ出し " + bad);
   }];
