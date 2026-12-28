@@ -1847,7 +1847,7 @@
   <svg viewBox="0 0 44 44" aria-hidden="true"><circle class="hold-track" cx="22" cy="22" r="19"/><circle class="hold-ring" id="holdRing" cx="22" cy="22" r="19"/></svg>
   <span class="hold-home" aria-hidden="true">🏠</span>
 </button>
-<div id="holdTip" role="status" hidden>長押ししてね。<br>子供の誤操作を防ぐため、戻るボタンは長押しにしています。</div>
+<div id="holdTip" role="status" hidden>長押ししてね。<br>お子様が誤って操作しないように、戻るボタンは長押しにしています。</div>
 </div>
 
 <script>
@@ -6167,7 +6167,7 @@
     holdTipTimer = setTimeout(hideHoldTip, 6000);
     if(!window.__asobi.soundOn || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance("長押ししてね。子供の操作防止のために、戻るボタンは長押しにしています。");
+    var u = new SpeechSynthesisUtterance("長押ししてね。お子様があやまって操作しないように、戻るボタンは長押しにしています。");
     u.lang = "ja-JP";
     window.speechSynthesis.speak(u);
   }
