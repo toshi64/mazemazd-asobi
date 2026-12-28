@@ -1,6 +1,6 @@
 # まぜまぜ遊び
 
-3歳児むけの、お料理あそびウェブアプリ。GitHub Pagesで公開しています（`main` に push すると数分で反映）。
+2・3・4歳児のための無料知育アプリ。GitHub Pagesで公開しています（`main` に push すると数分で反映）。
 
 https://toshi64.github.io/mazemazd-asobi/
 
