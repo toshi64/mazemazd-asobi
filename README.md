@@ -35,7 +35,7 @@ https://toshi64.github.io/mazemazd-asobi/
 | ページ | 中身 |
 |---|---|
 | `index.html` | サイトの紹介と5つの遊び |
-| `menu/index.html` | ゲームの選択画面と5つのゲーム |
+| `menu/index.html` | ゲームの選択画面と5つのゲーム。`menu/#count` のように開くと、そのゲームが直接始まる（`maze` `count` `find` `seek` `memory`） |
 | `about/bunsu/index.html` | 記事「3分の1をピザで思い浮かべられる子」 |
 | `about/nakama/index.html` | 記事「きゅうりとなすは何の仲間？」 |
 | `about/index.html` | トップへの転送だけ（前の紹介ページのURL） |
@@ -47,9 +47,17 @@ https://toshi64.github.io/mazemazd-asobi/
 ## 確かめかた
 
 ```
+node test/menu.mjs 12       # いま公開しているページ。選択画面の棚、紹介ページからの直行、5つのゲームの連打
+```
+
+次の5つは前の版のお料理（`js/` と `style.css`）の確認です。いまのゲームは `menu/index.html` の中にまとまっていて、`js/` は使っていません。画面は `test/kitchen.html` に残してあります。
+
+```
 npm test                    # 料理の判定（全部の組み合わせ）
-node test/play.mjs 45       # でたらめに連打して、止まらないか（Playwright が必要）
-node test/hands.mjs          # 手のひら・連打・押しまちがいで困らないか
+node test/play.mjs 45       # でたらめに連打して、止まらないか
+node test/hands.mjs         # 手のひら・連打・押しまちがいで困らないか
 node test/show.mjs          # 変身と大事件を全部1回ずつ
 node test/soak.mjs          # 5食つづけて、全員集合まで
 ```
+
+`npm test` のほかは Playwright が必要です。

@@ -146,7 +146,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800&family=Zen+Maru+Gothic:wght@700;900&display=optional" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@500&family=M+PLUS+Rounded+1c:wght@700;800&family=Zen+Maru+Gothic:wght@700;900&display=optional" rel="stylesheet">
 <style>
   :root{
     color-scheme: light dark;
@@ -1399,70 +1399,56 @@
 
   /* ---------- menu screen / long-press return (shell) ---------- */
   [hidden]{display:none!important}
+  /* 紹介ページと同じ台所。5つのゲームを1段ずつの棚に並べ、1画面に収める。
+     絵柄に合わせて、暗い画面の設定でも同じ色にする */
   #screen-menu{
-    position:fixed;inset:0;z-index:25;background:var(--bg);
-    background-image:radial-gradient(var(--dot) 3.5px, transparent 4px);
-    background-size:34px 34px;color:var(--ink);
-    padding:calc(env(safe-area-inset-top,0px) + 16px) 16px
-            calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px);
+    position:fixed;inset:0;z-index:25;color:#43302a;
+    background-color:#a9d6d3;
+    background-image:linear-gradient(#c3e4e1 3px,transparent 3px),linear-gradient(90deg,#c3e4e1 3px,transparent 3px);
+    background-size:64px 64px;
+    padding:env(safe-area-inset-top,0px) 16px
+            calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 10px);
     touch-action:none;overscroll-behavior:none;
   }
-  .menu-inner{height:100%;max-width:920px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
-  .menu-title{
-    margin:0;text-align:center;font-weight:900;line-height:1.3;
-    font-size:clamp(26px,6.4vmin,40px);
+  /* パソコンで、スクロールバー用の余白が右端に帯のように見えないようにする */
+  html:has(body[data-screen="menu"]){scrollbar-gutter:auto}
+  .menu-inner{height:100%;max-width:640px;margin:0 auto;display:flex;flex-direction:column}
+  .menu-noren{
+    flex:none;display:flex;gap:3px;margin:0 -6px;padding:0 6px;border-top:12px solid #7c4322;
+    font:500 clamp(26px,7.6vmin,46px)/1 "Kiwi Maru","Zen Maru Gothic",serif;color:#fff;
   }
-  /* 5ゲームを2+2+1（最後は横長）で1画面に収める */
-  .menu-cards{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1.12fr 1.12fr .92fr;gap:11px}
-  .menu-card{
-    border:5px solid transparent;border-radius:32px;background:var(--panel);
-    display:flex;flex-direction:column;align-items:center;justify-content:center;
-    gap:4px;padding:10px 8px;min-height:0;min-width:0;overflow:hidden;
+  .menu-noren span{
+    flex:1 1 0;min-width:0;height:1.75em;display:grid;place-items:center;
+    background:#cb3a24;border-radius:0 0 4px 4px;box-shadow:inset 5px 0 0 #b5311d;
+  }
+  .menu-shelves{flex:1;min-height:0;display:flex;flex-direction:column;padding-top:8px}
+  .menu-shelf{
+    flex:1 1 0;min-height:0;width:100%;margin:0;padding:10px 4% 0;border:0;background:none;color:inherit;
+    border-bottom:13px solid #9c5a30;box-shadow:0 5px 0 #7c4322;border-radius:0;
+    display:flex;align-items:flex-end;gap:4%;text-align:left;touch-action:none;
+    margin-bottom:5px;
+  }
+  .menu-pic{
+    flex:0 0 42%;width:42%;height:100%;display:block;overflow:visible;
+    transform-origin:50% 100%;animation:menu-sway 2.8s ease-in-out infinite;
+  }
+  .menu-shelf:nth-child(even) .menu-pic{animation-delay:-1.4s}
+  .menu-name{
+    flex:1 1 0;min-width:0;align-self:center;background:#fff;border-radius:6px;
+    padding:.7em .3em;text-align:center;white-space:nowrap;
+    font:500 clamp(13px,4.7vmin,31px)/1.2 "Kiwi Maru","Zen Maru Gothic",serif;
     transition:transform .12s ease;
   }
-  .menu-card:active{transform:scale(.965)}
-  .menu-maze{box-shadow:0 8px 0 var(--pot-dark)}
-  .menu-count{box-shadow:0 8px 0 #8e6cc8}
-  .menu-find{box-shadow:0 8px 0 #3d9db8}
-  .menu-seek{box-shadow:0 8px 0 #d97b16}
-  .menu-memory{box-shadow:0 8px 0 #7c5cbf;grid-column:1 / -1}
-  .menu-icon{display:grid;place-items:center;line-height:1;animation:menu-bob 2.4s ease-in-out infinite}
-  /* アイコン・名前は vmin 基準（横向きに打ち消している時も縦向きの幅で効く） */
-  .menu-count .menu-icon{animation-delay:1.2s;font-size:clamp(40px,13.5vmin,92px)}
-  .menu-seek .menu-icon{animation-delay:.9s;font-size:clamp(40px,13.5vmin,92px)}
-  .menu-pot-svg{width:clamp(70px,23vmin,140px);height:auto;display:block;overflow:visible}
-  /* かーどあわせのアイコン: 裏向きと表向きのカード2枚 */
-  .menu-memory .menu-icon{animation-delay:.3s}
-  .menu-minicards{display:flex;align-items:center;font-size:clamp(30px,9.5vmin,58px)}
-  .menu-minicards i{
-    font-style:normal;display:grid;place-items:center;line-height:1;font-size:.78em;
-    width:1.64em;height:2.08em;border-radius:.28em;border:.09em solid #fff;
-    box-shadow:0 .08em 0 rgba(0,0,0,.16);
-  }
-  .menu-minicards .mc1{background:linear-gradient(145deg,#a678e8,#7c5cbf);transform:rotate(-9deg)}
-  .menu-minicards .mc2{background:#fffdf7;border-color:#ffd75e;transform:rotate(9deg);margin-left:-.18em}
-  /* すうじさがしのアイコン: 色と形のちがう数字バッジ */
-  .menu-find .menu-icon{animation-delay:.6s}
-  .menu-nums{display:flex;align-items:center;gap:.12em;font-size:clamp(22px,7vmin,50px);font-weight:900}
-  .menu-nums i{
-    font-style:normal;display:grid;place-items:center;color:#fff;
-    width:1.25em;height:1.25em;line-height:1;
-    text-shadow:0 2px 0 rgba(0,0,0,.18);
-  }
-  .menu-nums .mn1{background:#ff5d73;border-radius:50%;transform:rotate(-8deg)}
-  .menu-nums .mn2{background:#ffb703;transform:rotate(5deg) translateY(-.12em);
-    clip-path:polygon(50% 0%,63% 34%,98% 35%,70% 57%,80% 92%,50% 72%,20% 92%,30% 57%,2% 35%,37% 34%)}
-  .menu-nums .mn3{background:#45aaf2;border-radius:50% 50% 50% 50%/56% 56% 44% 44%;transform:rotate(8deg)}
-  @keyframes menu-bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-9px) rotate(1.5deg)}}
-  .menu-name{font-weight:900;line-height:1.25;font-size:clamp(15px,4vmin,30px);white-space:nowrap}
-  .menu-sub{font-size:clamp(13px,3vmin,23px);letter-spacing:.3em;line-height:1.2}
-  .menu-hint{margin:0;text-align:center;color:var(--sub);font-size:13px;font-weight:700}
+  .menu-shelf:active .menu-name{transform:scale(.95)}
+  .menu-shelf:active .menu-pic{animation:none;transform:translateY(-6px) scale(1.05)}
+  .menu-shelf:focus-visible{outline:4px solid #1d5fbf;outline-offset:-4px}
+  @keyframes menu-sway{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.4deg)}}
+  .menu-hint{flex:none;margin:12px 0 0;text-align:center;font-size:13px;font-weight:700}
   @media (max-height:480px){
-    .menu-sub,.menu-hint{display:none}
-    .menu-title{font-size:22px}
+    html:not(.is-rotated) .menu-hint{display:none}
   }
   @media (prefers-reduced-motion: reduce){
-    .menu-icon{animation:none}
+    .menu-pic{animation:none}
   }
 
   /* ゲーム中、左上を5秒長押しでメニューに戻る（大人の操作用）。
@@ -1522,8 +1508,6 @@
     max-height:calc(100dvw - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 28px);
   }
   html.is-rotated .plate{--plate:clamp(122px,25dvw,190px)}
-  /* メニュー: 横向きでもカードは2+2+1のまま */
-  html.is-rotated .menu-cards{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1.12fr 1.12fr .92fr}
   /* かーどあわせ: vw を縦向き時の寸法に読み替える */
   html.is-rotated #m-prompt{font-size:clamp(20px,5.8dvh,30px)}
   html.is-rotated .m-back{font-size:clamp(26px,8dvh,42px)}
@@ -1536,7 +1520,6 @@
   }
   html.is-rotated .m-friend .m-flabel{font-size:clamp(13px,3.8dvh,18px)}
   html.is-rotated #m-againBtn{font-size:clamp(24px,7dvh,34px)}
-  html.is-rotated .menu-sub,html.is-rotated .menu-hint{display:block}
   /* かぞえてあそぼう: vw/dvh を縦向き時の寸法に読み替える */
   html.is-rotated .c-sun{font-size:clamp(20px,6dvh,34px)}
   html.is-rotated .c-cloud{font-size:clamp(16px,5dvh,28px)}
@@ -1611,48 +1594,27 @@
 <div id="portraitStage">
 <section id="screen-menu" aria-label="ゲームを えらぶ">
   <div class="menu-inner">
-    <p class="menu-title">どれで あそぶ？</p>
-    <div class="menu-cards">
-      <button class="menu-card menu-maze" id="menuMazeBtn" type="button">
-        <span class="menu-icon" aria-hidden="true"><svg class="menu-pot-svg" viewBox="0 0 340 280" aria-hidden="true">
-          <!-- handles -->
-          <ellipse cx="34" cy="118" rx="30" ry="17" fill="none" stroke="var(--pot-dark)" stroke-width="15"/>
-          <ellipse cx="306" cy="118" rx="30" ry="17" fill="none" stroke="var(--pot-dark)" stroke-width="15"/>
-          <!-- body -->
-          <path d="M52 96 L66 224 Q70 258 108 258 L232 258 Q270 258 274 224 L288 96 Z" fill="var(--pot)"/>
-          <path d="M52 96 L66 224 Q70 258 108 258 L140 258 Q104 190 96 96 Z" fill="rgba(255,255,255,.18)"/>
-          <!-- rim + soup -->
-          <ellipse cx="170" cy="96" rx="122" ry="30" fill="var(--pot-dark)"/>
-          <ellipse class="soup-surface" cx="170" cy="94" rx="108" ry="24"/>
-          <!-- face -->
-          <circle cx="138" cy="176" r="7" fill="#43302a"/>
-          <circle cx="202" cy="176" r="7" fill="#43302a"/>
-          <path d="M156 192 Q170 204 184 192" fill="none" stroke="#43302a" stroke-width="6" stroke-linecap="round"/>
-          <ellipse cx="112" cy="194" rx="13" ry="8" fill="rgba(255,120,120,.55)"/>
-          <ellipse cx="228" cy="194" rx="13" ry="8" fill="rgba(255,120,120,.55)"/>
-        </svg></span>
+    <h1 class="menu-noren" aria-label="どれで あそぶ？"><span aria-hidden="true">ど</span><span aria-hidden="true">れ</span><span aria-hidden="true">で</span><span aria-hidden="true">あ</span><span aria-hidden="true">そ</span><span aria-hidden="true">ぶ</span><span aria-hidden="true">？</span></h1>
+    <div class="menu-shelves">
+      <button class="menu-shelf" id="menuMazeBtn" type="button">
+        <svg class="menu-pic" viewBox="-120 -92 240 174" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g transform="translate(0 6) rotate(0) scale(1.18)"><g transform="translate(-102 -86) rotate(0) scale(0.6)"><ellipse cx="34" cy="118" rx="30" ry="17" fill="none" stroke="#e2683c" stroke-width="15"></ellipse><ellipse cx="306" cy="118" rx="30" ry="17" fill="none" stroke="#e2683c" stroke-width="15"></ellipse><path d="M52 96 L66 224 Q70 258 108 258 L232 258 Q270 258 274 224 L288 96 Z" fill="#ff8a5c"></path><path d="M52 96 L66 224 Q70 258 108 258 L140 258 Q104 190 96 96 Z" fill="#fff" opacity=".18"></path><ellipse cx="170" cy="96" rx="122" ry="30" fill="#e2683c"></ellipse><ellipse cx="170" cy="94" rx="108" ry="24" fill="#ffe0a8"></ellipse><g transform="translate(170 176) scale(1)"><circle cx="-32" cy="0" r="7" fill="#43302a"></circle><circle cx="32" cy="0" r="7" fill="#43302a"></circle><path d="M-14 16 Q0 28 14 16" fill="none" stroke="#43302a" stroke-width="6" stroke-linecap="round"></path><ellipse cx="-58" cy="18" rx="13" ry="8" fill="#ff7878" opacity=".55"></ellipse><ellipse cx="58" cy="18" rx="13" ry="8" fill="#ff7878" opacity=".55"></ellipse></g></g></g></svg>
         <span class="menu-name">お料理まぜまぜ</span>
-        <span class="menu-sub" aria-hidden="true">🥕🍅🎃</span>
       </button>
-      <button class="menu-card menu-count" id="menuCountBtn" type="button">
-        <span class="menu-icon" aria-hidden="true">🍇</span>
+      <button class="menu-shelf" id="menuCountBtn" type="button">
+        <svg class="menu-pic" viewBox="-120 -92 240 174" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><rect x="-70" y="-72" width="140" height="22" rx="7" fill="#e2683c"></rect><path d="M-62 -50 H62 Q82 -40 82 -18 V62 Q82 82 62 82 H-62 Q-82 82 -82 62 V-18 Q-82 -40 -62 -50Z" fill="#f4fbfa"></path><g transform="translate(0 49) rotate(0) scale(0.66)"><g transform="translate(-52 16) rotate(-6) scale(0.62)"><path d="M0 -24 Q-14 -36 -32 -28 Q-52 -10 -36 24 Q-20 50 0 42 Q20 50 36 24 Q52 -10 32 -28 Q14 -36 0 -24Z" fill="#e8432f"></path><path d="M0 -24 Q0 -42 10 -52" fill="none" stroke="#6b4226" stroke-width="6" stroke-linecap="round"></path><path d="M8 -36 Q24 -56 40 -44 Q30 -28 8 -36Z" fill="#5fa04e"></path><path d="M-30 -14 Q-36 0 -30 14" fill="none" stroke="#fff" opacity=".45" stroke-width="7" stroke-linecap="round"></path></g><g transform="translate(0 -20) rotate(4) scale(0.62)"><path d="M0 -24 Q-14 -36 -32 -28 Q-52 -10 -36 24 Q-20 50 0 42 Q20 50 36 24 Q52 -10 32 -28 Q14 -36 0 -24Z" fill="#e8432f"></path><path d="M0 -24 Q0 -42 10 -52" fill="none" stroke="#6b4226" stroke-width="6" stroke-linecap="round"></path><path d="M8 -36 Q24 -56 40 -44 Q30 -28 8 -36Z" fill="#5fa04e"></path><path d="M-30 -14 Q-36 0 -30 14" fill="none" stroke="#fff" opacity=".45" stroke-width="7" stroke-linecap="round"></path></g><g transform="translate(52 16) rotate(8) scale(0.62)"><path d="M0 -24 Q-14 -36 -32 -28 Q-52 -10 -36 24 Q-20 50 0 42 Q20 50 36 24 Q52 -10 32 -28 Q14 -36 0 -24Z" fill="#e8432f"></path><path d="M0 -24 Q0 -42 10 -52" fill="none" stroke="#6b4226" stroke-width="6" stroke-linecap="round"></path><path d="M8 -36 Q24 -56 40 -44 Q30 -28 8 -36Z" fill="#5fa04e"></path><path d="M-30 -14 Q-36 0 -30 14" fill="none" stroke="#fff" opacity=".45" stroke-width="7" stroke-linecap="round"></path></g></g><path d="M-68 -14 V56" stroke="#fff" stroke-width="9" stroke-linecap="round"></path></svg>
         <span class="menu-name">かぞえてあそぼう</span>
-        <span class="menu-sub" aria-hidden="true">🐜🍎🐰</span>
       </button>
-      <button class="menu-card menu-find" id="menuFindBtn" type="button">
-        <span class="menu-icon" aria-hidden="true"><span class="menu-nums"><i class="mn1">1</i><i class="mn2">2</i><i class="mn3">3</i></span></span>
+      <button class="menu-shelf" id="menuFindBtn" type="button">
+        <svg class="menu-pic" viewBox="-120 -92 240 174" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><rect x="-70" y="-72" width="140" height="22" rx="7" fill="#2f7f86"></rect><path d="M-62 -50 H62 Q82 -40 82 -18 V62 Q82 82 62 82 H-62 Q-82 82 -82 62 V-18 Q-82 -40 -62 -50Z" fill="#f4fbfa"></path><g transform="translate(0 40) rotate(0) scale(0.7)"><g transform="translate(-54 14) rotate(-10) scale(0.72)"><rect x="-40" y="-40" width="80" height="80" rx="20" fill="#e8432f"></rect><text x="0" y="20" text-anchor="middle" font-size="58" font-weight="700" font-family="'M PLUS Rounded 1c',sans-serif" fill="#fff">1</text></g><g transform="translate(2 -22) rotate(6) scale(0.72)"><rect x="-40" y="-40" width="80" height="80" rx="20" fill="#f3b42c"></rect><text x="0" y="20" text-anchor="middle" font-size="58" font-weight="700" font-family="'M PLUS Rounded 1c',sans-serif" fill="#43302a">2</text></g><g transform="translate(56 20) rotate(-4) scale(0.72)"><rect x="-40" y="-40" width="80" height="80" rx="20" fill="#2f7f86"></rect><text x="0" y="20" text-anchor="middle" font-size="58" font-weight="700" font-family="'M PLUS Rounded 1c',sans-serif" fill="#fff">3</text></g></g><path d="M-68 -14 V56" stroke="#fff" stroke-width="9" stroke-linecap="round"></path></svg>
         <span class="menu-name">すうじさがし</span>
-        <span class="menu-sub" aria-hidden="true">⭐☁️🎈</span>
       </button>
-      <button class="menu-card menu-seek" id="menuSeekBtn" type="button">
-        <span class="menu-icon" aria-hidden="true">🦁</span>
+      <button class="menu-shelf" id="menuSeekBtn" type="button">
+        <svg class="menu-pic" viewBox="-120 -92 240 174" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M-86 -8 H86 L70 74 Q68 82 58 82 H-58 Q-68 82 -70 74Z" fill="#c98a4b"></path><g transform="translate(0 -30) rotate(0) scale(0.9)"><ellipse cx="-16" cy="-44" rx="10" ry="30" fill="#fff" transform="rotate(-8 -16 -44)"></ellipse><ellipse cx="16" cy="-44" rx="10" ry="30" fill="#fff" transform="rotate(8 16 -44)"></ellipse><ellipse cx="-16" cy="-42" rx="4" ry="18" fill="#ffb7ae" transform="rotate(-8 -16 -42)"></ellipse><ellipse cx="16" cy="-42" rx="4" ry="18" fill="#ffb7ae" transform="rotate(8 16 -42)"></ellipse><ellipse cx="0" cy="8" rx="40" ry="35" fill="#fff"></ellipse><g transform="translate(0 4) scale(0.5)"><circle cx="-32" cy="0" r="7" fill="#43302a"></circle><circle cx="32" cy="0" r="7" fill="#43302a"></circle><path d="M-14 16 Q0 28 14 16" fill="none" stroke="#43302a" stroke-width="6" stroke-linecap="round"></path><ellipse cx="-58" cy="18" rx="13" ry="8" fill="#ff7878" opacity=".55"></ellipse><ellipse cx="58" cy="18" rx="13" ry="8" fill="#ff7878" opacity=".55"></ellipse></g></g><path d="M-86 -8 H86 L70 74 Q68 82 58 82 H-58 Q-68 82 -70 74Z" fill="#c98a4b"></path><path d="M-80 18 H80 M-75 46 H75 M-40 -8 L-32 82 M0 -8 V82 M40 -8 L32 82" stroke="#a96c33" stroke-width="5"></path></svg>
         <span class="menu-name">さがしてあそぼう</span>
-        <span class="menu-sub" aria-hidden="true">🔍🐰🍎</span>
       </button>
-      <button class="menu-card menu-memory" id="menuMemoryBtn" type="button">
-        <span class="menu-icon" aria-hidden="true"><span class="menu-minicards"><i class="mc1">⭐</i><i class="mc2">🦁</i></span></span>
+      <button class="menu-shelf" id="menuMemoryBtn" type="button">
+        <svg class="menu-pic" viewBox="-120 -92 240 174" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g transform="translate(0 16) rotate(0) scale(1.02)"><g transform="translate(-38 2) rotate(-8) scale(1)"><rect x="-34" y="-50" width="68" height="100" rx="10" fill="#fffaf0"></rect><g transform="translate(0 0) rotate(0) scale(0.55)"><path d="M0 -44 L13 -15 L44 -12 L21 9 L28 40 L0 24 L-28 40 L-21 9 L-44 -12 L-13 -15Z" fill="#f3b42c" stroke="#f3b42c" stroke-width="8" stroke-linejoin="round"></path></g></g><g transform="translate(40 4) rotate(7) scale(1)"><rect x="-34" y="-50" width="68" height="100" rx="10" fill="#fffaf0"></rect><g transform="translate(0 0) rotate(0) scale(0.55)"><path d="M0 -44 L13 -15 L44 -12 L21 9 L28 40 L0 24 L-28 40 L-21 9 L-44 -12 L-13 -15Z" fill="#f3b42c" stroke="#f3b42c" stroke-width="8" stroke-linejoin="round"></path></g></g></g><path d="M-92 82 V56 H92 V82Z" fill="#e8b04a"></path></svg>
         <span class="menu-name">かーどあわせ</span>
-        <span class="menu-sub" aria-hidden="true">🃏⭐🎉</span>
       </button>
     </div>
     <p class="menu-hint">ゲーム中は 左上を 5秒長押しすると ここに戻ります</p>
@@ -6073,30 +6035,35 @@
   /* かぞえてあそぼうの大成功画面から、約4秒後に自動でメニューへ戻るための入口 */
   window.__asobiGoMenu = function(){ setScreen("menu"); };
 
-  document.getElementById("menuMazeBtn").addEventListener("click", function(){
-    pop(620);
-    setScreen("maze");
+  /* 名前は紹介ページからのリンク（menu/#count など）でも使う */
+  var GAMES = {
+    maze:   { btn: "menuMazeBtn",   note: 620 },
+    count:  { btn: "menuCountBtn",  note: 880,  enter: "__countEnter" },
+    find:   { btn: "menuFindBtn",   note: 1040, enter: "__findEnter" },
+    seek:   { btn: "menuSeekBtn",   note: 1180, enter: "__seekEnter" },
+    memory: { btn: "menuMemoryBtn", note: 1320, enter: "__memoryEnter" }
+  };
+  function openGame(name){
+    setScreen(name);
+    var enter = GAMES[name].enter;
+    if(enter && window[enter]) window[enter]();
+  }
+  Object.keys(GAMES).forEach(function(name){
+    document.getElementById(GAMES[name].btn).addEventListener("click", function(){
+      pop(GAMES[name].note);
+      openGame(name);
+    });
   });
-  document.getElementById("menuCountBtn").addEventListener("click", function(){
-    pop(880);
-    setScreen("count");
-    if(window.__countEnter) window.__countEnter();
-  });
-  document.getElementById("menuFindBtn").addEventListener("click", function(){
-    pop(1040);
-    setScreen("find");
-    if(window.__findEnter) window.__findEnter();
-  });
-  document.getElementById("menuSeekBtn").addEventListener("click", function(){
-    pop(1180);
-    setScreen("seek");
-    if(window.__seekEnter) window.__seekEnter();
-  });
-  document.getElementById("menuMemoryBtn").addEventListener("click", function(){
-    pop(1320);
-    setScreen("memory");
-    if(window.__memoryEnter) window.__memoryEnter();
-  });
+  /* 紹介ページでゲームを押したら、選択画面をはさまずに始める。
+     # は消しておき、読み込み直しやホーム画面への追加では選択画面が出るようにする */
+  function openFromLink(){
+    var name = location.hash.slice(1);
+    if(!Object.prototype.hasOwnProperty.call(GAMES, name)) return;
+    try{ history.replaceState(history.state, "", location.pathname + location.search); }catch(e){ /* 消せなくても遊べる */ }
+    openGame(name);
+  }
+  window.addEventListener("hashchange", openFromLink);
+  openFromLink();
 
   /* 5ゲームの音スイッチは共通。どれかで切り替えたら、他の表示も合わせる */
   document.addEventListener("click", function(e){

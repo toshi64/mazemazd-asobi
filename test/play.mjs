@@ -1,4 +1,5 @@
-/* 実際のブラウザで遊ばせる確認。
+/* 前の版のお料理（js/ と style.css）を、実際のブラウザで遊ばせる確認。画面は test/kitchen.html。
+   いま公開しているゲームの確認は test/menu.mjs。
    node test/play.mjs [monkey秒数]   Playwright が必要 */
 import http from "node:http";
 import fs from "node:fs";
@@ -9,14 +10,15 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 const root = path.resolve(import.meta.dirname, "..");
 const type = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webmanifest": "application/json" };
 export const server = http.createServer((q, r) => {
-  const f = path.join(root, q.url.split("?")[0].replace(/\/$/, "/index.html"));
+  const p = q.url.split("?")[0];
+  const f = path.join(root, p === "/" ? "/test/kitchen.html" : p.replace(/\/$/, "/index.html"));
   if (!fs.existsSync(f)) { r.writeHead(404).end(); return; }
   r.writeHead(200, { "content-type": type[path.extname(f)] || "image/png" }).end(fs.readFileSync(f));
 }).listen(0);
 await new Promise(r => server.on("listening", r));
-export const url = `http://localhost:${server.address().port}/menu/`;
+export const site = `http://localhost:${server.address().port}/`;
 
-export async function open(opt = {}) {
+export async function open(opt = {}, at = "") {
   const browser = await chromium.launch();
   const page = await (await browser.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true, ...opt })).newPage();
   const errors = [];
@@ -24,7 +26,7 @@ export async function open(opt = {}) {
   page.on("console", m => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
   await page.route(/googleapis|gstatic/, r => r.abort());
   await page.route(/apple-touch-icon/, r => r.fulfill({ status: 200, body: "" }));
-  await page.goto(url);
+  await page.goto(site + at);
   await page.waitForTimeout(600);
   return { browser, page, errors };
 }
