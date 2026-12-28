@@ -4925,7 +4925,8 @@
       );
     }
     burst(it, ["💧"], 2);
-    var line = "ぼくは " + it.data.call + "じゃないよ";
+    var line = "ぼくは " + it.data.name + "だよ。" +
+               currentTarget().data.call + "じゃないよ";
     if (wrongStreak % 3 === 0) line += "。" + promptSpeech();
     speak(line);
     /* 3回間違えたら、正解が光って教えてくれる */
