@@ -25,7 +25,7 @@ jobs:
       - name: Prepare site
         run: |
           mkdir -p _site
-          cp -r index.html manifest.webmanifest style.css js _site/
+          cp -r index.html manifest.webmanifest style.css js about sitemap.xml _site/
           base64 -d apple-touch-icon.png.b64 > _site/apple-touch-icon.png
       - uses: actions/upload-pages-artifact@v3
         with:

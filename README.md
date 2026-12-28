@@ -28,6 +28,18 @@ https://toshi64.github.io/mazemazd-asobi/
 | `js/kitchen.js` / `js/serve.js` | 入れて混ぜる画面 / 食べる画面 |
 | `js/sound.js` / `js/util.js` / `js/guard.js` | 音と声 / 共通の部品 / 誤操作の防止 |
 
+## 紹介ページ
+
+`about/` に大人むけの紹介ページと記事があります。ゲームとは別のページで、ゲーム側からのリンクはありません。
+
+| ページ | 中身 |
+|---|---|
+| `about/index.html` | サイトの紹介と5つの遊び |
+| `about/bunsu/index.html` | 記事「3分の1をピザで思い浮かべられる子」 |
+| `about/nakama/index.html` | 記事「きゅうりとなすは何の仲間？」 |
+
+`about/ogp-*.png` はSNSで共有したときに出る画像です。ページを増やしたら `sitemap.xml` にも足してください。文章の書き方は `CLAUDE.md` にあります。
+
 ## 確かめかた
 
 ```
