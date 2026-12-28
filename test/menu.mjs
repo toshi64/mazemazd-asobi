@@ -14,6 +14,18 @@ for (const [w, h] of [[320, 568], [390, 664], [390, 844], [820, 1180], [844, 390
       return b.left < 0 || b.top < 0 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1 || b.width < 40 || b.height < 24 || e.scrollWidth > e.clientWidth + 1 && e.matches(".menu-name");
     }).length);
     must(!bad, "はみ出し " + bad);
+    for (const more of await page.locator(".menu-more").all()) {
+      await more.click(); await page.waitForTimeout(260);
+      const v = await page.evaluate(() => {
+        const open = [...document.querySelectorAll(".menu-about")].filter(e => !e.hidden), b = open[0].getBoundingClientRect();
+        const side = document.documentElement.classList.contains("is-rotated") ? "width" : "height";
+        return { n: open.length, out: b.top < 0 || b.left < 0 || b.bottom > innerHeight + 1 || b.right > innerWidth + 1,
+          small: Math.min(...[...document.querySelectorAll(".menu-shelf")].map(e => e.getBoundingClientRect()[side])), hint: document.querySelector(".menu-hint").getBoundingClientRect().bottom <= innerHeight + 1 };
+      });
+      must(v.n === 1 && !v.out && v.hint && v.small >= 40, "説明を開いたとき " + JSON.stringify(v));
+    }
+    await page.locator(".menu-more").last().click();
+    must(await page.locator(".menu-about:visible").count() === 0, "説明が閉じない");
   }];
 
 for (const [name, id] of Object.entries(GAMES)) {
