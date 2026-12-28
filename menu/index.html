@@ -1422,26 +1422,12 @@
     background:#cb3a24;border-radius:0 0 4px 4px;box-shadow:inset 5px 0 0 #b5311d;
   }
   .menu-shelves{flex:1;min-height:0;display:flex;flex-direction:column;padding-top:8px}
-  /* 棚1段。説明を引き出すと、その分ほかの段が縮んで1画面のまま収まる */
-  .menu-row{
-    flex:1 1 0;min-height:0;display:flex;align-items:stretch;
-    border-bottom:13px solid #9c5a30;box-shadow:0 5px 0 #7c4322;margin-bottom:5px;
-  }
   .menu-shelf{
-    flex:1 1 0;min-width:0;min-height:0;margin:0;padding:10px 0 0 2%;border:0;background:none;color:inherit;
-    border-radius:0;display:flex;align-items:flex-end;gap:3%;text-align:left;touch-action:none;
+    flex:1 1 0;min-height:0;width:100%;margin:0;padding:10px 4% 0;border:0;background:none;color:inherit;
+    border-bottom:13px solid #9c5a30;box-shadow:0 5px 0 #7c4322;border-radius:0;
+    display:flex;align-items:flex-end;gap:4%;text-align:left;touch-action:none;
+    margin-bottom:5px;
   }
-  /* 説明は大人むけなので、子供が押しても遊びの邪魔にならないよう控えめにする */
-  .menu-more{
-    flex:none;width:44px;margin:10px 0 0;padding:0;border:0;background:none;color:#43302a;
-    display:grid;place-items:center;touch-action:none;
-  }
-  .menu-more svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s ease}
-  .menu-more[aria-expanded="true"] svg{transform:rotate(180deg)}
-  .menu-more:focus-visible{outline:4px solid #1d5fbf;outline-offset:-4px}
-  .menu-about{flex:none;margin:-5px 12px 6px;background:#fff;border-radius:0 0 6px 6px;overflow:hidden;animation:menu-pull .22s ease-out}
-  .menu-about p{margin:0;padding:12px 14px;font:700 clamp(14px,3.7vmin,18px)/1.6 "Zen Maru Gothic",sans-serif}
-  @keyframes menu-pull{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
   .menu-pic{
     flex:0 0 42%;width:42%;height:100%;display:block;overflow:visible;
     transform-origin:50% 100%;animation:menu-sway 2.8s ease-in-out infinite;
@@ -1458,12 +1444,27 @@
   .menu-shelf:focus-visible{outline:4px solid #1d5fbf;outline-offset:-4px}
   @keyframes menu-sway{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.4deg)}}
   .menu-hint{flex:none;margin:12px 0 0;text-align:center;font-size:13px;font-weight:700}
+  /* 大人むけの説明。棚には何も足さず、下の小さな文字から1枚の紙で出す */
+  .menu-note-open{
+    flex:none;align-self:center;min-height:40px;padding:0 20px;border:0;background:none;color:inherit;
+    font:700 14px/1 "Zen Maru Gothic",sans-serif;text-decoration:underline;text-underline-offset:4px;
+  }
+  .menu-note{position:absolute;inset:0;z-index:1;display:grid;place-items:center;padding:14px;background:rgba(67,48,42,.45)}
+  .menu-note[hidden]{display:none}
+  .menu-paper{
+    box-sizing:border-box;width:100%;max-width:480px;max-height:100%;overflow:auto;background:#fffaf0;border-radius:6px;
+    padding:20px 22px 12px;text-align:center;
+  }
+  .menu-paper dl{margin:0;text-align:left}
+  .menu-paper dt{font:500 clamp(15px,4.4vmin,20px)/1.4 "Kiwi Maru","Zen Maru Gothic",serif;color:#b5311d}
+  .menu-paper dd{margin:2px 0 12px;font:500 clamp(13px,3.7vmin,16px)/1.55 "Zen Maru Gothic",sans-serif}
+  .menu-note-close{min-height:44px;padding:0 28px;border:0;border-radius:6px;background:#9c5a30;color:#fff;font:700 15px/1 "Zen Maru Gothic",sans-serif}
+  .menu-note-open:focus-visible,.menu-note-close:focus-visible{outline:4px solid #1d5fbf;outline-offset:2px}
   @media (max-height:480px){
     html:not(.is-rotated) .menu-hint{display:none}
   }
   @media (prefers-reduced-motion: reduce){
-    .menu-pic,.menu-about{animation:none}
-    .menu-more svg{transition:none}
+    .menu-pic{animation:none}
   }
 
   /* ゲーム中、左上を5秒長押しでメニューに戻る（大人の操作用）。
@@ -1611,48 +1612,41 @@
   <div class="menu-inner">
     <h1 class="menu-noren" aria-label="どれで あそぶ？"><span aria-hidden="true">ど</span><span aria-hidden="true">れ</span><span aria-hidden="true">で</span><span aria-hidden="true">あ</span><span aria-hidden="true">そ</span><span aria-hidden="true">ぶ</span><span aria-hidden="true">？</span></h1>
     <div class="menu-shelves">
-      <div class="menu-row">
-        <button class="menu-shelf" id="menuMazeBtn" type="button">
-          <svg class="menu-pic" viewBox="-120 -92 240 174" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g transform="translate(0 6) rotate(0) scale(1.18)"><g transform="translate(-102 -86) rotate(0) scale(0.6)"><ellipse cx="34" cy="118" rx="30" ry="17" fill="none" stroke="#e2683c" stroke-width="15"></ellipse><ellipse cx="306" cy="118" rx="30" ry="17" fill="none" stroke="#e2683c" stroke-width="15"></ellipse><path d="M52 96 L66 224 Q70 258 108 258 L232 258 Q270 258 274 224 L288 96 Z" fill="#ff8a5c"></path><path d="M52 96 L66 224 Q70 258 108 258 L140 258 Q104 190 96 96 Z" fill="#fff" opacity=".18"></path><ellipse cx="170" cy="96" rx="122" ry="30" fill="#e2683c"></ellipse><ellipse cx="170" cy="94" rx="108" ry="24" fill="#ffe0a8"></ellipse><g transform="translate(170 176) scale(1)"><circle cx="-32" cy="0" r="7" fill="#43302a"></circle><circle cx="32" cy="0" r="7" fill="#43302a"></circle><path d="M-14 16 Q0 28 14 16" fill="none" stroke="#43302a" stroke-width="6" stroke-linecap="round"></path><ellipse cx="-58" cy="18" rx="13" ry="8" fill="#ff7878" opacity=".55"></ellipse><ellipse cx="58" cy="18" rx="13" ry="8" fill="#ff7878" opacity=".55"></ellipse></g></g></g></svg>
-          <span class="menu-name">お料理まぜまぜ</span>
-        </button>
-        <button class="menu-more" type="button" aria-expanded="false" aria-controls="menuAboutMaze" aria-label="お料理まぜまぜの説明"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
-      </div>
-      <div class="menu-about" id="menuAboutMaze" hidden><p>材料を入れて混ぜて、お客さんに食べさせます。へんな料理ほど面白くなります。</p></div>
-      <div class="menu-row">
-        <button class="menu-shelf" id="menuCountBtn" type="button">
-          <svg class="menu-pic" viewBox="-120 -92 240 174" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><rect x="-70" y="-72" width="140" height="22" rx="7" fill="#e2683c"></rect><path d="M-62 -50 H62 Q82 -40 82 -18 V62 Q82 82 62 82 H-62 Q-82 82 -82 62 V-18 Q-82 -40 -62 -50Z" fill="#f4fbfa"></path><g transform="translate(0 49) rotate(0) scale(0.66)"><g transform="translate(-52 16) rotate(-6) scale(0.62)"><path d="M0 -24 Q-14 -36 -32 -28 Q-52 -10 -36 24 Q-20 50 0 42 Q20 50 36 24 Q52 -10 32 -28 Q14 -36 0 -24Z" fill="#e8432f"></path><path d="M0 -24 Q0 -42 10 -52" fill="none" stroke="#6b4226" stroke-width="6" stroke-linecap="round"></path><path d="M8 -36 Q24 -56 40 -44 Q30 -28 8 -36Z" fill="#5fa04e"></path><path d="M-30 -14 Q-36 0 -30 14" fill="none" stroke="#fff" opacity=".45" stroke-width="7" stroke-linecap="round"></path></g><g transform="translate(0 -20) rotate(4) scale(0.62)"><path d="M0 -24 Q-14 -36 -32 -28 Q-52 -10 -36 24 Q-20 50 0 42 Q20 50 36 24 Q52 -10 32 -28 Q14 -36 0 -24Z" fill="#e8432f"></path><path d="M0 -24 Q0 -42 10 -52" fill="none" stroke="#6b4226" stroke-width="6" stroke-linecap="round"></path><path d="M8 -36 Q24 -56 40 -44 Q30 -28 8 -36Z" fill="#5fa04e"></path><path d="M-30 -14 Q-36 0 -30 14" fill="none" stroke="#fff" opacity=".45" stroke-width="7" stroke-linecap="round"></path></g><g transform="translate(52 16) rotate(8) scale(0.62)"><path d="M0 -24 Q-14 -36 -32 -28 Q-52 -10 -36 24 Q-20 50 0 42 Q20 50 36 24 Q52 -10 32 -28 Q14 -36 0 -24Z" fill="#e8432f"></path><path d="M0 -24 Q0 -42 10 -52" fill="none" stroke="#6b4226" stroke-width="6" stroke-linecap="round"></path><path d="M8 -36 Q24 -56 40 -44 Q30 -28 8 -36Z" fill="#5fa04e"></path><path d="M-30 -14 Q-36 0 -30 14" fill="none" stroke="#fff" opacity=".45" stroke-width="7" stroke-linecap="round"></path></g></g><path d="M-68 -14 V56" stroke="#fff" stroke-width="9" stroke-linecap="round"></path></svg>
-          <span class="menu-name">かぞえてあそぼう</span>
-        </button>
-        <button class="menu-more" type="button" aria-expanded="false" aria-controls="menuAboutCount" aria-label="かぞえてあそぼうの説明"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
-      </div>
-      <div class="menu-about" id="menuAboutCount" hidden><p>動物やくだものをひとつずつ触って数え、合う数字を選びます。</p></div>
-      <div class="menu-row">
-        <button class="menu-shelf" id="menuFindBtn" type="button">
-          <svg class="menu-pic" viewBox="-120 -92 240 174" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><rect x="-70" y="-72" width="140" height="22" rx="7" fill="#2f7f86"></rect><path d="M-62 -50 H62 Q82 -40 82 -18 V62 Q82 82 62 82 H-62 Q-82 82 -82 62 V-18 Q-82 -40 -62 -50Z" fill="#f4fbfa"></path><g transform="translate(0 40) rotate(0) scale(0.7)"><g transform="translate(-54 14) rotate(-10) scale(0.72)"><rect x="-40" y="-40" width="80" height="80" rx="20" fill="#e8432f"></rect><text x="0" y="20" text-anchor="middle" font-size="58" font-weight="700" font-family="'M PLUS Rounded 1c',sans-serif" fill="#fff">1</text></g><g transform="translate(2 -22) rotate(6) scale(0.72)"><rect x="-40" y="-40" width="80" height="80" rx="20" fill="#f3b42c"></rect><text x="0" y="20" text-anchor="middle" font-size="58" font-weight="700" font-family="'M PLUS Rounded 1c',sans-serif" fill="#43302a">2</text></g><g transform="translate(56 20) rotate(-4) scale(0.72)"><rect x="-40" y="-40" width="80" height="80" rx="20" fill="#2f7f86"></rect><text x="0" y="20" text-anchor="middle" font-size="58" font-weight="700" font-family="'M PLUS Rounded 1c',sans-serif" fill="#fff">3</text></g></g><path d="M-68 -14 V56" stroke="#fff" stroke-width="9" stroke-linecap="round"></path></svg>
-          <span class="menu-name">すうじさがし</span>
-        </button>
-        <button class="menu-more" type="button" aria-expanded="false" aria-controls="menuAboutFind" aria-label="すうじさがしの説明"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
-      </div>
-      <div class="menu-about" id="menuAboutFind" hidden><p>絵の中に散らばった1から10の数字を順番に押します。</p></div>
-      <div class="menu-row">
-        <button class="menu-shelf" id="menuSeekBtn" type="button">
-          <svg class="menu-pic" viewBox="-120 -92 240 174" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M-86 -8 H86 L70 74 Q68 82 58 82 H-58 Q-68 82 -70 74Z" fill="#c98a4b"></path><g transform="translate(0 -30) rotate(0) scale(0.9)"><ellipse cx="-16" cy="-44" rx="10" ry="30" fill="#fff" transform="rotate(-8 -16 -44)"></ellipse><ellipse cx="16" cy="-44" rx="10" ry="30" fill="#fff" transform="rotate(8 16 -44)"></ellipse><ellipse cx="-16" cy="-42" rx="4" ry="18" fill="#ffb7ae" transform="rotate(-8 -16 -42)"></ellipse><ellipse cx="16" cy="-42" rx="4" ry="18" fill="#ffb7ae" transform="rotate(8 16 -42)"></ellipse><ellipse cx="0" cy="8" rx="40" ry="35" fill="#fff"></ellipse><g transform="translate(0 4) scale(0.5)"><circle cx="-32" cy="0" r="7" fill="#43302a"></circle><circle cx="32" cy="0" r="7" fill="#43302a"></circle><path d="M-14 16 Q0 28 14 16" fill="none" stroke="#43302a" stroke-width="6" stroke-linecap="round"></path><ellipse cx="-58" cy="18" rx="13" ry="8" fill="#ff7878" opacity=".55"></ellipse><ellipse cx="58" cy="18" rx="13" ry="8" fill="#ff7878" opacity=".55"></ellipse></g></g><path d="M-86 -8 H86 L70 74 Q68 82 58 82 H-58 Q-68 82 -70 74Z" fill="#c98a4b"></path><path d="M-80 18 H80 M-75 46 H75 M-40 -8 L-32 82 M0 -8 V82 M40 -8 L32 82" stroke="#a96c33" stroke-width="5"></path></svg>
-          <span class="menu-name">さがしてあそぼう</span>
-        </button>
-        <button class="menu-more" type="button" aria-expanded="false" aria-controls="menuAboutSeek" aria-label="さがしてあそぼうの説明"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
-      </div>
-      <div class="menu-about" id="menuAboutSeek" hidden><p>「どこ？」と聞かれた動物や形を、動きまわる絵の中から見つけます。</p></div>
-      <div class="menu-row">
-        <button class="menu-shelf" id="menuMemoryBtn" type="button">
-          <svg class="menu-pic" viewBox="-120 -92 240 174" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g transform="translate(0 16) rotate(0) scale(1.02)"><g transform="translate(-38 2) rotate(-8) scale(1)"><rect x="-34" y="-50" width="68" height="100" rx="10" fill="#fffaf0"></rect><g transform="translate(0 0) rotate(0) scale(0.55)"><path d="M0 -44 L13 -15 L44 -12 L21 9 L28 40 L0 24 L-28 40 L-21 9 L-44 -12 L-13 -15Z" fill="#f3b42c" stroke="#f3b42c" stroke-width="8" stroke-linejoin="round"></path></g></g><g transform="translate(40 4) rotate(7) scale(1)"><rect x="-34" y="-50" width="68" height="100" rx="10" fill="#fffaf0"></rect><g transform="translate(0 0) rotate(0) scale(0.55)"><path d="M0 -44 L13 -15 L44 -12 L21 9 L28 40 L0 24 L-28 40 L-21 9 L-44 -12 L-13 -15Z" fill="#f3b42c" stroke="#f3b42c" stroke-width="8" stroke-linejoin="round"></path></g></g></g><path d="M-92 82 V56 H92 V82Z" fill="#e8b04a"></path></svg>
-          <span class="menu-name">かーどあわせ</span>
-        </button>
-        <button class="menu-more" type="button" aria-expanded="false" aria-controls="menuAboutMemory" aria-label="かーどあわせの説明"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
-      </div>
-      <div class="menu-about" id="menuAboutMemory" hidden><p>カードを2枚めくって同じ絵をそろえます。めくると名前を読み上げます。</p></div>
+      <button class="menu-shelf" id="menuMazeBtn" type="button">
+        <svg class="menu-pic" viewBox="-120 -92 240 174" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g transform="translate(0 6) rotate(0) scale(1.18)"><g transform="translate(-102 -86) rotate(0) scale(0.6)"><ellipse cx="34" cy="118" rx="30" ry="17" fill="none" stroke="#e2683c" stroke-width="15"></ellipse><ellipse cx="306" cy="118" rx="30" ry="17" fill="none" stroke="#e2683c" stroke-width="15"></ellipse><path d="M52 96 L66 224 Q70 258 108 258 L232 258 Q270 258 274 224 L288 96 Z" fill="#ff8a5c"></path><path d="M52 96 L66 224 Q70 258 108 258 L140 258 Q104 190 96 96 Z" fill="#fff" opacity=".18"></path><ellipse cx="170" cy="96" rx="122" ry="30" fill="#e2683c"></ellipse><ellipse cx="170" cy="94" rx="108" ry="24" fill="#ffe0a8"></ellipse><g transform="translate(170 176) scale(1)"><circle cx="-32" cy="0" r="7" fill="#43302a"></circle><circle cx="32" cy="0" r="7" fill="#43302a"></circle><path d="M-14 16 Q0 28 14 16" fill="none" stroke="#43302a" stroke-width="6" stroke-linecap="round"></path><ellipse cx="-58" cy="18" rx="13" ry="8" fill="#ff7878" opacity=".55"></ellipse><ellipse cx="58" cy="18" rx="13" ry="8" fill="#ff7878" opacity=".55"></ellipse></g></g></g></svg>
+        <span class="menu-name">お料理まぜまぜ</span>
+      </button>
+      <button class="menu-shelf" id="menuCountBtn" type="button">
+        <svg class="menu-pic" viewBox="-120 -92 240 174" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><rect x="-70" y="-72" width="140" height="22" rx="7" fill="#e2683c"></rect><path d="M-62 -50 H62 Q82 -40 82 -18 V62 Q82 82 62 82 H-62 Q-82 82 -82 62 V-18 Q-82 -40 -62 -50Z" fill="#f4fbfa"></path><g transform="translate(0 49) rotate(0) scale(0.66)"><g transform="translate(-52 16) rotate(-6) scale(0.62)"><path d="M0 -24 Q-14 -36 -32 -28 Q-52 -10 -36 24 Q-20 50 0 42 Q20 50 36 24 Q52 -10 32 -28 Q14 -36 0 -24Z" fill="#e8432f"></path><path d="M0 -24 Q0 -42 10 -52" fill="none" stroke="#6b4226" stroke-width="6" stroke-linecap="round"></path><path d="M8 -36 Q24 -56 40 -44 Q30 -28 8 -36Z" fill="#5fa04e"></path><path d="M-30 -14 Q-36 0 -30 14" fill="none" stroke="#fff" opacity=".45" stroke-width="7" stroke-linecap="round"></path></g><g transform="translate(0 -20) rotate(4) scale(0.62)"><path d="M0 -24 Q-14 -36 -32 -28 Q-52 -10 -36 24 Q-20 50 0 42 Q20 50 36 24 Q52 -10 32 -28 Q14 -36 0 -24Z" fill="#e8432f"></path><path d="M0 -24 Q0 -42 10 -52" fill="none" stroke="#6b4226" stroke-width="6" stroke-linecap="round"></path><path d="M8 -36 Q24 -56 40 -44 Q30 -28 8 -36Z" fill="#5fa04e"></path><path d="M-30 -14 Q-36 0 -30 14" fill="none" stroke="#fff" opacity=".45" stroke-width="7" stroke-linecap="round"></path></g><g transform="translate(52 16) rotate(8) scale(0.62)"><path d="M0 -24 Q-14 -36 -32 -28 Q-52 -10 -36 24 Q-20 50 0 42 Q20 50 36 24 Q52 -10 32 -28 Q14 -36 0 -24Z" fill="#e8432f"></path><path d="M0 -24 Q0 -42 10 -52" fill="none" stroke="#6b4226" stroke-width="6" stroke-linecap="round"></path><path d="M8 -36 Q24 -56 40 -44 Q30 -28 8 -36Z" fill="#5fa04e"></path><path d="M-30 -14 Q-36 0 -30 14" fill="none" stroke="#fff" opacity=".45" stroke-width="7" stroke-linecap="round"></path></g></g><path d="M-68 -14 V56" stroke="#fff" stroke-width="9" stroke-linecap="round"></path></svg>
+        <span class="menu-name">かぞえてあそぼう</span>
+      </button>
+      <button class="menu-shelf" id="menuFindBtn" type="button">
+        <svg class="menu-pic" viewBox="-120 -92 240 174" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><rect x="-70" y="-72" width="140" height="22" rx="7" fill="#2f7f86"></rect><path d="M-62 -50 H62 Q82 -40 82 -18 V62 Q82 82 62 82 H-62 Q-82 82 -82 62 V-18 Q-82 -40 -62 -50Z" fill="#f4fbfa"></path><g transform="translate(0 40) rotate(0) scale(0.7)"><g transform="translate(-54 14) rotate(-10) scale(0.72)"><rect x="-40" y="-40" width="80" height="80" rx="20" fill="#e8432f"></rect><text x="0" y="20" text-anchor="middle" font-size="58" font-weight="700" font-family="'M PLUS Rounded 1c',sans-serif" fill="#fff">1</text></g><g transform="translate(2 -22) rotate(6) scale(0.72)"><rect x="-40" y="-40" width="80" height="80" rx="20" fill="#f3b42c"></rect><text x="0" y="20" text-anchor="middle" font-size="58" font-weight="700" font-family="'M PLUS Rounded 1c',sans-serif" fill="#43302a">2</text></g><g transform="translate(56 20) rotate(-4) scale(0.72)"><rect x="-40" y="-40" width="80" height="80" rx="20" fill="#2f7f86"></rect><text x="0" y="20" text-anchor="middle" font-size="58" font-weight="700" font-family="'M PLUS Rounded 1c',sans-serif" fill="#fff">3</text></g></g><path d="M-68 -14 V56" stroke="#fff" stroke-width="9" stroke-linecap="round"></path></svg>
+        <span class="menu-name">すうじさがし</span>
+      </button>
+      <button class="menu-shelf" id="menuSeekBtn" type="button">
+        <svg class="menu-pic" viewBox="-120 -92 240 174" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M-86 -8 H86 L70 74 Q68 82 58 82 H-58 Q-68 82 -70 74Z" fill="#c98a4b"></path><g transform="translate(0 -30) rotate(0) scale(0.9)"><ellipse cx="-16" cy="-44" rx="10" ry="30" fill="#fff" transform="rotate(-8 -16 -44)"></ellipse><ellipse cx="16" cy="-44" rx="10" ry="30" fill="#fff" transform="rotate(8 16 -44)"></ellipse><ellipse cx="-16" cy="-42" rx="4" ry="18" fill="#ffb7ae" transform="rotate(-8 -16 -42)"></ellipse><ellipse cx="16" cy="-42" rx="4" ry="18" fill="#ffb7ae" transform="rotate(8 16 -42)"></ellipse><ellipse cx="0" cy="8" rx="40" ry="35" fill="#fff"></ellipse><g transform="translate(0 4) scale(0.5)"><circle cx="-32" cy="0" r="7" fill="#43302a"></circle><circle cx="32" cy="0" r="7" fill="#43302a"></circle><path d="M-14 16 Q0 28 14 16" fill="none" stroke="#43302a" stroke-width="6" stroke-linecap="round"></path><ellipse cx="-58" cy="18" rx="13" ry="8" fill="#ff7878" opacity=".55"></ellipse><ellipse cx="58" cy="18" rx="13" ry="8" fill="#ff7878" opacity=".55"></ellipse></g></g><path d="M-86 -8 H86 L70 74 Q68 82 58 82 H-58 Q-68 82 -70 74Z" fill="#c98a4b"></path><path d="M-80 18 H80 M-75 46 H75 M-40 -8 L-32 82 M0 -8 V82 M40 -8 L32 82" stroke="#a96c33" stroke-width="5"></path></svg>
+        <span class="menu-name">さがしてあそぼう</span>
+      </button>
+      <button class="menu-shelf" id="menuMemoryBtn" type="button">
+        <svg class="menu-pic" viewBox="-120 -92 240 174" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g transform="translate(0 16) rotate(0) scale(1.02)"><g transform="translate(-38 2) rotate(-8) scale(1)"><rect x="-34" y="-50" width="68" height="100" rx="10" fill="#fffaf0"></rect><g transform="translate(0 0) rotate(0) scale(0.55)"><path d="M0 -44 L13 -15 L44 -12 L21 9 L28 40 L0 24 L-28 40 L-21 9 L-44 -12 L-13 -15Z" fill="#f3b42c" stroke="#f3b42c" stroke-width="8" stroke-linejoin="round"></path></g></g><g transform="translate(40 4) rotate(7) scale(1)"><rect x="-34" y="-50" width="68" height="100" rx="10" fill="#fffaf0"></rect><g transform="translate(0 0) rotate(0) scale(0.55)"><path d="M0 -44 L13 -15 L44 -12 L21 9 L28 40 L0 24 L-28 40 L-21 9 L-44 -12 L-13 -15Z" fill="#f3b42c" stroke="#f3b42c" stroke-width="8" stroke-linejoin="round"></path></g></g></g><path d="M-92 82 V56 H92 V82Z" fill="#e8b04a"></path></svg>
+        <span class="menu-name">かーどあわせ</span>
+      </button>
     </div>
     <p class="menu-hint">ゲーム中は 左上を 5秒長押しすると ここに戻ります</p>
+    <button class="menu-note-open" id="menuNoteOpen" type="button">あそびの説明</button>
+  </div>
+  <div class="menu-note" id="menuNote" role="dialog" aria-modal="true" aria-label="あそびの説明" hidden>
+    <div class="menu-paper">
+      <dl>
+        <dt>お料理まぜまぜ</dt><dd>材料を入れて混ぜて、お客さんに食べさせます。へんな料理ほど面白くなります。</dd>
+        <dt>かぞえてあそぼう</dt><dd>動物やくだものをひとつずつ触って数え、合う数字を選びます。</dd>
+        <dt>すうじさがし</dt><dd>絵の中に散らばった1から10の数字を順番に押します。</dd>
+        <dt>さがしてあそぼう</dt><dd>「どこ？」と聞かれた動物や形を、動きまわる絵の中から見つけます。</dd>
+        <dt>かーどあわせ</dt><dd>カードを2枚めくって同じ絵をそろえます。めくると名前を読み上げます。</dd>
+      </dl>
+      <button class="menu-note-close" id="menuNoteClose" type="button">とじる</button>
+    </div>
   </div>
 </section>
 
@@ -6079,7 +6073,7 @@
     memory: { btn: "menuMemoryBtn", note: 1320, enter: "__memoryEnter" }
   };
   function openGame(name){
-    showAbout(null);
+    note.hidden = true;
     setScreen(name);
     var enter = GAMES[name].enter;
     if(enter && window[enter]) window[enter]();
@@ -6090,17 +6084,17 @@
       openGame(name);
     });
   });
-  /* 棚の下に説明を引き出す。開くのは1つだけ */
-  var mores = [].slice.call(document.querySelectorAll(".menu-more"));
-  function showAbout(target){
-    mores.forEach(function(more){
-      var open = more === target && more.getAttribute("aria-expanded") !== "true";
-      more.setAttribute("aria-expanded", open ? "true" : "false");
-      document.getElementById(more.getAttribute("aria-controls")).hidden = !open;
-    });
-  }
-  mores.forEach(function(more){
-    more.addEventListener("click", function(){ showAbout(more); });
+  /* あそびの説明。紙の外を押しても閉じる */
+  var note = document.getElementById("menuNote");
+  var noteOpen = document.getElementById("menuNoteOpen");
+  var noteClose = document.getElementById("menuNoteClose");
+  function closeNote(){ note.hidden = true; noteOpen.focus({ preventScroll: true }); }
+  noteOpen.addEventListener("click", function(){ note.hidden = false; noteClose.focus({ preventScroll: true }); });
+  noteClose.addEventListener("click", closeNote);
+  note.addEventListener("click", function(e){ if(e.target === note) closeNote(); });
+  note.addEventListener("keydown", function(e){
+    if(e.key === "Escape") closeNote();
+    if(e.key === "Tab") e.preventDefault();   /* 押せるものは「とじる」だけ */
   });
 
   /* 紹介ページでゲームを押したら、選択画面をはさまずに始める。
