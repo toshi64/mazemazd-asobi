@@ -14,19 +14,55 @@ https://toshi64.github.io/mazemazd-asobi/
 
 ## ファイル
 
-ビルドは不要。書きかえて push するだけ。
+ビルドは不要。書きかえて push するだけ。ゲームはゲームごとのフォルダに分けてあり、フォルダの中だけで閉じています。
+
+| 場所 | 中身 |
+|---|---|
+| `menu/index.html` | ゲームの入口。CSS と JS を読む `<link>` と `<script>` を並べるだけ |
+| `menu/menu.js` `menu/menu.css` | ゲームを選ぶ画面、画面の切り替え、`menu/#count` のような直行、左上の3秒長押しで戻るボタン |
+| `games/<id>/` | ゲーム1つ分。`<id>.js` に画面（HTML）と遊びと棚に出す名前・絵、`<id>.css` に見た目 |
+| `shared/` | 2つ以上のゲームで使うものだけ |
+
+`games/` の中は次の5つです。
+
+| id | ゲーム |
+|---|---|
+| `maze` | お料理まぜまぜ |
+| `count` | かぞえてあそぼう |
+| `find` | すうじさがし |
+| `seek` | さがしてあそぼう |
+| `memory` | かーどあわせ |
+
+`shared/` の中身です。
 
 | ファイル | 中身 |
 |---|---|
-| `js/data.js` | ざいりょう、ふしぎなもの、おきゃくさん、ひみつのレシピ |
-| `js/lines.js` | ことば全部、へんてこ料理20種、食べた後のひとこと |
-| `js/dish.js` | なにを入れたら、なにができるか（料理の絵も） |
-| `js/gags.js` | ざいりょうごとの変身 |
-| `js/combos.js` | 2つの組み合わせで起きる大事件 |
-| `js/friend.js` | おきゃくさんの絵と動き |
-| `js/pot.js` | おなべの反応 |
-| `js/kitchen.js` / `js/serve.js` | 入れて混ぜる画面 / 食べる画面 |
-| `js/sound.js` / `js/util.js` / `js/guard.js` | 音と声 / 共通の部品 / 誤操作の防止 |
+| `asobi.js` | いまの画面と音の on/off（`window.__asobi`）と、ゲームの登録（`window.Asobi`）。最初に読む |
+| `orientation.js` | 端末を横にしても縦向きのまま見せる |
+| `guard.js` | 長押しのメニュー、スワイプ、ピンチ、端スワイプの「戻る」を止める |
+| `base.css` | 色の変数と、全部の画面に共通の指定 |
+| `parts.css` | かぞえて・すうじさがし・さがして・かーどあわせで使う丸いボタン、お祝いの画面、星の動き |
+
+読む向きは `menu/` → `games/` → `shared/` の一方通行です。ゲームはほかのゲームの中身を読みません。選択画面はゲームを名前で知らず、登録されたものから棚を作ります。
+
+### ゲームの消しかた・足しかた
+
+消すときは次の2つだけです。
+
+1. `games/<id>/` のフォルダを消す
+2. `menu/index.html` から、そのゲームの `<link rel="stylesheet">` と `<script src>` の2行を消す
+
+棚は残ったゲームから作られます。`menu/#<id>` で開いても選択画面が出ます。紹介ページ（`index.html` と `about/`）にはゲームへのリンクと説明があるので、そちらは手で直します。
+
+足すときは `games/<id>/` に `<id>.js` と `<id>.css` を作り、`menu/index.html` に2行を足します。`<id>.js` は画面を `window.Asobi.mount(...)` で置き、`window.Asobi.register({ id, name, picture, note, ... })` で自分を登録します。登録で渡せるものは `shared/asobi.js` に書いてあります。棚は `<script>` の順に上から並びます。
+
+### アプリ版との関係
+
+アプリ版は `menu/index.html` が読む CSS と JS をその中に埋めて、1枚の HTML にしてから使います。なので次を守ります。
+
+- CSS と JS は `menu/index.html` の `<link rel="stylesheet">` と `<script src>` で、相対パスで読む
+- ES モジュール（`type="module"` や `import`）と、`fetch` で手元のファイルを読むことは使わない
+- 絵は SVG か data URI で、ファイルの中に書く
 
 ## ページの構成
 
@@ -36,7 +72,7 @@ https://toshi64.github.io/mazemazd-asobi/
 |---|---|
 | `index.html` | サイトの紹介と5つの遊び |
 | `about/ryouri/` `kazoe/` `suuji/` `sagashi/` `card/` | ゲームごとのくわしい説明。ゲームの中身を変えたらここも直す |
-| `menu/index.html` | ゲームの選択画面と5つのゲーム。`menu/#count` のように開くと、そのゲームが直接始まる（`maze` `count` `find` `seek` `memory`） |
+| `menu/` | ゲームの選択画面と5つのゲーム。`menu/#count` のように開くと、そのゲームが直接始まる（`maze` `count` `find` `seek` `memory`） |
 | `about/bunsu/index.html` | 記事「3分の1をピザで思い浮かべられる子」 |
 | `about/nakama/index.html` | 記事「きゅうりとなすは何の仲間？」 |
 | `about/index.html` | トップへの転送だけ（前の紹介ページのURL） |
@@ -48,17 +84,8 @@ https://toshi64.github.io/mazemazd-asobi/
 ## 確かめかた
 
 ```
-node test/menu.mjs 12       # いま公開しているページ。選択画面の棚、紹介ページからの直行、5つのゲームの連打
+npm test                    # 選択画面の棚、紹介ページからの直行、5つのゲームの連打（それぞれ12秒）
+node test/menu.mjs 30       # 連打の秒数を変える
 ```
 
-次の5つは前の版のお料理（`js/` と `style.css`）の確認です。いまのゲームは `menu/index.html` の中にまとまっていて、`js/` は使っていません。画面は `test/kitchen.html` に残してあります。
-
-```
-npm test                    # 料理の判定（全部の組み合わせ）
-node test/play.mjs 45       # でたらめに連打して、止まらないか
-node test/hands.mjs         # 手のひら・連打・押しまちがいで困らないか
-node test/show.mjs          # 変身と大事件を全部1回ずつ
-node test/soak.mjs          # 5食つづけて、全員集合まで
-```
-
-`npm test` のほかは Playwright が必要です。
+Playwright が必要です（`npm i --no-save playwright` と `npx playwright install chromium`）。

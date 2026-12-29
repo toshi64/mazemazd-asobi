@@ -64,8 +64,8 @@
       "Btn\" type=\"button\">\n        " + g.picture +
       "\n        <span class=\"menu-name\">" + g.name + "</span>\n      </button>";
   }).join("") + "\n    ";
-  games.forEach(function(g){
-    shelves.children[games.indexOf(g)].addEventListener("click", function(){
+  games.forEach(function(g, i){
+    shelves.children[i].addEventListener("click", function(){
       pop(g.note);
       openGame(g.id);
     });

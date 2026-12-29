@@ -68,7 +68,7 @@
        armedは戻しておく（積み直し分が飛ばされる場合の保険） */
     backGuardArmed = false;
     pushBackGuard();
-    /* 遊んでいるゲームに知らせる（お料理は吹き出しの文を変える） */
+    /* 遊んでいるゲームに知らせる（登録の onBack） */
     var game = window.Asobi.find(window.__asobi.screen);
     if(game && game.onBack) game.onBack();
     if(navigator.vibrate) navigator.vibrate(20);

@@ -1,1 +1,1 @@
-{"private":true,"type":"module","scripts":{"test":"node --test test/dish.test.mjs"}}
+{"private":true,"type":"module","scripts":{"test":"node test/menu.mjs"}}
