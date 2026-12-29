@@ -13,7 +13,7 @@ window.Asobi.mount([
   '  <div id="m-boardWrap">',
   '    <div id="m-board">',
   '      <div id="m-themeChip">どうぶつへん</div>',
-  '      <div id="m-pairChip">⭐ 0 / 10</div>',
+  '      <div id="m-pairChip">⭐ 0 / 6</div>',
   '      <div id="m-grid"></div>',
   '      <div class="c-overlay" id="m-finaleOverlay" hidden>',
   '        <div id="m-trophy" hidden>🏆</div>',
@@ -35,11 +35,11 @@ window.Asobi.mount([
   "use strict";
 
   /* ---------- かーどあわせ（神経衰弱） ----------
-     10組20枚。テーマ編は1周ごとにランダム。
+     6組12枚（2〜4歳がひとりでそろえきれる数）。テーマ編は1周ごとにランダム。
      めくったら名前を読み上げ、当たったら褒め言葉、違ったら責めないコメント。
      全部そろったら全員勢揃いでピョンピョン、約4秒後に次のテーマへ。
      5回クリアで大成功（他ゲームと同じ流れ） */
-  var GOAL = 5, PAIRS = 10;
+  var GOAL = 5, PAIRS = 6;
 
   var SHAPE_SVG = {
     triangle: '<path d="M50 10 L94 88 L6 88 Z" fill="FILL"/>',
