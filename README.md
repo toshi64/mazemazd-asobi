@@ -19,7 +19,7 @@ https://toshi64.github.io/mazemazd-asobi/
 |---|---|
 | `menu/index.html` | ゲームの入口。CSS と JS を読む `<link>` と `<script>` を並べるだけ |
 | `menu/menu.js` `menu/menu.css` | ゲームを選ぶ画面、画面の切り替え、`menu/#count` のような直行、左上のおうちのボタンで戻る |
-| `games/<id>/` | ゲーム1つ分。`<id>.js` に画面（HTML）と遊びと棚に出す名前・絵、`<id>.css` に見た目 |
+| `games/<id>/` | ゲーム1つ分。`<id>.js` に画面（HTML）と遊びと選択画面のカードに出す名前・絵、`<id>.css` に見た目（カードの絵の動きも） |
 | `shared/` | 2つ以上のゲームで使うものだけ |
 
 `games/` の中は次の5つです。
@@ -42,7 +42,7 @@ https://toshi64.github.io/mazemazd-asobi/
 | `base.css` | 色の変数と、全部の画面に共通の指定 |
 | `parts.css` | かぞえて・すうじさがし・さがして・かーどあわせで使う丸いボタン、お祝いの画面、星の動き |
 
-読む向きは `menu/` → `games/` → `shared/` の一方通行です。ゲームはほかのゲームの中身を読みません。選択画面はゲームを名前で知らず、登録されたものから棚を作ります。
+読む向きは `menu/` → `games/` → `shared/` の一方通行です。ゲームはほかのゲームの中身を読みません。選択画面はゲームを名前で知らず、登録されたものからカードを作ります。
 
 ### ゲームの消しかた・足しかた
 
@@ -51,9 +51,9 @@ https://toshi64.github.io/mazemazd-asobi/
 1. `games/<id>/` のフォルダを消す
 2. `menu/index.html` から、そのゲームの `<link rel="stylesheet">` と `<script src>` の2行を消す
 
-棚は残ったゲームから作られます。`menu/#<id>` で開いても選択画面が出ます。紹介ページ（`index.html` と `about/`）にはゲームへのリンクと説明があるので、そちらは手で直します。
+選択画面のカードは残ったゲームから作られます。`menu/#<id>` で開いても選択画面が出ます。紹介ページ（`index.html` と `about/`）にはゲームへのリンクと説明があるので、そちらは手で直します。
 
-足すときは `games/<id>/` に `<id>.js` と `<id>.css` を作り、`menu/index.html` に2行を足します。`<id>.js` は画面を `window.Asobi.mount(...)` で置き、`window.Asobi.register({ id, name, picture, note, ... })` で自分を登録します。登録で渡せるものは `shared/asobi.js` に書いてあります。棚は `<script>` の順に上から並びます。
+足すときは `games/<id>/` に `<id>.js` と `<id>.css` を作り、`menu/index.html` に2行を足します。`<id>.js` は画面を `window.Asobi.mount(...)` で置き、`window.Asobi.register({ id, name, card, note, ... })` で自分を登録します。登録で渡せるものは `shared/asobi.js` に書いてあります。カードは `<script>` の順に並び、左右の矢印で 1 つずつ送ります。カードの絵（`card`）は `viewBox="0 0 300 360"` の SVG で、動きはそのゲームの CSS に書きます。
 
 ### アプリ版との関係
 
@@ -83,7 +83,7 @@ https://toshi64.github.io/mazemazd-asobi/
 ## 確かめかた
 
 ```
-npm test                    # 選択画面の棚、紹介ページからの直行、5つのゲームの連打（それぞれ12秒）
+npm test                    # 選択画面（カードの送り、ゲームを消したとき）、紹介ページからの直行、5つのゲームの連打（それぞれ12秒）
 node test/menu.mjs 30       # 連打の秒数を変える
 ```
 

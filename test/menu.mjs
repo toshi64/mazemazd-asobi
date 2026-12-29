@@ -1,4 +1,4 @@
-/* いま公開しているページの確認。選択画面、紹介ページからの直行、5つのゲームの連打。
+/* いま公開しているページの確認。選択画面（カードの送り、1画面に収まるか、ゲームを消しても動くか）、紹介ページからの直行、5つのゲームの連打。
    node test/menu.mjs [連打の秒数]   Playwright が必要 */
 import { open, server, until } from "./helpers.mjs";
 const seconds = +process.argv[2] || 12;
@@ -6,14 +6,66 @@ const GAMES = { maze: "Maze", count: "Count", find: "Find", seek: "Seek", memory
 const screen = page => page.evaluate(() => document.body.dataset.screen);
 const must = (ok, message) => { if (!ok) throw new Error(message); };
 const cases = {};
+const shown = page => page.evaluate(() => document.querySelector(".menu-card:not([hidden])")?.id);
+/* 右の矢印で送って、そのゲームのカードを出す */
+async function pick(page, id) {
+  for (let i = 0; i < 6 && await shown(page) !== `menu${id}Btn`; i++) { await page.tap(".menu-next"); await page.waitForTimeout(60); }
+  must(await shown(page) === `menu${id}Btn`, `${id} のカードに行けない`);
+}
 
-for (const [w, h] of [[320, 568], [390, 664], [390, 844], [820, 1180], [844, 390]])
-  cases[`棚が5段とも1画面に収まる ${w}x${h}`] = [{ viewport: { width: w, height: h } }, "menu/", async page => {
-    const bad = await page.evaluate(() => [...document.querySelectorAll(".menu-board,.menu-noren span,.menu-shelf,.menu-name,.menu-pic,.menu-home")].filter(e => {
-      const b = e.getBoundingClientRect();
-      return b.left < 0 || b.top < 0 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1 || Math.max(b.width, b.height) < 40 || Math.min(b.width, b.height) < 22 || e.matches(".menu-name") && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1);
-    }).length);
-    must(!bad, "はみ出し " + bad);
+for (const [w, h] of [[320, 568], [390, 664], [390, 844], [820, 1180], [1032, 1376], [844, 390]])
+  cases[`選択画面が1画面に収まる ${w}x${h}`] = [{ viewport: { width: w, height: h } }, "menu/", async page => {
+    for (let k = 0; k < 5; k++) {
+      const bad = await page.evaluate(() => [...document.querySelectorAll(".menu-board,.menu-noren span,.menu-card:not([hidden]),.menu-card:not([hidden]) .menu-name,.menu-card:not([hidden]) .menu-scene,.menu-arrow,.menu-play,.menu-home")].filter(e => {
+        const b = e.getBoundingClientRect();
+        return b.left < -1 || b.top < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1 || Math.max(b.width, b.height) < 40 || Math.min(b.width, b.height) < 22 || e.matches(".menu-arrow") && b.width < 56 || e.matches(".menu-name") && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1);
+      }).map(e => e.className.baseVal ?? e.className));
+      must(!bad.length, "はみ出し・小さすぎ " + bad.join(","));
+      await page.tap(".menu-next"); await page.waitForTimeout(400);
+    }
+  }];
+
+cases["左右の矢印で5つ全部に行けて、端からはぐるっと回り、名前を読み上げる"] = [{}, "menu/", async page => {
+  await page.evaluate(() => { window.said = []; speechSynthesis.speak = u => said.push(u.text); });
+  const ids = [await shown(page)];
+  for (let i = 0; i < 5; i++) { await page.tap(".menu-next"); ids.push(await shown(page)); }
+  must(new Set(ids).size === 5 && ids[5] === ids[0], "右へ " + ids.join(","));
+  await page.tap(".menu-prev");
+  must(await shown(page) === ids[4], "左へ回らない " + await shown(page));
+  const names = await page.$$eval(".menu-card .menu-name", els => els.map(e => e.textContent));
+  const said = await page.evaluate(() => said);
+  must(said.length === 6 && said.every(t => names.includes(t)), "読み上げ " + said.join(","));
+  await page.tap(`#${ids[4]}`);
+  must(await screen(page) !== "menu", "カードを押しても始まらない");
+}];
+
+for (const [name, id] of Object.entries(GAMES))
+  cases[`${name} あそぶのボタンで始まり、戻るとそのカードが出ている`] = [{}, "menu/", async page => {
+    await pick(page, id);
+    await page.tap(".menu-play");
+    must(await screen(page) === name, "始まらない");
+    await page.tap("#menuHold"); await page.waitForTimeout(300);
+    must(await screen(page) === "menu" && await shown(page) === `menu${id}Btn`, "戻ったときのカード " + await shown(page));
+  }];
+
+/* フォルダと menu/index.html の 2 行を消したのと同じ形で開く */
+for (const [gone] of Object.entries(GAMES))
+  cases[`${gone} を消しても、残りの4つで選択画面が動く`] = [{}, "menu/", async page => {
+    await page.route(/\/games\//, r => r.request().url().includes(`/games/${gone}/`) ? r.abort() : r.continue());
+    await page.route(/\/menu\/$/, async r => {
+      const res = await r.fetch();
+      r.fulfill({ response: res, body: (await res.text()).split("\n").filter(l => !l.includes(`games/${gone}/`)).join("\n") });
+    });
+    await page.reload(); await page.waitForTimeout(500);
+    must(await page.locator(".menu-card").count() === 4 && await page.locator(".menu-dots i").count() === 4, "カードが4つでない");
+    for (const [other, id] of Object.entries(GAMES)) {
+      if (other === gone) continue;
+      await pick(page, id); await page.tap(`#menu${id}Btn`);
+      must(await screen(page) === other, other + " が始まらない");
+      await page.tap("#menuHold"); await page.waitForTimeout(200);
+    }
+    await page.goto(page.url() + "#" + gone); await page.waitForTimeout(300);
+    must(await screen(page) === "menu", "消したゲームの # で選択画面にならない");
   }];
 
 for (const [name, id] of Object.entries(GAMES)) {
@@ -24,7 +76,7 @@ for (const [name, id] of Object.entries(GAMES)) {
     must(await page.isVisible("#screen-" + name), "見えていない");
   }];
   cases[`${name} でたらめに連打しても止まらず、選択画面に戻れる`] = [{}, "menu/", async page => {
-    await page.tap(`#menu${id}Btn`);
+    await pick(page, id); await page.tap(`#menu${id}Btn`);
     must(await screen(page) === name, "始まらない");
     const cdp = await page.context().newCDPSession(page), end = Date.now() + seconds * 1000;
     const send = (type, touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
@@ -42,7 +94,7 @@ for (const [name, id] of Object.entries(GAMES)) {
   }];
   cases[`${name} 戻るボタンは 1 回押すと戻り、声は出ない`] = [{}, "menu/", async page => {
     await page.evaluate(() => { window.said = []; speechSynthesis.speak = u => said.push(u.text); });
-    await page.tap(`#menu${id}Btn`);
+    await pick(page, id); await page.tap(`#menu${id}Btn`);
     must(await screen(page) === name, "始まらない");
     await page.tap("#menuHold"); await page.waitForTimeout(300);
     must(await screen(page) === "menu", "戻れない");

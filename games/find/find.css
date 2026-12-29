@@ -170,3 +170,12 @@ html.is-rotated .f-dancer{
 }
 html.is-rotated #f-danceAnimals{font-size:clamp(calc(40*var(--u)),11dvh,calc(62*var(--u)))}
 html.is-rotated #f-againBtn{font-size:clamp(calc(24*var(--u)),7dvh,calc(34*var(--u)))}
+
+/* ---------- 選択画面のカードの絵（menu/menu.js が出す）。SVG の中の長さは絵の座標なので --u を使わない ---------- */
+.fc-glow{transform-box:fill-box;transform-origin:50% 50%;animation:fc-glow 1.4s ease-in-out infinite}
+.fc-walk{animation:fc-walk 7s ease-in-out infinite alternate}
+@keyframes fc-glow{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@keyframes fc-walk{0%{transform:translate(0,0)}50%{transform:translate(110px,-24px)}100%{transform:translate(220px,10px)}}
+@media (prefers-reduced-motion: reduce){
+  .fc-glow,.fc-walk{animation:none}
+}

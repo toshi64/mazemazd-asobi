@@ -525,3 +525,19 @@ html.is-rotated .plate{--plate:clamp(calc(122*var(--u)),25dvw,calc(190*var(--u))
   html.is-rotated .cook-row{position:static;padding-top:0}
   html.is-rotated .cook-btn{padding:calc(14*var(--u)) calc(10*var(--u));font-size:clamp(calc(19*var(--u)),5.1dvh,calc(25*var(--u)));white-space:nowrap}
 }
+
+/* ---------- 選択画面のカードの絵（menu/menu.js が出す）。SVG の中の長さは絵の座標なので --u を使わない ---------- */
+.mzc-pot{transform-box:fill-box;transform-origin:50% 100%;animation:mzc-sway 2.6s ease-in-out infinite}
+.mzc-steam{animation:mzc-steam 2.6s ease-in-out infinite}
+.mzc-fall{opacity:0;animation:mzc-fall 3s ease-in infinite}
+.mzc-d1{animation-delay:1s}
+.mzc-d2{animation-delay:2s}
+.mzc-lit{transform-box:fill-box;transform-origin:50% 50%;animation:mzc-lit 1.5s ease-in-out infinite}
+@keyframes mzc-sway{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+@keyframes mzc-steam{0%,100%{opacity:.25;transform:translateY(4px)}50%{opacity:.9;transform:translateY(-4px)}}
+@keyframes mzc-fall{0%{opacity:0;transform:translateY(-28px)}15%{opacity:1}70%{opacity:1;transform:translateY(52px)}85%,100%{opacity:0;transform:translateY(60px)}}
+@keyframes mzc-lit{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@media (prefers-reduced-motion: reduce){
+  .mzc-pot,.mzc-steam,.mzc-lit{animation:none}
+  .mzc-fall{animation:none;opacity:1}
+}

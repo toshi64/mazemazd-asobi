@@ -168,3 +168,14 @@ html.is-rotated #c-trophy{font-size:clamp(calc(54*var(--u)),15dvh,calc(84*var(--
 html.is-rotated #c-againBtn{font-size:clamp(calc(24*var(--u)),7dvh,calc(34*var(--u)))}
 html.is-rotated .c-friend .c-face{font-size:clamp(calc(52*var(--u)),15dvh,calc(84*var(--u)))}
 html.is-rotated .c-friend .c-label{font-size:clamp(calc(16*var(--u)),4.6dvh,calc(22*var(--u)))}
+
+/* ---------- 選択画面のカードの絵（menu/menu.js が出す）。SVG の中の長さは絵の座標なので --u を使わない ---------- */
+.cc-hop{animation:cc-hop 1.4s ease-in-out infinite}
+.cc-d1{animation-delay:.25s}
+.cc-d2{animation-delay:.5s}
+.cc-pulse{transform-box:fill-box;transform-origin:50% 50%;animation:cc-pulse 1.4s ease-in-out infinite}
+@keyframes cc-hop{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-22px)}}
+@keyframes cc-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+@media (prefers-reduced-motion: reduce){
+  .cc-hop,.cc-pulse{animation:none}
+}

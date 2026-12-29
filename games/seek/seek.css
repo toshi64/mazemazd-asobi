@@ -146,3 +146,17 @@ html.is-rotated .w-friend .w-fface{
 }
 html.is-rotated .w-friend .w-flabel{font-size:clamp(calc(14*var(--u)),4dvh,calc(19*var(--u)))}
 html.is-rotated #w-againBtn{font-size:clamp(calc(24*var(--u)),7dvh,calc(34*var(--u)))}
+
+/* ---------- 選択画面のカードの絵（menu/menu.js が出す）。SVG の中の長さは絵の座標なので --u を使わない ---------- */
+.wc-walk1{animation:wc-walk1 6s ease-in-out infinite alternate}
+.wc-walk2{animation:wc-walk2 7s ease-in-out infinite alternate}
+.wc-walk3{animation:wc-walk3 5.5s ease-in-out infinite alternate}
+.wc-d1{animation-delay:-3s}
+.wc-look{animation:wc-look 1.6s ease-in-out infinite}
+@keyframes wc-walk1{0%{transform:translate(0,0)}100%{transform:translate(60px,30px)}}
+@keyframes wc-walk2{0%{transform:translate(0,0)}100%{transform:translate(-70px,40px)}}
+@keyframes wc-walk3{0%{transform:translate(0,0)}100%{transform:translate(70px,-20px)}}
+@keyframes wc-look{0%,100%{transform:translate(0,0) rotate(-8deg)}50%{transform:translate(6px,-6px) rotate(8deg)}}
+@media (prefers-reduced-motion: reduce){
+  .wc-walk1,.wc-walk2,.wc-walk3,.wc-look{animation:none}
+}

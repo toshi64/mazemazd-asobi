@@ -235,3 +235,18 @@ html.is-rotated .m-friend .m-fface{
 }
 html.is-rotated .m-friend .m-flabel{font-size:clamp(calc(13*var(--u)),3.8dvh,calc(18*var(--u)))}
 html.is-rotated #m-againBtn{font-size:clamp(calc(24*var(--u)),7dvh,calc(34*var(--u)))}
+
+/* ---------- 選択画面のカードの絵（menu/menu.js が出す）。SVG の中の長さは絵の座標なので --u を使わない ---------- */
+.mc-back,.mc-front{transform-box:fill-box;transform-origin:50% 50%}
+.mc-back{animation:mc-back 4s ease-in-out infinite}
+.mc-front{transform:scaleX(0);animation:mc-front 4s ease-in-out infinite}
+.mc-d1{animation-delay:.6s}
+.mc-yay{opacity:0;animation:mc-yay 4s ease-in-out infinite}
+@keyframes mc-back{0%,20%{transform:scaleX(1)}30%,75%{transform:scaleX(0)}85%,100%{transform:scaleX(1)}}
+@keyframes mc-front{0%,30%{transform:scaleX(0)}40%,65%{transform:scaleX(1)}75%,100%{transform:scaleX(0)}}
+@keyframes mc-yay{0%,45%{opacity:0;transform:scale(.6)}55%,65%{opacity:1;transform:scale(1.2)}75%,100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){
+  .mc-back,.mc-front,.mc-yay{animation:none}
+  .mc-back{transform:scaleX(0)}
+  .mc-front{transform:none}
+}

@@ -1,17 +1,17 @@
 /* ページ全体で使う状態と、ゲームの登録。最初に読む。
    window.__asobi   いまの画面（"menu" かゲームの id）と、音の on/off。5つのゲームで共通
-   window.Asobi     ゲームが自分を登録する先。選択画面（menu/menu.js）が、ここから棚と画面の切り替えを作る */
+   window.Asobi     ゲームが自分を登録する先。選択画面（menu/menu.js）が、ここからカードと画面の切り替えを作る */
 window.__asobi = { screen: "menu", soundOn: true };
 (function(){
   "use strict";
   var games = [];
   window.Asobi = {
     games: games,
-    /* ゲームを1つ登録する。登録した順に棚に並ぶ
+    /* ゲームを1つ登録する。登録した順に選択画面のカードが並ぶ
        id          画面の名前。#screen-<id>、#menu<Id>Btn、menu/#<id> に使う
-       name        棚に出す名前
-       picture     棚に出す絵（<svg>）
-       note        棚を押したときの音の高さ
+       name        カードに出す名前（送ったときに読み上げる）
+       card        選択画面のカードの絵（<svg class="menu-scene" viewBox="0 0 300 360">）。動きは自分の CSS に書く
+       note        カードを送った・押したときの音の高さ
        enter       画面に入るとき（なくてもよい）
        leave       ほかの画面に移るとき（なくてもよい）
        soundButton 音のボタンの id。どれかのゲームで切り替えたら、全部の showSound を呼ぶ
