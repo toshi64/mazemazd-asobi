@@ -18,6 +18,11 @@ window.__asobi = { screen: "menu", soundOn: true };
        showSound   音のボタンの見た目を on/off に合わせる
        onBack      このゲーム中に「戻る」を受け止めたとき（shared/guard.js から） */
     register: function(game){ games.push(game); },
+    /* CSS の --u（shared/base.css）と同じ大きさの倍率。390x844 のスマホで 1。
+       JS で px を決める飛ぶもの・紙吹雪などに掛ける */
+    u: function(){
+      return Math.max(1, Math.min(window.innerWidth / 390, window.innerHeight / 844));
+    },
     find: function(id){
       for(var i = 0; i < games.length; i++) if(games[i].id === id) return games[i];
       return null;

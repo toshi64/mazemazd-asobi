@@ -295,7 +295,7 @@ window.Asobi.mount([
     el.setAttribute("aria-hidden", "true");
     el.style.left = from.x + "px";
     el.style.top = from.y + "px";
-    el.style.fontSize = Math.max(38, Math.min(52, from.size || 44)) + "px";
+    el.style.fontSize = Math.max(38, Math.min(52, from.size || 44)) * window.Asobi.u() + "px";
     document.getElementById("portraitStage").appendChild(el);
 
     var dir = to.x >= from.x ? 1 : -1;
@@ -561,7 +561,7 @@ window.Asobi.mount([
       b.textContent = marks[Math.floor(Math.random() * marks.length)];
       b.style.left = (18 + Math.random() * 64) + "%";
       b.style.top = (2 + Math.random() * 22) + "%";
-      b.style.fontSize = (20 + Math.random() * 14) + "px";
+      b.style.fontSize = (20 + Math.random() * 14) * window.Asobi.u() + "px";
       b.style.animationDelay = (i * 0.09) + "s";
       potArea.appendChild(b);
       (function(el){
@@ -670,7 +670,7 @@ window.Asobi.mount([
         el.setAttribute("aria-hidden", "true");
         el.style.left = from.x + "px";
         el.style.top = from.y + "px";
-        el.style.fontSize = "42px";
+        el.style.fontSize = 42 * window.Asobi.u() + "px";
         document.getElementById("portraitStage").appendChild(el);
         var dx = (Math.random() < 0.5 ? -1 : 1) * (90 + Math.random() * 190);
         var dy = 130 + Math.random() * 130;
@@ -800,7 +800,7 @@ window.Asobi.mount([
       flash.textContent = "💥";
       flash.style.left = cx + "px";
       flash.style.top = cy + "px";
-      flash.style.fontSize = "130px";
+      flash.style.fontSize = 130 * window.Asobi.u() + "px";
       document.getElementById("portraitStage").appendChild(flash);
       var flashAnim = flash.animate([
         { transform: "translate(-50%,-50%) scale(.35) rotate(-8deg)", opacity: 1 },
@@ -828,7 +828,7 @@ window.Asobi.mount([
         el.style.top = cy + "px";
         if(item.shard){
           el.className = "shard";
-          var size = 20 + Math.random() * 30;
+          var size = (20 + Math.random() * 30) * window.Asobi.u();
           el.style.width = size + "px";
           el.style.height = size + "px";
           el.style.background = shardColors[Math.floor(Math.random() * shardColors.length)];
@@ -836,7 +836,7 @@ window.Asobi.mount([
         } else {
           el.className = "boom-mark";
           el.textContent = item.emoji;
-          el.style.fontSize = (30 + Math.random() * 18) + "px";
+          el.style.fontSize = (30 + Math.random() * 18) * window.Asobi.u() + "px";
         }
         document.getElementById("portraitStage").appendChild(el);
         var angle = Math.random() * Math.PI * 2;
@@ -1622,7 +1622,7 @@ window.Asobi.mount([
     bubblesBox.innerHTML = "";
     for(var i=0;i<10;i++){
       var dot = document.createElement("i");
-      var size = 8 + Math.random()*14;
+      var size = (8 + Math.random()*14) * window.Asobi.u();
       dot.style.width = size + "px";
       dot.style.height = size + "px";
       dot.style.left = (26 + Math.random()*48) + "%";
@@ -1702,7 +1702,7 @@ window.Asobi.mount([
       var m = document.createElement("i");
       m.textContent = marks[i % marks.length];
       m.style.left = (Math.random()*96) + "%";
-      m.style.fontSize = (15 + Math.random()*17) + "px";
+      m.style.fontSize = (15 + Math.random()*17) * window.Asobi.u() + "px";
       m.style.animationDelay = (Math.random()*0.7) + "s";
       confetti.appendChild(m);
     }
@@ -1785,7 +1785,7 @@ window.Asobi.mount([
       h.textContent = (weird ? ["🌀","💨","😆"] : ["💛","🧡","❤️"])[i % 3];
       h.style.left = (18 + Math.random()*64) + "%";
       h.style.top = (45 + Math.random()*25) + "%";
-      h.style.fontSize = (20 + Math.random()*16) + "px";
+      h.style.fontSize = (20 + Math.random()*16) * window.Asobi.u() + "px";
       h.style.animationDelay = (i * 0.12) + "s";
       hearts.appendChild(h);
     }

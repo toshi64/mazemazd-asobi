@@ -2,6 +2,9 @@
    縦向き固定（shared/orientation.js が html に付けるクラス）で使う #portraitStage の回転 */
 :root{
   color-scheme: light dark;
+  /* 大きさの単位。390x844 のスマホで 1px。それより大きい画面では、幅と高さの小さいほうの比で大きくする
+     （タブレットでもスマホと同じ割合で大きく見せる）。CSS の px は全部 calc(N*var(--u)) で書く */
+  --u:max(1px,min(100vw / 390,100svh / 844));
   --bg:#e3f4ee;
   --dot:#c9e8dc;
   --panel:#fffdf7;
@@ -50,27 +53,25 @@ html,body{margin:0;padding:0;touch-action:manipulation;overscroll-behavior:none;
 body{
   font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",system-ui,sans-serif;
   background:var(--bg);
-  background-image:radial-gradient(var(--dot) 3.5px, transparent 4px);
-  background-size:34px 34px;
+  background-image:radial-gradient(var(--dot) calc(3.5*var(--u)), transparent calc(4*var(--u)));
+  background-size:calc(34*var(--u)) calc(34*var(--u));
   color:var(--ink);
   min-height:100svh;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
 }
 button{font-family:inherit;cursor:pointer;color:inherit}
-button:focus-visible{outline:4px solid var(--sunny);outline-offset:2px}
+button:focus-visible{outline:calc(4*var(--u)) solid var(--sunny);outline-offset:calc(2*var(--u))}
 
 [hidden]{display:none!important}
 
-/* ---------- phones: everything on one screen, no scrolling ---------- */
-@media (max-width:859px){
-  /* 一画面に収まる設計なので、スクロール自体を止めて
-     画面端スワイプや引っ張りでページが動かないようにする。
-     bodyを固定して、引っ張り更新やゴムバンドで画面自体が
-     ずれることも防ぐ（完成カードの中だけはスクロール可） */
-  html,body{height:100%;overflow:hidden;overflow:clip}
-  body{padding-bottom:0;touch-action:none;position:fixed;inset:0;width:100%}
-  button{touch-action:none}
-}
+/* ---------- どの画面の大きさでも1画面に収める ---------- */
+/* 一画面に収まる設計なので、スクロール自体を止めて
+   画面端スワイプや引っ張りでページが動かないようにする。
+   bodyを固定して、引っ張り更新やゴムバンドで画面自体が
+   ずれることも防ぐ（完成カードの中だけはスクロール可） */
+html,body{height:100%;overflow:hidden;overflow:clip}
+body{padding-bottom:0;touch-action:none;position:fixed;inset:0;width:100%}
+button{touch-action:none}
 
 /* ---------- 縦向き固定（横向き・上下逆さまの打ち消し） ----------
    端末を横に向けても、縦向きのレイアウト・位置のままにする。

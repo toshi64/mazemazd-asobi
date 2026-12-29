@@ -7,13 +7,11 @@
     document.addEventListener(type, function(e){ e.preventDefault(); }, { passive: false });
   });
 
-  /* スマホでは一画面に収まるので、スワイプでページが動いたり
+  /* どの画面も一画面に収まるので、スワイプでページが動いたり
      端から引っ張って戻ったりしないようにする（完成カード内だけ許可）。
      2本指のピンチは画面の大きさによらず常に止める */
   document.addEventListener("touchmove", function(e){
     if(e.touches && e.touches.length > 1){ e.preventDefault(); return; }
-    if(window.innerWidth > 859 &&
-       !document.documentElement.classList.contains("is-rotated")) return;
     if(e.target && e.target.closest && e.target.closest(".result")) return;
     e.preventDefault();
   }, { passive: false });

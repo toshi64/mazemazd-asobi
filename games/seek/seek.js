@@ -503,7 +503,7 @@ window.Asobi.mount([
     for (var i = 0; i < count; i++) {
       var p = document.createElement("div");
       p.className = "c-confetti";
-      var w = randInt(7, 13);
+      var w = randInt(7, 13) * window.Asobi.u();
       p.style.width = w + "px";
       p.style.height = Math.round(w * 0.55) + "px";
       p.style.left = Math.random() * 96 + "%";

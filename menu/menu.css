@@ -5,47 +5,47 @@
 #screen-menu{
   position:fixed;inset:0;z-index:25;color:#43302a;
   background-color:#a9d6d3;
-  background-image:linear-gradient(#c3e4e1 3px,transparent 3px),linear-gradient(90deg,#c3e4e1 3px,transparent 3px);
-  background-size:64px 64px;
-  padding:0 16px
-          calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 10px);
+  background-image:linear-gradient(#c3e4e1 calc(3*var(--u)),transparent calc(3*var(--u))),linear-gradient(90deg,#c3e4e1 calc(3*var(--u)),transparent calc(3*var(--u)));
+  background-size:calc(64*var(--u)) calc(64*var(--u));
+  padding:0 calc(16*var(--u))
+          calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + calc(10*var(--u)));
   touch-action:none;overscroll-behavior:none;
 }
 /* パソコンで、スクロールバー用の余白が右端に帯のように見えないようにする */
 html:has(body[data-screen="menu"]){scrollbar-gutter:auto}
-.menu-inner{height:100%;max-width:640px;margin:0 auto;display:flex;flex-direction:column}
+.menu-inner{height:100%;max-width:calc(640*var(--u));margin:0 auto;display:flex;flex-direction:column}
 /* 紹介ページと同じ、のれんを吊った木の板。左右は画面の端まで伸ばす */
 .menu-board{
-  flex:none;margin:0;padding:calc(env(safe-area-inset-top,0px) + 6px) 0 6px;text-align:center;white-space:nowrap;
+  flex:none;margin:0;padding:calc(env(safe-area-inset-top,0px) + calc(6*var(--u))) 0 calc(6*var(--u));text-align:center;white-space:nowrap;
   background:#7c4322;color:#fff;box-shadow:0 0 0 100vmax #7c4322;clip-path:inset(0 -100vmax);
-  font:500 clamp(13px,3.7vmin,22px)/1.4 "Kiwi Maru","Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
+  font:500 clamp(calc(13*var(--u)),3.7vmin,calc(22*var(--u)))/1.4 "Kiwi Maru","Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
 }
 /* 1段目のお鍋がしゃべっている吹き出し */
 .menu-ask{
-  flex:none;align-self:flex-start;position:relative;z-index:1;margin:12px 0 0 5%;padding:.45em 1em;background:#fff;border-radius:1.2em;
-  font:500 clamp(17px,4.9vmin,30px)/1.2 "Kiwi Maru","Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
+  flex:none;align-self:flex-start;position:relative;z-index:1;margin:calc(12*var(--u)) 0 0 5%;padding:.45em 1em;background:#fff;border-radius:1.2em;
+  font:500 clamp(calc(17*var(--u)),4.9vmin,calc(30*var(--u)))/1.2 "Kiwi Maru","Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
 }
 .menu-ask::after{
-  content:"";position:absolute;left:2.6em;top:calc(100% - 1px);border:solid transparent;
+  content:"";position:absolute;left:2.6em;top:calc(100% - calc(1*var(--u)));border:solid transparent;
   border-width:.6em .5em 0 .1em;border-top-color:#fff;
 }
 @media (max-height:600px){
   html:not(.is-rotated) .menu-ask{display:none}
 }
 .menu-noren{
-  flex:none;display:flex;gap:3px;margin:0;padding:0;
-  font:500 clamp(26px,7.6vmin,46px)/1 "Kiwi Maru","Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;color:#fff;
+  flex:none;display:flex;gap:calc(3*var(--u));margin:0;padding:0;
+  font:500 clamp(calc(26*var(--u)),7.6vmin,calc(46*var(--u)))/1 "Kiwi Maru","Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;color:#fff;
 }
 .menu-noren span{
   flex:1 1 0;min-width:0;height:1.75em;display:grid;place-items:center;
-  background:#cb3a24;border-radius:0 0 4px 4px;box-shadow:inset 5px 0 0 #b5311d;
+  background:#cb3a24;border-radius:0 0 calc(4*var(--u)) calc(4*var(--u));box-shadow:inset calc(5*var(--u)) 0 0 #b5311d;
 }
-.menu-shelves{flex:1;min-height:0;display:flex;flex-direction:column;padding-top:4px}
+.menu-shelves{flex:1;min-height:0;display:flex;flex-direction:column;padding-top:calc(4*var(--u))}
 .menu-shelf{
-  flex:1 1 0;min-height:0;width:100%;margin:0;padding:10px 2% 0;border:0;background:none;color:inherit;
-  border-bottom:13px solid #9c5a30;box-shadow:0 5px 0 #7c4322;border-radius:0;
+  flex:1 1 0;min-height:0;width:100%;margin:0;padding:calc(10*var(--u)) 2% 0;border:0;background:none;color:inherit;
+  border-bottom:calc(13*var(--u)) solid #9c5a30;box-shadow:0 calc(5*var(--u)) 0 #7c4322;border-radius:0;
   display:flex;align-items:flex-end;gap:4%;text-align:left;touch-action:none;
-  margin-bottom:5px;
+  margin-bottom:calc(5*var(--u));
 }
 .menu-pic{
   flex:0 0 37%;width:37%;height:100%;display:block;overflow:visible;
@@ -53,22 +53,22 @@ html:has(body[data-screen="menu"]){scrollbar-gutter:auto}
 }
 .menu-shelf:nth-child(even) .menu-pic{animation-delay:-1.4s}
 .menu-name{
-  flex:1 1 0;min-width:0;align-self:center;background:#fff;border-radius:6px;
+  flex:1 1 0;min-width:0;align-self:center;background:#fff;border-radius:calc(6*var(--u));
   padding:.7em .3em;text-align:center;white-space:nowrap;
-  font:500 clamp(13px,4.7vmin,31px)/1.2 "Kiwi Maru","Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
+  font:500 clamp(calc(13*var(--u)),4.7vmin,calc(31*var(--u)))/1.2 "Kiwi Maru","Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
   transition:transform .12s ease;
 }
 .menu-shelf:active .menu-name{transform:scale(.95)}
-.menu-shelf:active .menu-pic{animation:none;transform:translateY(-6px) scale(1.05)}
-.menu-shelf:focus-visible{outline:4px solid #1d5fbf;outline-offset:-4px}
+.menu-shelf:active .menu-pic{animation:none;transform:translateY(calc(-6*var(--u))) scale(1.05)}
+.menu-shelf:focus-visible{outline:calc(4*var(--u)) solid #1d5fbf;outline-offset:calc(-4*var(--u))}
 @keyframes menu-sway{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.4deg)}}
 /* 大人むけ。子供が押しにくいよう、棚から離して一番下に小さめに置く */
 .menu-home{
-  flex:none;align-self:center;display:flex;align-items:center;min-height:44px;margin-top:4px;padding:0 14px;
-  color:inherit;white-space:nowrap;font-size:clamp(11px,3.4vmin,15px);font-weight:700;text-underline-offset:4px;
+  flex:none;align-self:center;display:flex;align-items:center;min-height:calc(44*var(--u));margin-top:calc(4*var(--u));padding:0 calc(14*var(--u));
+  color:inherit;white-space:nowrap;font-size:clamp(calc(11*var(--u)),3.4vmin,calc(15*var(--u)));font-weight:700;text-underline-offset:calc(4*var(--u));
 }
-.menu-home:focus-visible{outline:4px solid #1d5fbf}
-.menu-hint{flex:none;margin:12px 0 0;text-align:center;white-space:nowrap;font-size:clamp(11px,3.4vmin,15px);font-weight:700}
+.menu-home:focus-visible{outline:calc(4*var(--u)) solid #1d5fbf}
+.menu-hint{flex:none;margin:calc(12*var(--u)) 0 0;text-align:center;white-space:nowrap;font-size:clamp(calc(11*var(--u)),3.4vmin,calc(15*var(--u)));font-weight:700}
 @media (max-height:480px){
   html:not(.is-rotated) .menu-hint{display:none}
 }
@@ -80,22 +80,22 @@ html:has(body[data-screen="menu"]){scrollbar-gutter:auto}
    連打・スライド・通常タップでは切り替わらない */
 #menuHold{
   position:fixed;z-index:60;
-  top:calc(env(safe-area-inset-top,0px) + 5px);left:5px;
-  width:56px;height:56px;padding:0;border:none;border-radius:50%;
+  top:calc(env(safe-area-inset-top,0px) + calc(5*var(--u)));left:calc(5*var(--u));
+  width:calc(56*var(--u));height:calc(56*var(--u));padding:0;border:none;border-radius:50%;
   background:transparent;display:grid;place-items:center;
   opacity:.55;touch-action:none;
 }
 #menuHold.holding{opacity:1}
-#menuHold svg{position:absolute;inset:6px;width:44px;height:44px;transform:rotate(-90deg)}
+#menuHold svg{position:absolute;inset:calc(6*var(--u));width:calc(44*var(--u));height:calc(44*var(--u));transform:rotate(-90deg)}
 #menuHold .hold-track{fill:var(--panel);stroke:var(--sub);stroke-width:4;opacity:.65}
 #menuHold .hold-ring{
   fill:none;stroke:var(--accent);stroke-width:5;stroke-linecap:round;
   stroke-dasharray:119.38;stroke-dashoffset:119.38;
 }
-#menuHold .hold-home{font-size:19px;line-height:1;opacity:.8}
+#menuHold .hold-home{font-size:calc(19*var(--u));line-height:1;opacity:.8}
 /* 途中で離したときの案内。声が出ない設定でも分かるように文字も出す */
 #holdTip{
-  position:fixed;z-index:61;top:calc(env(safe-area-inset-top,0px) + 66px);left:10px;
-  max-width:250px;padding:12px 16px;border-radius:6px;background:#fff;color:#43302a;
-  box-shadow:0 3px 12px rgba(0,0,0,.25);font-size:15px;font-weight:700;line-height:1.6;pointer-events:none;
+  position:fixed;z-index:61;top:calc(env(safe-area-inset-top,0px) + calc(66*var(--u)));left:calc(10*var(--u));
+  max-width:calc(250*var(--u));padding:calc(12*var(--u)) calc(16*var(--u));border-radius:calc(6*var(--u));background:#fff;color:#43302a;
+  box-shadow:0 calc(3*var(--u)) calc(12*var(--u)) rgba(0,0,0,.25);font-size:calc(15*var(--u));font-weight:700;line-height:1.6;pointer-events:none;
 }

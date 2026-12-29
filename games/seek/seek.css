@@ -5,37 +5,37 @@
   font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;
 }
 #seekApp{
-  height:100%;max-width:600px;margin:0 auto;
+  height:100%;max-width:calc(600*var(--u));margin:0 auto;
   display:flex;flex-direction:column;
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
 }
 .w-header{
-  flex:0 0 auto;height:54px;padding:6px 12px 2px 64px;
+  flex:0 0 auto;height:calc(54*var(--u));padding:calc(6*var(--u)) calc(12*var(--u)) calc(2*var(--u)) calc(64*var(--u));
   display:flex;align-items:center;justify-content:space-between;
 }
-#w-stars{font-size:30px;letter-spacing:4px;line-height:1}
+#w-stars{font-size:calc(30*var(--u));letter-spacing:calc(4*var(--u));line-height:1}
 #w-stars .w-star{display:inline-block;filter:grayscale(1) opacity(.35)}
 #w-stars .w-star.w-on{filter:none}
 #w-stars .w-star.w-pop{animation:starPop .55s ease}
-#w-headBtns{display:flex;gap:8px}
-#w-mapWrap{flex:1 1 auto;min-height:0;padding:2px 10px 0}
+#w-headBtns{display:flex;gap:calc(8*var(--u))}
+#w-mapWrap{flex:1 1 auto;min-height:0;padding:calc(2*var(--u)) calc(10*var(--u)) 0}
 #w-map{
-  position:relative;height:100%;border-radius:26px;overflow:hidden;
-  border:4px solid #7cb342;transition:background .5s ease,border-color .5s ease;
-  box-shadow:inset 0 -6px 0 rgba(0,0,0,.06);
+  position:relative;height:100%;border-radius:calc(26*var(--u));overflow:hidden;
+  border:calc(4*var(--u)) solid #7cb342;transition:background .5s ease,border-color .5s ease;
+  box-shadow:inset 0 calc(-6*var(--u)) 0 rgba(0,0,0,.06);
 }
 .w-decor{
   position:absolute;z-index:1;pointer-events:none;line-height:1;
   transform:translate(-50%,-50%);opacity:.85;
-  filter:drop-shadow(0 3px 2px rgba(0,0,0,.15));
+  filter:drop-shadow(0 calc(3*var(--u)) calc(2*var(--u)) rgba(0,0,0,.15));
 }
 /* 物陰: 要素の手前にあって、通り過ぎる時に少し隠れる。
    タップは素通りするので、隠れていても押しやすい */
 .w-hide{
   position:absolute;z-index:4;pointer-events:none;line-height:1;
   transform:translate(-50%,-50%);
-  filter:drop-shadow(0 4px 3px rgba(0,0,0,.18));
+  filter:drop-shadow(0 calc(4*var(--u)) calc(3*var(--u)) rgba(0,0,0,.18));
   animation:wSway 3.6s ease-in-out infinite;
 }
 @keyframes wSway{
@@ -51,36 +51,36 @@
 .w-face{
   display:grid;place-items:center;width:100%;height:100%;
   animation:wBob 2.6s ease-in-out infinite;
-  filter:drop-shadow(0 4px 2px rgba(0,0,0,.2));
+  filter:drop-shadow(0 calc(4*var(--u)) calc(2*var(--u)) rgba(0,0,0,.2));
 }
 @keyframes wBob{0%,100%{transform:translateY(0) rotate(-1.6deg)}50%{transform:translateY(-4%) rotate(1.6deg)}}
 .w-face svg{width:88%;height:88%;display:block}
 .w-num{
   display:grid;place-items:center;width:88%;height:88%;border-radius:50%;
   color:#fff;font-weight:900;font-size:.52em;line-height:1;
-  text-shadow:0 2px 0 rgba(0,0,0,.2);
-  box-shadow:inset 0 -6px 0 rgba(0,0,0,.12),0 5px 0 rgba(0,0,0,.16);
+  text-shadow:0 calc(2*var(--u)) 0 rgba(0,0,0,.2);
+  box-shadow:inset 0 calc(-6*var(--u)) 0 rgba(0,0,0,.12),0 calc(5*var(--u)) 0 rgba(0,0,0,.16);
 }
 .w-star-badge{
   position:absolute;top:-6%;right:-4%;z-index:2;display:none;line-height:1;
-  font-size:.42em;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));
+  font-size:.42em;filter:drop-shadow(0 calc(2*var(--u)) calc(2*var(--u)) rgba(0,0,0,.25));
 }
 .w-item.w-found{pointer-events:none;z-index:5}
 .w-item.w-found .w-star-badge{display:block;animation:starPop .45s ease}
 /* 何回か間違えたら、正解がやさしく光って教えてくれる */
 .w-item.w-hint::after{
   content:"";position:absolute;inset:1%;border-radius:50%;
-  border:5px solid #ffd75e;pointer-events:none;
+  border:calc(5*var(--u)) solid #ffd75e;pointer-events:none;
   animation:wRing .7s ease-in-out infinite;
 }
 @keyframes wRing{0%,100%{transform:scale(1);opacity:.55}50%{transform:scale(1.14);opacity:1}}
 .w-item.w-hint .w-face{animation:wHint .7s ease-in-out infinite}
 @keyframes wHint{0%,100%{transform:scale(1)}50%{transform:scale(1.16) rotate(2deg)}}
 #w-genreChip{
-  position:absolute;left:10px;bottom:10px;z-index:6;pointer-events:none;
-  background:rgba(255,255,255,.93);border-radius:999px;padding:4px 14px;
-  font-size:17px;font-weight:800;color:#4a6741;
-  box-shadow:0 3px 0 rgba(0,0,0,.12);
+  position:absolute;left:calc(10*var(--u));bottom:calc(10*var(--u));z-index:6;pointer-events:none;
+  background:rgba(255,255,255,.93);border-radius:calc(999*var(--u));padding:calc(4*var(--u)) calc(14*var(--u));
+  font-size:calc(17*var(--u));font-weight:800;color:#4a6741;
+  box-shadow:0 calc(3*var(--u)) 0 rgba(0,0,0,.12);
 }
 .w-burst{
   position:absolute;z-index:7;pointer-events:none;line-height:1;
@@ -88,48 +88,48 @@
 }
 /* 下の中央: 見本の窓 + 指示 */
 #w-promptBar{
-  flex:0 0 auto;padding:8px 12px 12px;min-height:98px;
-  display:flex;align-items:center;justify-content:center;gap:12px;
+  flex:0 0 auto;padding:calc(8*var(--u)) calc(12*var(--u)) calc(12*var(--u));min-height:calc(98*var(--u));
+  display:flex;align-items:center;justify-content:center;gap:calc(12*var(--u));
 }
 #w-sample{
-  flex:0 0 auto;width:78px;height:78px;border-radius:50%;
-  border:5px solid #ffd75e;background:#fff;padding:0;
-  box-shadow:0 4px 0 rgba(0,0,0,.14);
-  display:grid;place-items:center;font-size:50px;line-height:1;
+  flex:0 0 auto;width:calc(78*var(--u));height:calc(78*var(--u));border-radius:50%;
+  border:calc(5*var(--u)) solid #ffd75e;background:#fff;padding:0;
+  box-shadow:0 calc(4*var(--u)) 0 rgba(0,0,0,.14);
+  display:grid;place-items:center;font-size:calc(50*var(--u));line-height:1;
   animation:wSampleBob 1.8s ease-in-out infinite;
 }
-#w-sample svg{width:54px;height:54px;display:block}
-#w-sample .w-num{width:56px;height:56px;font-size:34px}
-@keyframes wSampleBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-4px) rotate(2deg)}}
+#w-sample svg{width:calc(54*var(--u));height:calc(54*var(--u));display:block}
+#w-sample .w-num{width:calc(56*var(--u));height:calc(56*var(--u));font-size:calc(34*var(--u))}
+@keyframes wSampleBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(calc(-4*var(--u))) rotate(2deg)}}
 #w-prompt{
-  font-size:clamp(19px,5.4vw,28px);font-weight:800;color:#3d5a34;
+  font-size:clamp(calc(19*var(--u)),5.4vw,calc(28*var(--u)));font-weight:800;color:#3d5a34;
   line-height:1.35;letter-spacing:.02em;
 }
 #w-prompt .w-target{color:#e2543e}
 #w-prompt.w-cheer{color:#e2543e;animation:cheerPulse .5s ease}
 /* 全員勢揃いのお祝い画面 */
 #w-finaleOverlay{background:linear-gradient(rgba(255,243,214,.94),rgba(224,246,214,.94))}
-#w-trophy{font-size:clamp(48px,13vw,72px);line-height:1;animation:trophySpin 1.6s ease-in-out infinite}
+#w-trophy{font-size:clamp(calc(48*var(--u)),13vw,calc(72*var(--u)));line-height:1;animation:trophySpin 1.6s ease-in-out infinite}
 #w-finaleTitle{
-  font-size:clamp(32px,9.4vw,50px);font-weight:800;color:#e2543e;line-height:1.25;
+  font-size:clamp(calc(32*var(--u)),9.4vw,calc(50*var(--u)));font-weight:800;color:#e2543e;line-height:1.25;
   animation:cheerPulse .6s ease;
 }
-#w-friends{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px;max-width:520px}
+#w-friends{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(8*var(--u)) calc(10*var(--u));max-width:calc(520*var(--u))}
 .w-friend{text-align:center}
 .w-friend .w-fface{
   display:grid;place-items:center;line-height:1;
-  width:clamp(54px,14.5vw,78px);height:clamp(54px,14.5vw,78px);
-  font-size:clamp(48px,13vw,70px);
+  width:clamp(calc(54*var(--u)),14.5vw,calc(78*var(--u)));height:clamp(calc(54*var(--u)),14.5vw,calc(78*var(--u)));
+  font-size:clamp(calc(48*var(--u)),13vw,calc(70*var(--u)));
   animation:friendJump .7s ease-in-out infinite;
-  filter:drop-shadow(0 4px 2px rgba(0,0,0,.18));
+  filter:drop-shadow(0 calc(4*var(--u)) calc(2*var(--u)) rgba(0,0,0,.18));
 }
 .w-friend .w-fface svg{width:88%;height:88%;display:block}
 .w-friend .w-flabel{
-  display:block;font-size:clamp(14px,4vw,19px);font-weight:800;color:#4a6741;
-  background:#fff;border-radius:999px;padding:1px 10px;margin-top:2px;
-  box-shadow:0 2px 0 rgba(0,0,0,.12);white-space:nowrap;
+  display:block;font-size:clamp(calc(14*var(--u)),4vw,calc(19*var(--u)));font-weight:800;color:#4a6741;
+  background:#fff;border-radius:calc(999*var(--u));padding:calc(1*var(--u)) calc(10*var(--u));margin-top:calc(2*var(--u));
+  box-shadow:0 calc(2*var(--u)) 0 rgba(0,0,0,.12);white-space:nowrap;
 }
-#w-againBtn{font-size:clamp(24px,7vw,34px);padding:16px 40px;white-space:nowrap}
+#w-againBtn{font-size:clamp(calc(24*var(--u)),7vw,calc(34*var(--u)));padding:calc(16*var(--u)) calc(40*var(--u));white-space:nowrap}
 @media (prefers-reduced-motion: reduce){
   .w-face,.w-hide,#w-sample,.w-friend .w-fface,#w-trophy{animation:none}
   .w-item.w-hint .w-face{animation:none;transform:scale(1.12)}
@@ -137,12 +137,12 @@
 }
 
 /* さがしてあそぼう: vw を縦向き時の寸法に読み替える */
-html.is-rotated #w-prompt{font-size:clamp(19px,5.4dvh,28px)}
-html.is-rotated #w-trophy{font-size:clamp(48px,13dvh,72px)}
-html.is-rotated #w-finaleTitle{font-size:clamp(32px,9.4dvh,50px)}
+html.is-rotated #w-prompt{font-size:clamp(calc(19*var(--u)),5.4dvh,calc(28*var(--u)))}
+html.is-rotated #w-trophy{font-size:clamp(calc(48*var(--u)),13dvh,calc(72*var(--u)))}
+html.is-rotated #w-finaleTitle{font-size:clamp(calc(32*var(--u)),9.4dvh,calc(50*var(--u)))}
 html.is-rotated .w-friend .w-fface{
-  width:clamp(54px,14.5dvh,78px);height:clamp(54px,14.5dvh,78px);
-  font-size:clamp(48px,13dvh,70px);
+  width:clamp(calc(54*var(--u)),14.5dvh,calc(78*var(--u)));height:clamp(calc(54*var(--u)),14.5dvh,calc(78*var(--u)));
+  font-size:clamp(calc(48*var(--u)),13dvh,calc(70*var(--u)));
 }
-html.is-rotated .w-friend .w-flabel{font-size:clamp(14px,4dvh,19px)}
-html.is-rotated #w-againBtn{font-size:clamp(24px,7dvh,34px)}
+html.is-rotated .w-friend .w-flabel{font-size:clamp(calc(14*var(--u)),4dvh,calc(19*var(--u)))}
+html.is-rotated #w-againBtn{font-size:clamp(calc(24*var(--u)),7dvh,calc(34*var(--u)))}

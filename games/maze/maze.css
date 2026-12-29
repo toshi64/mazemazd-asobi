@@ -1,71 +1,67 @@
 /* お料理まぜまぜ */
 /* ホーム画面から全画面で開いた時、ステータスバー／ノッチに重ならないように */
-.wrap{max-width:1080px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px 10px;display:flex;flex-direction:column;min-height:100svh}
+.wrap{max-width:calc(1080*var(--u));margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + calc(14*var(--u))) calc(14*var(--u)) calc(10*var(--u));display:flex;flex-direction:column;min-height:100svh}
 
 /* ---------- top row: bubble + sound ---------- */
-.toprow{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
+.toprow{display:flex;align-items:flex-start;gap:calc(10*var(--u));margin-bottom:calc(12*var(--u))}
 .bubble{
-  flex:1;background:var(--panel);border-radius:22px;padding:12px 18px;
-  font-size:clamp(19px,4.6vw,26px);font-weight:900;line-height:1.35;
-  box-shadow:0 4px 0 var(--shadow);position:relative;min-height:56px;
+  flex:1;background:var(--panel);border-radius:calc(22*var(--u));padding:calc(12*var(--u)) calc(18*var(--u));
+  font-size:clamp(calc(19*var(--u)),4.6vw,calc(26*var(--u)));font-weight:900;line-height:1.35;
+  box-shadow:0 calc(4*var(--u)) 0 var(--shadow);position:relative;min-height:calc(56*var(--u));
   display:flex;align-items:center;
 }
 .bubble::after{
-  content:"";position:absolute;left:44px;bottom:-9px;width:20px;height:20px;
-  background:var(--panel);transform:rotate(45deg);border-radius:4px;
+  content:"";position:absolute;left:calc(44*var(--u));bottom:calc(-9*var(--u));width:calc(20*var(--u));height:calc(20*var(--u));
+  background:var(--panel);transform:rotate(45deg);border-radius:calc(4*var(--u));
 }
 .sound-btn{
-  flex:0 0 auto;width:56px;height:56px;border:none;border-radius:50%;
-  background:var(--panel);font-size:26px;box-shadow:0 4px 0 var(--shadow);
+  flex:0 0 auto;width:calc(56*var(--u));height:calc(56*var(--u));border:none;border-radius:50%;
+  background:var(--panel);font-size:calc(26*var(--u));box-shadow:0 calc(4*var(--u)) 0 var(--shadow);
   display:grid;place-items:center;
 }
-.sound-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--shadow)}
+.sound-btn:active{transform:translateY(calc(3*var(--u)));box-shadow:0 calc(1*var(--u)) 0 var(--shadow)}
 
 /* ---------- layout ---------- */
-.layout{display:grid;gap:14px;grid-template-areas:"stage" "grid" "cook"}
-@media (min-width:860px){
-  .layout{grid-template-columns:minmax(360px,5fr) 6fr;grid-template-areas:"stage grid" "cook grid";align-items:start}
-  .stage-panel{position:sticky;top:14px}
-}
+.layout{display:grid;gap:calc(14*var(--u));grid-template-areas:"stage" "grid" "cook"}
 
 /* ---------- stage / pot ---------- */
 .stage-panel{
-  grid-area:stage;background:var(--panel);border-radius:30px;
-  box-shadow:0 6px 0 var(--shadow);padding:10px 14px 14px;text-align:center;
+  grid-area:stage;background:var(--panel);border-radius:calc(30*var(--u));
+  box-shadow:0 calc(6*var(--u)) 0 var(--shadow);padding:calc(10*var(--u)) calc(14*var(--u)) calc(14*var(--u));text-align:center;
 }
-.pot-area{position:relative;z-index:1;touch-action:manipulation;width:min(340px,82vw);margin:26px auto 0;aspect-ratio:1/.82;cursor:pointer;transition:transform .35s ease,opacity .3s ease}
+.pot-area{position:relative;z-index:1;touch-action:manipulation;width:min(calc(340*var(--u)),82vw);margin:calc(26*var(--u)) auto 0;aspect-ratio:1/.82;cursor:pointer;transition:transform .35s ease,opacity .3s ease}
 .pot-area>*{pointer-events:none}
 /* くすぐったがって動くおなべを連打しても外れにくいよう、当たり判定を少し広げる */
-.pot-area::after{content:"";position:absolute;inset:-14px;border-radius:50%}
+.pot-area::after{content:"";position:absolute;inset:calc(-14*var(--u));border-radius:50%}
 .stage-foot{position:relative;z-index:2}
-.pot-area:focus-visible{outline:4px solid var(--sunny);outline-offset:4px;border-radius:50%}
-.steam{position:absolute;top:-24px;left:50%;transform:translateX(-50%);display:flex;gap:26px;pointer-events:none}
+.pot-area:focus-visible{outline:calc(4*var(--u)) solid var(--sunny);outline-offset:calc(4*var(--u));border-radius:50%}
+.steam{position:absolute;top:calc(-24*var(--u));left:50%;transform:translateX(-50%);display:flex;gap:calc(26*var(--u));pointer-events:none}
 .steam span{
-  display:block;width:12px;height:34px;border-radius:50%;
-  border:5px solid transparent;border-left-color:var(--sub);
+  display:block;width:calc(12*var(--u));height:calc(34*var(--u));border-radius:50%;
+  border:calc(5*var(--u)) solid transparent;border-left-color:var(--sub);
   opacity:0;animation:steamup 2.6s ease-in-out infinite;
 }
 .steam span:nth-child(2){animation-delay:.7s}
 .steam span:nth-child(3){animation-delay:1.4s}
 @keyframes steamup{
-  0%{opacity:0;transform:translateY(8px) scaleY(.7)}
+  0%{opacity:0;transform:translateY(calc(8*var(--u))) scaleY(.7)}
   35%{opacity:.55}
-  100%{opacity:0;transform:translateY(-16px) scaleY(1.15)}
+  100%{opacity:0;transform:translateY(calc(-16*var(--u))) scaleY(1.15)}
 }
 .pot-svg{width:100%;height:100%;display:block;overflow:visible}
 .soup-surface{fill:var(--soup);transition:fill .5s}
 .in-pot{position:absolute;inset:0;pointer-events:none}
 .in-pot .piece{
-  position:absolute;font-size:clamp(34px,9vw,46px);line-height:1;
+  position:absolute;font-size:clamp(calc(34*var(--u)),9vw,calc(46*var(--u)));line-height:1;
   transform:translate(-50%,-50%);
-  filter:drop-shadow(0 3px 2px rgba(0,0,0,.18));
+  filter:drop-shadow(0 calc(3*var(--u)) calc(2*var(--u)) rgba(0,0,0,.18));
   animation:bob 2.2s ease-in-out infinite;
 }
-@keyframes bob{0%,100%{margin-top:0}50%{margin-top:-7px}}
+@keyframes bob{0%,100%{margin-top:0}50%{margin-top:calc(-7*var(--u))}}
 .spoon{
-  position:absolute;left:50%;top:16%;font-size:64px;line-height:1;
+  position:absolute;left:50%;top:16%;font-size:calc(64*var(--u));line-height:1;
   transform-origin:50% 92%;opacity:0;pointer-events:none;
-  filter:drop-shadow(0 4px 3px rgba(0,0,0,.2));
+  filter:drop-shadow(0 calc(4*var(--u)) calc(3*var(--u)) rgba(0,0,0,.2));
 }
 .bubbles{position:absolute;inset:0;pointer-events:none}
 .bubbles i{
@@ -81,24 +77,24 @@
 }
 .pot-area.cooking .in-pot .piece{animation:swirl .8s ease-in-out infinite}
 @keyframes swirl{
-  0%,100%{margin-left:-12px;margin-top:2px;rotate:-14deg}
-  50%{margin-left:12px;margin-top:-8px;rotate:14deg}
+  0%,100%{margin-left:calc(-12*var(--u));margin-top:calc(2*var(--u));rotate:-14deg}
+  50%{margin-left:calc(12*var(--u));margin-top:calc(-8*var(--u));rotate:14deg}
 }
 .pot-area.cooking .bubbles i{animation:pop-bubble .9s ease-out infinite}
 @keyframes pop-bubble{
-  0%{opacity:0;transform:translateY(6px) scale(.5)}
+  0%{opacity:0;transform:translateY(calc(6*var(--u))) scale(.5)}
   40%{opacity:.9}
-  100%{opacity:0;transform:translateY(-26px) scale(1.25)}
+  100%{opacity:0;transform:translateY(calc(-26*var(--u))) scale(1.25)}
 }
 .pot-area.shake{animation:shake .4s ease-in-out}
-@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(calc(-7*var(--u)))}75%{transform:translateX(calc(7*var(--u)))}}
 .pot-area.full-shake{animation:full-shake .55s ease-in-out}
 @keyframes full-shake{
   0%,100%{transform:translateX(0) rotate(0)}
-  18%{transform:translateX(-9px) rotate(-2.2deg)}
-  38%{transform:translateX(9px) rotate(2.2deg)}
-  58%{transform:translateX(-7px) rotate(-1.6deg)}
-  78%{transform:translateX(6px) rotate(1.4deg)}
+  18%{transform:translateX(calc(-9*var(--u))) rotate(-2.2deg)}
+  38%{transform:translateX(calc(9*var(--u))) rotate(2.2deg)}
+  58%{transform:translateX(calc(-7*var(--u))) rotate(-1.6deg)}
+  78%{transform:translateX(calc(6*var(--u))) rotate(1.4deg)}
 }
 /* おなべをタップした時の、くすぐったいリアクション */
 .pot-area.tickle{animation:tickle .6s ease-in-out}
@@ -113,9 +109,9 @@
 .pot-area.tickle-hop{animation:tickle-hop .65s ease-in-out}
 @keyframes tickle-hop{
   0%,100%{transform:translateY(0) rotate(0)}
-  22%{transform:translateY(-26px) rotate(-4deg)}
+  22%{transform:translateY(calc(-26*var(--u))) rotate(-4deg)}
   45%{transform:translateY(0) scale(1.05,.93)}
-  68%{transform:translateY(-16px) rotate(4deg)}
+  68%{transform:translateY(calc(-16*var(--u))) rotate(4deg)}
   86%{transform:translateY(0) scale(1.02,.97)}
 }
 .pot-area.tickle-spin{animation:tickle-spin .7s ease-in-out}
@@ -135,24 +131,24 @@
 .pot-area.tickle-dodge{animation:tickle-dodge .6s ease-in-out}
 @keyframes tickle-dodge{
   0%,100%{transform:translateX(0) rotate(0)}
-  25%{transform:translateX(-38px) rotate(-6deg)}
-  55%{transform:translateX(34px) rotate(6deg)}
-  80%{transform:translateX(-14px) rotate(-2deg)}
+  25%{transform:translateX(calc(-38*var(--u))) rotate(-6deg)}
+  55%{transform:translateX(calc(34*var(--u))) rotate(6deg)}
+  80%{transform:translateX(calc(-14*var(--u))) rotate(-2deg)}
 }
 .pot-area.tickle-roll{animation:tickle-roll .75s ease-in-out}
 @keyframes tickle-roll{
   0%{transform:translateY(0) rotate(0)}
-  35%{transform:translateY(-30px) rotate(-180deg)}
+  35%{transform:translateY(calc(-30*var(--u))) rotate(-180deg)}
   70%{transform:translateY(0) rotate(-330deg) scale(1.05,.93)}
   100%{transform:translateY(0) rotate(-360deg)}
 }
 /* 連打されると、ぱんぱんに膨らんで震える（爆発の前兆） */
 .pot-area.heating{animation:heating .16s linear infinite;filter:saturate(1.5)}
 @keyframes heating{
-  0%,100%{transform:translate(-3px,1px) rotate(-1.6deg) scale(calc(1 + var(--heat,0)))}
-  25%{transform:translate(3px,-2px) rotate(1.6deg) scale(calc(1 + var(--heat,0)))}
-  50%{transform:translate(-2px,-3px) rotate(-1deg) scale(calc(1.02 + var(--heat,0)))}
-  75%{transform:translate(2px,2px) rotate(1deg) scale(calc(1 + var(--heat,0)))}
+  0%,100%{transform:translate(calc(-3*var(--u)),calc(1*var(--u))) rotate(-1.6deg) scale(calc(1 + var(--heat,0)))}
+  25%{transform:translate(calc(3*var(--u)),calc(-2*var(--u))) rotate(1.6deg) scale(calc(1 + var(--heat,0)))}
+  50%{transform:translate(calc(-2*var(--u)),calc(-3*var(--u))) rotate(-1deg) scale(calc(1.02 + var(--heat,0)))}
+  75%{transform:translate(calc(2*var(--u)),calc(2*var(--u))) rotate(1deg) scale(calc(1 + var(--heat,0)))}
 }
 /* 爆発してばらばらになった間は、おなべ本体は消えている */
 .pot-area.exploded{opacity:0;pointer-events:none}
@@ -168,7 +164,7 @@
 .shard{
   position:fixed;z-index:31;pointer-events:none;
   transform:translate(-50%,-50%);
-  filter:drop-shadow(0 4px 3px rgba(0,0,0,.25));
+  filter:drop-shadow(0 calc(4*var(--u)) calc(3*var(--u)) rgba(0,0,0,.25));
 }
 .boom-mark{
   position:fixed;z-index:32;pointer-events:none;line-height:1;
@@ -178,51 +174,51 @@
 .pot-area.flee-left{animation:flee-left .95s ease-in forwards}
 @keyframes flee-left{
   0%{transform:translate(0,0) rotate(0)}
-  18%{transform:translate(-18vw,-36px) rotate(-8deg)}
+  18%{transform:translate(-18vw,calc(-36*var(--u))) rotate(-8deg)}
   36%{transform:translate(-40vw,0) rotate(4deg) scale(1.04,.94)}
-  54%{transform:translate(-64vw,-32px) rotate(-8deg)}
+  54%{transform:translate(-64vw,calc(-32*var(--u))) rotate(-8deg)}
   72%{transform:translate(-90vw,0) rotate(3deg) scale(1.04,.94)}
-  100%{transform:translate(-140vw,-16px) rotate(-10deg)}
+  100%{transform:translate(-140vw,calc(-16*var(--u))) rotate(-10deg)}
 }
 .pot-area.flee-right{animation:flee-right .95s ease-in forwards}
 @keyframes flee-right{
   0%{transform:translate(0,0) rotate(0)}
-  18%{transform:translate(18vw,-36px) rotate(8deg)}
+  18%{transform:translate(18vw,calc(-36*var(--u))) rotate(8deg)}
   36%{transform:translate(40vw,0) rotate(-4deg) scale(1.04,.94)}
-  54%{transform:translate(64vw,-32px) rotate(8deg)}
+  54%{transform:translate(64vw,calc(-32*var(--u))) rotate(8deg)}
   72%{transform:translate(90vw,0) rotate(-3deg) scale(1.04,.94)}
-  100%{transform:translate(140vw,-16px) rotate(10deg)}
+  100%{transform:translate(140vw,calc(-16*var(--u))) rotate(10deg)}
 }
 .pot-area.away{opacity:0}
 .pot-area.flee-left,.pot-area.flee-right,.pot-area.away{pointer-events:none}
 /* 数秒後に跳ねながら戻ってくる */
 .pot-area.return-left{animation:return-left 1.15s ease-out}
 @keyframes return-left{
-  0%{transform:translate(-140vw,-16px) rotate(-10deg)}
-  35%{transform:translate(-72vw,-34px) rotate(6deg)}
+  0%{transform:translate(-140vw,calc(-16*var(--u))) rotate(-10deg)}
+  35%{transform:translate(-72vw,calc(-34*var(--u))) rotate(6deg)}
   58%{transform:translate(-34vw,0) rotate(-4deg) scale(1.05,.93)}
-  78%{transform:translate(-10vw,-18px) rotate(3deg)}
+  78%{transform:translate(-10vw,calc(-18*var(--u))) rotate(3deg)}
   100%{transform:translate(0,0) rotate(0)}
 }
 .pot-area.return-right{animation:return-right 1.15s ease-out}
 @keyframes return-right{
-  0%{transform:translate(140vw,-16px) rotate(10deg)}
-  35%{transform:translate(72vw,-34px) rotate(-6deg)}
+  0%{transform:translate(140vw,calc(-16*var(--u))) rotate(10deg)}
+  35%{transform:translate(72vw,calc(-34*var(--u))) rotate(-6deg)}
   58%{transform:translate(34vw,0) rotate(4deg) scale(1.05,.93)}
-  78%{transform:translate(10vw,-18px) rotate(-3deg)}
+  78%{transform:translate(10vw,calc(-18*var(--u))) rotate(-3deg)}
   100%{transform:translate(0,0) rotate(0)}
 }
 /* 材料入りで押しすぎると、傾いて中身がこぼれる */
 .pot-area.spill-tip{animation:spill-tip 1s ease-in-out forwards}
 @keyframes spill-tip{
   0%{transform:rotate(0) translate(0,0)}
-  22%{transform:rotate(-14deg) translate(-8px,2px)}
-  45%{transform:rotate(40deg) translate(26px,16px)}
-  70%{transform:rotate(34deg) translate(22px,12px)}
-  100%{transform:rotate(37deg) translate(24px,14px)}
+  22%{transform:rotate(-14deg) translate(calc(-8*var(--u)),calc(2*var(--u)))}
+  45%{transform:rotate(40deg) translate(calc(26*var(--u)),calc(16*var(--u)))}
+  70%{transform:rotate(34deg) translate(calc(22*var(--u)),calc(12*var(--u)))}
+  100%{transform:rotate(37deg) translate(calc(24*var(--u)),calc(14*var(--u)))}
 }
 .puddle{
-  position:absolute;left:50%;bottom:-16px;width:78%;height:28px;
+  position:absolute;left:50%;bottom:calc(-16*var(--u));width:78%;height:calc(28*var(--u));
   border-radius:50%;pointer-events:none;opacity:0;
   transform:translateX(-50%) scale(.3);
   animation:puddle-grow 2.4s ease-out forwards;
@@ -242,7 +238,7 @@
 @keyframes burst-up{
   0%{opacity:0;transform:translate(-50%,0) scale(.6) rotate(0)}
   25%{opacity:1}
-  100%{opacity:0;transform:translate(-50%,-58px) scale(1.2) rotate(16deg)}
+  100%{opacity:0;transform:translate(-50%,calc(-58*var(--u))) scale(1.2) rotate(16deg)}
 }
 .bubble.pop{animation:bubble-pop .45s ease-out}
 @keyframes bubble-pop{
@@ -254,9 +250,9 @@
 .ing.nope{animation:nope .45s ease-in-out}
 @keyframes nope{
   0%,100%{transform:translateX(0) rotate(0)}
-  22%{transform:translateX(-6px) rotate(-3deg)}
-  48%{transform:translateX(6px) rotate(3deg)}
-  72%{transform:translateX(-4px) rotate(-2deg)}
+  22%{transform:translateX(calc(-6*var(--u))) rotate(-3deg)}
+  48%{transform:translateX(calc(6*var(--u))) rotate(3deg)}
+  72%{transform:translateX(calc(-4*var(--u))) rotate(-2deg)}
 }
 .pot-area.landed{animation:landed .45s ease-out}
 @keyframes landed{
@@ -269,17 +265,17 @@
 .fly-piece{
   position:fixed;z-index:30;pointer-events:none;line-height:1;
   transform:translate(-50%,-50%);
-  filter:drop-shadow(0 6px 5px rgba(0,0,0,.25));
+  filter:drop-shadow(0 calc(6*var(--u)) calc(5*var(--u)) rgba(0,0,0,.25));
 }
 .splash{
-  position:fixed;z-index:29;pointer-events:none;width:78px;height:32px;
-  border:5px solid rgba(255,255,255,.95);border-radius:50%;
+  position:fixed;z-index:29;pointer-events:none;width:calc(78*var(--u));height:calc(32*var(--u));
+  border:calc(5*var(--u)) solid rgba(255,255,255,.95);border-radius:50%;
   transform:translate(-50%,-50%);
   animation:splash-ring .55s ease-out forwards;
 }
 .splash::after{
-  content:"";position:absolute;inset:5px;border-radius:50%;
-  border:4px solid rgba(255,183,3,.85);
+  content:"";position:absolute;inset:calc(5*var(--u));border-radius:50%;
+  border:calc(4*var(--u)) solid rgba(255,183,3,.85);
 }
 @keyframes splash-ring{
   0%{transform:translate(-50%,-50%) scale(.35);opacity:.95}
@@ -293,51 +289,50 @@
   100%{transform:translate(-50%,-50%) scale(1)}
 }
 
-.pot-status{font-size:19px;font-weight:900;min-height:28px;margin-top:2px}
+.pot-status{font-size:calc(19*var(--u));font-weight:900;min-height:calc(28*var(--u));margin-top:calc(2*var(--u))}
 .clear-btn{
-  margin-top:4px;border:none;background:none;color:var(--sub);
-  font-size:15px;font-weight:700;padding:10px 16px;min-height:40px;
-  text-decoration:underline;text-underline-offset:3px;
+  margin-top:calc(4*var(--u));border:none;background:none;color:var(--sub);
+  font-size:calc(15*var(--u));font-weight:700;padding:calc(10*var(--u)) calc(16*var(--u));min-height:calc(40*var(--u));
+  text-decoration:underline;text-underline-offset:calc(3*var(--u));
 }
 .clear-btn:disabled{opacity:.35;cursor:default}
 
 /* ---------- ingredient grid ---------- */
 .grid-panel{grid-area:grid}
-.grid-title{font-size:18px;font-weight:900;margin:2px 4px 10px;color:var(--ink)}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-@media (max-width:380px){.grid{gap:8px}}
+.grid-title{font-size:calc(18*var(--u));font-weight:900;margin:calc(2*var(--u)) calc(4*var(--u)) calc(10*var(--u));color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(10*var(--u))}
+@media (max-width:380px){.grid{gap:calc(8*var(--u))}}
 .ing{
-  position:relative;border:4px solid transparent;border-radius:22px;
-  background:var(--card);padding:12px 2px 9px;min-height:96px;
-  display:flex;flex-direction:column;align-items:center;gap:3px;
-  box-shadow:0 4px 0 var(--shadow);transition:transform .12s,border-color .12s,background .12s;
+  position:relative;border:calc(4*var(--u)) solid transparent;border-radius:calc(22*var(--u));
+  background:var(--card);padding:calc(12*var(--u)) calc(2*var(--u)) calc(9*var(--u));min-height:calc(96*var(--u));
+  display:flex;flex-direction:column;align-items:center;gap:calc(3*var(--u));
+  box-shadow:0 calc(4*var(--u)) 0 var(--shadow);transition:transform .12s,border-color .12s,background .12s;
 }
-.ing .emoji{font-size:clamp(36px,9.5vw,48px);line-height:1.15}
-.ing .name{font-size:clamp(12px,3.3vw,16px);font-weight:900;line-height:1.2;white-space:nowrap;letter-spacing:-.02em}
+.ing .emoji{font-size:clamp(calc(36*var(--u)),9.5vw,calc(48*var(--u)));line-height:1.15}
+.ing .name{font-size:clamp(calc(12*var(--u)),3.3vw,calc(16*var(--u)));font-weight:900;line-height:1.2;white-space:nowrap;letter-spacing:-.02em}
 .ing:active{transform:scale(.94)}
-.ing.selected{border-color:var(--ring);transform:translateY(-4px) scale(1.03)}
+.ing.selected{border-color:var(--ring);transform:translateY(calc(-4*var(--u))) scale(1.03)}
 .ing .check{
-  position:absolute;top:-9px;right:-6px;width:30px;height:30px;border-radius:50%;
-  background:var(--accent);color:#fff;font-size:17px;font-weight:900;
-  display:none;place-items:center;box-shadow:0 2px 0 var(--shadow);
+  position:absolute;top:calc(-9*var(--u));right:calc(-6*var(--u));width:calc(30*var(--u));height:calc(30*var(--u));border-radius:50%;
+  background:var(--accent);color:#fff;font-size:calc(17*var(--u));font-weight:900;
+  display:none;place-items:center;box-shadow:0 calc(2*var(--u)) 0 var(--shadow);
 }
 .ing.selected .check{display:grid}
 
 /* ---------- cook button ---------- */
 .cook-row{
   grid-area:cook;position:sticky;
-  bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 10px);
-  padding-top:2px;z-index:5;
+  bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + calc(10*var(--u)));
+  padding-top:calc(2*var(--u));z-index:5;
 }
-@media (min-width:860px){.cook-row{position:static}}
 .cook-btn{
-  width:100%;border:none;border-radius:999px;padding:18px 16px;
+  width:100%;border:none;border-radius:calc(999*var(--u));padding:calc(18*var(--u)) calc(16*var(--u));
   background:var(--accent);color:#fff;
-  font-size:clamp(22px,5.6vw,28px);font-weight:900;letter-spacing:.02em;
-  box-shadow:0 7px 0 var(--accent-dark),0 12px 18px var(--shadow);
+  font-size:clamp(calc(22*var(--u)),5.6vw,calc(28*var(--u)));font-weight:900;letter-spacing:.02em;
+  box-shadow:0 calc(7*var(--u)) 0 var(--accent-dark),0 calc(12*var(--u)) calc(18*var(--u)) var(--shadow);
   transition:transform .1s,box-shadow .1s,background .2s;
 }
-.cook-btn:active{transform:translateY(5px);box-shadow:0 2px 0 var(--accent-dark)}
+.cook-btn:active{transform:translateY(calc(5*var(--u)));box-shadow:0 calc(2*var(--u)) 0 var(--accent-dark)}
 .cook-btn:disabled{opacity:.75;cursor:default}
 .cook-btn.ready{animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.14)}}
@@ -346,20 +341,20 @@
 .overlay{
   position:fixed;inset:0;background:var(--backdrop);z-index:20;
   touch-action:none;overscroll-behavior:none;
-  display:none;align-items:center;justify-content:center;padding:14px;
-  padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 14px);
+  display:none;align-items:center;justify-content:center;padding:calc(14*var(--u));
+  padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + calc(14*var(--u)));
 }
 .overlay.open{display:flex}
 .result{
-  position:relative;background:var(--panel);border-radius:32px;
-  max-width:480px;width:100%;text-align:center;
-  padding:18px 18px 16px;box-shadow:0 14px 34px rgba(0,0,0,.3);
-  max-height:calc(100svh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 28px);
+  position:relative;background:var(--panel);border-radius:calc(32*var(--u));
+  max-width:calc(480*var(--u));width:100%;text-align:center;
+  padding:calc(18*var(--u)) calc(18*var(--u)) calc(16*var(--u));box-shadow:0 calc(14*var(--u)) calc(34*var(--u)) rgba(0,0,0,.3);
+  max-height:calc(100svh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - calc(28*var(--u)));
   overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;
   animation:result-in .45s cubic-bezier(.2,1.6,.4,1);
 }
-@keyframes result-in{from{transform:scale(.7) translateY(30px);opacity:0}to{transform:scale(1);opacity:1}}
-.praise{font-size:clamp(24px,6.2vw,32px);font-weight:900;color:var(--accent);margin:0;line-height:1.25}
+@keyframes result-in{from{transform:scale(.7) translateY(calc(30*var(--u)));opacity:0}to{transform:scale(1);opacity:1}}
+.praise{font-size:clamp(calc(24*var(--u)),6.2vw,calc(32*var(--u)));font-weight:900;color:var(--accent);margin:0;line-height:1.25}
 /* 食べた後のリアクションは、ぽんっと大きく出て目立たせる */
 .praise.reaction-pop{animation:reaction-pop .55s cubic-bezier(.2,1.8,.4,1)}
 @keyframes reaction-pop{
@@ -368,10 +363,10 @@
   100%{transform:scale(1) rotate(0)}
 }
 .plate{
-  --plate:clamp(122px,25svh,190px);
-  width:var(--plate);height:var(--plate);margin:10px auto 4px;border-radius:50%;
+  --plate:clamp(calc(122*var(--u)),25svh,calc(190*var(--u)));
+  width:var(--plate);height:var(--plate);margin:calc(10*var(--u)) auto calc(4*var(--u));border-radius:50%;
   background:var(--card);
-  box-shadow:inset 0 0 0 10px var(--dot),0 6px 0 var(--shadow);
+  box-shadow:inset 0 0 0 calc(10*var(--u)) var(--dot),0 calc(6*var(--u)) 0 var(--shadow);
   display:grid;place-items:center;position:relative;
 }
 .dish-visual{
@@ -383,91 +378,89 @@
 .dish-visual .big-emoji{font-size:calc(var(--plate)*.55);line-height:1}
 .dish-visual .garnish{
   position:absolute;line-height:1;pointer-events:none;
-  filter:drop-shadow(0 3px 2px rgba(0,0,0,.18));
+  filter:drop-shadow(0 calc(3*var(--u)) calc(2*var(--u)) rgba(0,0,0,.18));
 }
-@keyframes dish-bounce{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
-.dish-visual.eaten{animation:none;transform:scale(.5) translateY(14px);opacity:.8;transition:transform .5s,opacity .5s}
+@keyframes dish-bounce{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(calc(-8*var(--u))) rotate(2deg)}}
+.dish-visual.eaten{animation:none;transform:scale(.5) translateY(calc(14*var(--u)));opacity:.8;transition:transform .5s,opacity .5s}
 /* ミスマッチな組み合わせで「変な味」になった時 */
 .result.weird .praise{color:var(--weird)}
-.result.weird .plate{box-shadow:inset 0 0 0 10px #cfe3a8,0 6px 0 var(--shadow)}
+.result.weird .plate{box-shadow:inset 0 0 0 calc(10*var(--u)) #cfe3a8,0 calc(6*var(--u)) 0 var(--shadow)}
 .dish-visual.weird{animation:weird-wobble 1.1s ease-in-out infinite;filter:saturate(.85) hue-rotate(16deg)}
 @keyframes weird-wobble{
   0%,100%{transform:translateY(0) rotate(-3.5deg) scale(1,1)}
-  30%{transform:translateY(-5px) rotate(3deg) scale(1.02,.97)}
-  65%{transform:translateY(2px) rotate(-2deg) scale(.98,1.02)}
+  30%{transform:translateY(calc(-5*var(--u))) rotate(3deg) scale(1.02,.97)}
+  65%{transform:translateY(calc(2*var(--u))) rotate(-2deg) scale(.98,1.02)}
 }
 .dish-visual.weird.eaten{animation:none;filter:saturate(.7) hue-rotate(16deg)}
-.dish-name{font-size:clamp(20px,5.6vw,28px);font-weight:900;line-height:1.3;margin:8px 0 2px;text-wrap:balance}
-.taste{font-size:clamp(15px,4.2vw,17px);font-weight:700;line-height:1.6;margin:5px 2px 0}
-.used{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:11px}
+.dish-name{font-size:clamp(calc(20*var(--u)),5.6vw,calc(28*var(--u)));font-weight:900;line-height:1.3;margin:calc(8*var(--u)) 0 calc(2*var(--u));text-wrap:balance}
+.taste{font-size:clamp(calc(15*var(--u)),4.2vw,calc(17*var(--u)));font-weight:700;line-height:1.6;margin:calc(5*var(--u)) calc(2*var(--u)) 0}
+.used{display:flex;flex-wrap:wrap;gap:calc(6*var(--u));justify-content:center;margin-top:calc(11*var(--u))}
 .used span{
-  background:var(--card);border-radius:999px;padding:4px 11px;
-  font-size:14px;font-weight:900;box-shadow:0 2px 0 var(--shadow);
+  background:var(--card);border-radius:calc(999*var(--u));padding:calc(4*var(--u)) calc(11*var(--u));
+  font-size:calc(14*var(--u));font-weight:900;box-shadow:0 calc(2*var(--u)) 0 var(--shadow);
 }
-.result-btns{display:flex;gap:10px;margin-top:15px}
+.result-btns{display:flex;gap:calc(10*var(--u));margin-top:calc(15*var(--u))}
 .eat-btn,.again-btn{
-  border:none;border-radius:999px;padding:14px 8px;font-weight:900;
-  font-size:clamp(17px,4.8vw,21px);min-height:58px;white-space:nowrap;
+  border:none;border-radius:calc(999*var(--u));padding:calc(14*var(--u)) calc(8*var(--u));font-weight:900;
+  font-size:clamp(calc(17*var(--u)),4.8vw,calc(21*var(--u)));min-height:calc(58*var(--u));white-space:nowrap;
 }
 .eat-btn{flex:1}
 .again-btn{flex:1.3}
-.eat-btn{background:var(--sunny);color:#5a3b00;box-shadow:0 6px 0 #d99a00}
-.again-btn{background:var(--accent);color:#fff;box-shadow:0 6px 0 var(--accent-dark)}
-.eat-btn:active,.again-btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--shadow)}
-.confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:32px}
+.eat-btn{background:var(--sunny);color:#5a3b00;box-shadow:0 calc(6*var(--u)) 0 #d99a00}
+.again-btn{background:var(--accent);color:#fff;box-shadow:0 calc(6*var(--u)) 0 var(--accent-dark)}
+.eat-btn:active,.again-btn:active{transform:translateY(calc(4*var(--u)));box-shadow:0 calc(2*var(--u)) 0 var(--shadow)}
+.confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:calc(32*var(--u))}
 .confetti i{
-  position:absolute;top:-30px;font-style:normal;opacity:0;
+  position:absolute;top:calc(-30*var(--u));font-style:normal;opacity:0;
   animation:fall 2.4s ease-in forwards;
 }
 @keyframes fall{
   0%{opacity:0;transform:translateY(0) rotate(0)}
   12%{opacity:1}
-  100%{opacity:0;transform:translateY(560px) rotate(320deg)}
+  100%{opacity:0;transform:translateY(calc(560*var(--u))) rotate(320deg)}
 }
 .hearts{position:absolute;inset:0;pointer-events:none}
 .hearts i{position:absolute;font-style:normal;opacity:0;animation:heartup 1.6s ease-out forwards}
 @keyframes heartup{
-  0%{opacity:0;transform:translateY(10px) scale(.6)}
+  0%{opacity:0;transform:translateY(calc(10*var(--u))) scale(.6)}
   25%{opacity:1}
-  100%{opacity:0;transform:translateY(-110px) scale(1.25)}
+  100%{opacity:0;transform:translateY(calc(-110*var(--u))) scale(1.25)}
 }
 
-/* ---------- phones: everything on one screen, no scrolling ---------- */
-@media (max-width:859px){
-  .wrap{touch-action:none;overscroll-behavior:none}
-  .pot-area{touch-action:none}
-  .result{touch-action:pan-y}
-  .result button{touch-action:manipulation}
-  .wrap{
-    height:100svh;min-height:0;
-    padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 8px);
-  }
-  .toprow{margin-bottom:8px;gap:8px}
-  .bubble{min-height:66px;padding:8px 14px;font-size:clamp(17px,4.6vw,22px);border-radius:18px}
-  .sound-btn{width:48px;height:48px;font-size:23px}
-  .layout{flex:1;min-height:0;display:flex;flex-direction:column;gap:9px}
-  .stage-panel{padding:6px 12px 8px;border-radius:24px}
-  .pot-area{width:min(252px,62vw,28svh);margin-top:15px}
-  .steam{top:-17px}
-  .steam span{height:26px}
-  .in-pot .piece{font-size:clamp(27px,4.5svh,42px)}
-  .spoon{font-size:52px}
-  .stage-foot{display:flex;align-items:center;justify-content:center;gap:4px}
-  .pot-status{font-size:16px;min-height:24px;margin-top:0}
-  .clear-btn{min-height:34px;padding:5px 10px;font-size:14px;margin-top:0}
-  .grid-panel{flex:1;min-height:0;display:flex;flex-direction:column}
-  .grid-title{font-size:15px;margin:0 4px 6px}
-  .grid{flex:1;min-height:0;grid-template-rows:repeat(4,1fr);gap:8px}
-  .ing{
-    min-height:0;height:100%;padding:5px 2px 4px;border-radius:18px;
-    border-width:3px;gap:1px;justify-content:center;
-  }
-  .ing .emoji{font-size:clamp(26px,4.8svh,44px);line-height:1.12}
-  .ing .name{font-size:clamp(11.5px,3.4vw,15px)}
-  .ing .check{width:26px;height:26px;font-size:15px;top:-8px;right:-5px}
-  .cook-row{position:static;padding-top:0}
-  .cook-btn{padding:14px 10px;font-size:clamp(19px,5.1vw,25px);white-space:nowrap}
+/* ---------- どの画面の大きさでも、縦向きのスマホと同じ1画面に収まる並びにする ---------- */
+.wrap{touch-action:none;overscroll-behavior:none}
+.pot-area{touch-action:none}
+.result{touch-action:pan-y}
+.result button{touch-action:manipulation}
+.wrap{
+  height:100svh;min-height:0;
+  padding:calc(env(safe-area-inset-top,0px) + calc(10*var(--u))) calc(12*var(--u)) calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + calc(8*var(--u)));
 }
+.toprow{margin-bottom:calc(8*var(--u));gap:calc(8*var(--u))}
+.bubble{min-height:calc(66*var(--u));padding:calc(8*var(--u)) calc(14*var(--u));font-size:clamp(calc(17*var(--u)),4.6vw,calc(22*var(--u)));border-radius:calc(18*var(--u))}
+.sound-btn{width:calc(48*var(--u));height:calc(48*var(--u));font-size:calc(23*var(--u))}
+.layout{flex:1;min-height:0;display:flex;flex-direction:column;gap:calc(9*var(--u))}
+.stage-panel{padding:calc(6*var(--u)) calc(12*var(--u)) calc(8*var(--u));border-radius:calc(24*var(--u))}
+.pot-area{width:min(calc(252*var(--u)),62vw,28svh);margin-top:calc(15*var(--u))}
+.steam{top:calc(-17*var(--u))}
+.steam span{height:calc(26*var(--u))}
+.in-pot .piece{font-size:clamp(calc(27*var(--u)),4.5svh,calc(42*var(--u)))}
+.spoon{font-size:calc(52*var(--u))}
+.stage-foot{display:flex;align-items:center;justify-content:center;gap:calc(4*var(--u))}
+.pot-status{font-size:calc(16*var(--u));min-height:calc(24*var(--u));margin-top:0}
+.clear-btn{min-height:calc(34*var(--u));padding:calc(5*var(--u)) calc(10*var(--u));font-size:calc(14*var(--u));margin-top:0}
+.grid-panel{flex:1;min-height:0;display:flex;flex-direction:column}
+.grid-title{font-size:calc(15*var(--u));margin:0 calc(4*var(--u)) calc(6*var(--u))}
+.grid{flex:1;min-height:0;grid-template-rows:repeat(4,1fr);gap:calc(8*var(--u))}
+.ing{
+  min-height:0;height:100%;padding:calc(5*var(--u)) calc(2*var(--u)) calc(4*var(--u));border-radius:calc(18*var(--u));
+  border-width:calc(3*var(--u));gap:calc(1*var(--u));justify-content:center;
+}
+.ing .emoji{font-size:clamp(calc(26*var(--u)),4.8svh,calc(44*var(--u)));line-height:1.12}
+.ing .name{font-size:clamp(calc(11.5*var(--u)),3.4vw,calc(15*var(--u)))}
+.ing .check{width:calc(26*var(--u));height:calc(26*var(--u));font-size:calc(15*var(--u));top:calc(-8*var(--u));right:calc(-5*var(--u))}
+.cook-row{position:static;padding-top:0}
+.cook-btn{padding:calc(14*var(--u)) calc(10*var(--u));font-size:clamp(calc(19*var(--u)),5.1vw,calc(25*var(--u)));white-space:nowrap}
 
 @media (prefers-reduced-motion: reduce){
   .steam span,.in-pot .piece,.dish-visual,.cook-btn.ready{animation:none}
@@ -487,48 +480,48 @@
 }
 
 /* 長押しボタンと重ならないよう、両ゲームの左上を少し空ける */
-.toprow{margin-left:50px}
+.toprow{margin-left:calc(50*var(--u))}
 
 /* ---------- 縦向き固定（shared/orientation.js）: 横向きのときの読み替え ---------- */
 html.is-rotated .pot-area{touch-action:none}
 html.is-rotated .result{touch-action:pan-y}
 html.is-rotated .result button{touch-action:manipulation}
 html.is-rotated .wrap{height:100%;min-height:0}
-html.is-rotated .pot-area{width:min(340px,82dvh)}
+html.is-rotated .pot-area{width:min(calc(340*var(--u)),82dvh)}
 html.is-rotated .result{
-  max-height:calc(100dvw - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 28px);
+  max-height:calc(100dvw - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - calc(28*var(--u)));
 }
-html.is-rotated .plate{--plate:clamp(122px,25dvw,190px)}
+html.is-rotated .plate{--plate:clamp(calc(122*var(--u)),25dvw,calc(190*var(--u)))}
 
 /* 横向き時の高さ（=縦向き時の幅）がスマホ幅なら、
    縦向きスマホ用の一画面レイアウトをそのまま適用する */
 @media (max-height:859px){
   html.is-rotated .wrap{
-    padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 8px);
+    padding:calc(env(safe-area-inset-top,0px) + calc(10*var(--u))) calc(12*var(--u)) calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + calc(8*var(--u)));
   }
-  html.is-rotated .toprow{margin-bottom:8px;gap:8px}
-  html.is-rotated .bubble{min-height:66px;padding:8px 14px;font-size:clamp(17px,4.6dvh,22px);border-radius:18px}
-  html.is-rotated .sound-btn{width:48px;height:48px;font-size:23px}
-  html.is-rotated .layout{flex:1;min-height:0;display:flex;flex-direction:column;gap:9px}
-  html.is-rotated .stage-panel{position:static;padding:6px 12px 8px;border-radius:24px}
-  html.is-rotated .pot-area{width:min(252px,62dvh,28dvw);margin-top:15px}
-  html.is-rotated .steam{top:-17px}
-  html.is-rotated .steam span{height:26px}
-  html.is-rotated .in-pot .piece{font-size:clamp(27px,4.5dvw,42px)}
-  html.is-rotated .spoon{font-size:52px}
-  html.is-rotated .stage-foot{display:flex;align-items:center;justify-content:center;gap:4px}
-  html.is-rotated .pot-status{font-size:16px;min-height:24px;margin-top:0}
-  html.is-rotated .clear-btn{min-height:34px;padding:5px 10px;font-size:14px;margin-top:0}
+  html.is-rotated .toprow{margin-bottom:calc(8*var(--u));gap:calc(8*var(--u))}
+  html.is-rotated .bubble{min-height:calc(66*var(--u));padding:calc(8*var(--u)) calc(14*var(--u));font-size:clamp(calc(17*var(--u)),4.6dvh,calc(22*var(--u)));border-radius:calc(18*var(--u))}
+  html.is-rotated .sound-btn{width:calc(48*var(--u));height:calc(48*var(--u));font-size:calc(23*var(--u))}
+  html.is-rotated .layout{flex:1;min-height:0;display:flex;flex-direction:column;gap:calc(9*var(--u))}
+  html.is-rotated .stage-panel{position:static;padding:calc(6*var(--u)) calc(12*var(--u)) calc(8*var(--u));border-radius:calc(24*var(--u))}
+  html.is-rotated .pot-area{width:min(calc(252*var(--u)),62dvh,28dvw);margin-top:calc(15*var(--u))}
+  html.is-rotated .steam{top:calc(-17*var(--u))}
+  html.is-rotated .steam span{height:calc(26*var(--u))}
+  html.is-rotated .in-pot .piece{font-size:clamp(calc(27*var(--u)),4.5dvw,calc(42*var(--u)))}
+  html.is-rotated .spoon{font-size:calc(52*var(--u))}
+  html.is-rotated .stage-foot{display:flex;align-items:center;justify-content:center;gap:calc(4*var(--u))}
+  html.is-rotated .pot-status{font-size:calc(16*var(--u));min-height:calc(24*var(--u));margin-top:0}
+  html.is-rotated .clear-btn{min-height:calc(34*var(--u));padding:calc(5*var(--u)) calc(10*var(--u));font-size:calc(14*var(--u));margin-top:0}
   html.is-rotated .grid-panel{flex:1;min-height:0;display:flex;flex-direction:column}
-  html.is-rotated .grid-title{font-size:15px;margin:0 4px 6px}
-  html.is-rotated .grid{flex:1;min-height:0;grid-template-rows:repeat(4,1fr);gap:8px}
+  html.is-rotated .grid-title{font-size:calc(15*var(--u));margin:0 calc(4*var(--u)) calc(6*var(--u))}
+  html.is-rotated .grid{flex:1;min-height:0;grid-template-rows:repeat(4,1fr);gap:calc(8*var(--u))}
   html.is-rotated .ing{
-    min-height:0;height:100%;padding:5px 2px 4px;border-radius:18px;
-    border-width:3px;gap:1px;justify-content:center;
+    min-height:0;height:100%;padding:calc(5*var(--u)) calc(2*var(--u)) calc(4*var(--u));border-radius:calc(18*var(--u));
+    border-width:calc(3*var(--u));gap:calc(1*var(--u));justify-content:center;
   }
-  html.is-rotated .ing .emoji{font-size:clamp(26px,4.8dvw,44px);line-height:1.12}
-  html.is-rotated .ing .name{font-size:clamp(11.5px,3.4dvh,15px)}
-  html.is-rotated .ing .check{width:26px;height:26px;font-size:15px;top:-8px;right:-5px}
+  html.is-rotated .ing .emoji{font-size:clamp(calc(26*var(--u)),4.8dvw,calc(44*var(--u)));line-height:1.12}
+  html.is-rotated .ing .name{font-size:clamp(calc(11.5*var(--u)),3.4dvh,calc(15*var(--u)))}
+  html.is-rotated .ing .check{width:calc(26*var(--u));height:calc(26*var(--u));font-size:calc(15*var(--u));top:calc(-8*var(--u));right:calc(-5*var(--u))}
   html.is-rotated .cook-row{position:static;padding-top:0}
-  html.is-rotated .cook-btn{padding:14px 10px;font-size:clamp(19px,5.1dvh,25px);white-space:nowrap}
+  html.is-rotated .cook-btn{padding:calc(14*var(--u)) calc(10*var(--u));font-size:clamp(calc(19*var(--u)),5.1dvh,calc(25*var(--u)));white-space:nowrap}
 }
