@@ -26,6 +26,33 @@ for (const [w, h] of [[320, 568], [390, 664], [390, 844], [820, 1180], [1032, 13
     }
   }];
 
+/* ゲームがずっと多くなっても、点が崩れず、ほかの部品と重ならないか。仮のゲームは、いまのゲームを名前を変えて登録し直す形で、テストの中だけで足す */
+for (const n of [12, 30])
+  for (const [w, h] of [[390, 844], [320, 568], [1032, 1376]])
+    cases[`ゲームが ${n} 個でも点が収まる ${w}x${h}`] = [{ viewport: { width: w, height: h } }, "menu/", async page => {
+      await page.route(/\/menu\/$/, async r => {
+        const res = await r.fetch();
+        const add = `<script>(function(){ var g = window.Asobi.games.slice(); for (var i = g.length; i < ${n}; i++) { var o = g[i % g.length], id = "fake" + i;
+          window.Asobi.mount('<section id="screen-' + id + '" hidden></section>');
+          window.Asobi.register({ id: id, name: o.name, card: o.card, note: o.note }); } })();</script>`;
+        r.fulfill({ response: res, body: (await res.text()).replace('<script src="menu.js">', add + '<script src="menu.js">') });
+      });
+      await page.reload(); await page.waitForTimeout(500);
+      for (let k = 0; k < 3; k++) {
+        const r = await page.evaluate(() => {
+          const box = e => e.getBoundingClientRect();
+          const dots = [...document.querySelectorAll(".menu-dots i")], d = box(document.querySelector(".menu-dots"));
+          const noren = box(document.querySelector(".menu-noren")), card = box(document.querySelector(".menu-card:not([hidden])"));
+          const nav = box(document.querySelector(".menu-nav")), inner = box(document.querySelector(".menu-inner"));
+          const out = dots.filter(i => { const b = box(i); return b.left < d.left - 4 || b.right > d.right + 4 || b.width < 4 || b.top < noren.bottom || b.bottom > card.top; }).length;
+          return { count: dots.length, on: dots.filter(i => i.classList.contains("is-on")).length, out, rows: new Set(dots.map(i => i.offsetTop)).size,
+            overlap: d.top < noren.bottom - 1 || d.bottom > card.top + 1 || card.bottom > nav.top + 1 || nav.bottom > inner.bottom + 1 };
+        });
+        must(r.count === n && r.on === 1 && !r.out && !r.overlap, JSON.stringify(r));
+        await page.tap(".menu-next"); await page.waitForTimeout(500);
+      }
+    }];
+
 cases["左右の矢印で5つ全部に行けて、端からはぐるっと回り、名前を読み上げる"] = [{}, "menu/", async page => {
   await page.evaluate(() => { window.said = []; speechSynthesis.speak = u => said.push(u.text); });
   const ids = [await shown(page)];

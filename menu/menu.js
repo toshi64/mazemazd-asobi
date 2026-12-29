@@ -70,11 +70,19 @@
     }).join("") + '</div></div>' +
     (many ? '<div class="menu-nav">' +
             '<button class="menu-arrow menu-prev" type="button" aria-label="まえの ゲーム">' + ARROW + '</button>' +
-            '<div class="menu-dots" aria-hidden="true">' + games.map(function(){ return "<i></i>"; }).join("") + '</div>' +
             '<button class="menu-arrow menu-next" type="button" aria-label="つぎの ゲーム">' + ARROW + '</button>' +
             '</div>' : '');
   var cards = Array.prototype.slice.call(carousel.querySelectorAll(".menu-card"));
-  var dots = Array.prototype.slice.call(carousel.querySelectorAll(".menu-dots i"));
+  /* いまどれかが分かる点は、のれんとカードのあいだに置く */
+  if(many){
+    var dotsEl = document.createElement("div");
+    dotsEl.className = "menu-dots";
+    dotsEl.setAttribute("aria-hidden", "true");
+    dotsEl.style.setProperty("--n", games.length);
+    dotsEl.innerHTML = games.map(function(){ return "<i></i>"; }).join("");
+    carousel.parentNode.insertBefore(dotsEl, carousel);
+  }
+  var dots = Array.prototype.slice.call(menuEl.querySelectorAll(".menu-dots i"));
 
   /* カードを出す。dir は送った向き（1 で右から、-1 で左から入る。0 は動かさない） */
   function showCard(i, dir){
