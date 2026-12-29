@@ -30,32 +30,23 @@ for (const [name, id] of Object.entries(GAMES)) {
     const send = (type, touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
     while (Date.now() < end) {
       const x = Math.random() * 390, y = Math.random() * 780;
+      if (x < 75 && y < 75) continue; /* 左上の戻るボタンは、押せば戻るのが正しいので外す */
       await send("touchStart", [{ x, y }]);
       if (Math.random() < .3) for (let i = 1; i < 5; i++) await send("touchMove", [{ x: x + i * 12, y: y + i * 8 }]);
       await send("touchEnd", []);
       await page.waitForTimeout(Math.random() * 200);
     }
     must(await screen(page) === name, "勝手に画面が変わった");
-    await send("touchStart", [{ x: 33, y: 33 }]); await page.waitForTimeout(3500); await send("touchEnd", []);
-    must(await screen(page) === "menu", "長押しで戻れない");
+    await page.tap("#menuHold"); await page.waitForTimeout(300);
+    must(await screen(page) === "menu", "戻るボタンで戻れない");
   }];
-  cases[`${name} 戻るボタンは、途中で離したときだけ長押しの案内が出る`] = [{}, "menu/", async page => {
+  cases[`${name} 戻るボタンは 1 回押すと戻り、声は出ない`] = [{}, "menu/", async page => {
     await page.evaluate(() => { window.said = []; speechSynthesis.speak = u => said.push(u.text); });
-    const told = async () => ({ voice: await page.evaluate(() => said.filter(t => t.includes("長押し")).length), text: await page.isVisible("#holdTip") });
     await page.tap(`#menu${id}Btn`);
-    const cdp = await page.context().newCDPSession(page);
-    const hold = async ms => {
-      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 33, y: 33 }] });
-      await page.waitForTimeout(ms);
-      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-      await page.waitForTimeout(150);
-    };
-    await hold(100);
-    let t = await told(); must(t.voice === 1 && t.text, "短く押したとき " + JSON.stringify(t));
-    await hold(1500);
-    t = await told(); must(t.voice === 2 && t.text && await screen(page) === name, "途中で離したとき " + JSON.stringify(t));
-    await hold(3400);
-    t = await told(); must(t.voice === 2 && !t.text && await screen(page) === "menu", "戻れたとき " + JSON.stringify(t));
+    must(await screen(page) === name, "始まらない");
+    await page.tap("#menuHold"); await page.waitForTimeout(300);
+    must(await screen(page) === "menu", "戻れない");
+    must(await page.evaluate(() => said.filter(t => t.includes("長押し")).length) === 0, "長押しの声が出た");
   }];
 }
 
