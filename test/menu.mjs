@@ -130,6 +130,18 @@ for (const [name, id] of Object.entries(GAMES)) {
   }];
 }
 
+cases["お料理のできあがりの画面を出したまま戻っても、その画面は選択画面やほかのゲームに残らない"] = [{}, "menu/", async page => {
+  await page.tap("#menuMazeBtn"); await page.waitForTimeout(500);
+  for (const t of ["たまご", "ちーず", "とまと"]) { await page.getByText(t, { exact: true }).first().tap(); await page.waitForTimeout(300); }
+  await page.tap("#cookBtn");
+  await page.waitForFunction(() => document.getElementById("overlay").classList.contains("open"), null, { timeout: 15000 });
+  await page.tap("#menuHold"); await page.waitForTimeout(300);
+  must(await screen(page) === "menu", "戻れない");
+  must(!(await page.evaluate(() => document.getElementById("overlay").classList.contains("open"))), "選択画面にできあがりの画面が残った");
+  await page.tap("#menuMazeBtn"); await page.waitForTimeout(500);
+  must(await page.getByText("すきな ざいりょうを えらんでね！").isVisible(), "もう一度入ると、はじめからになっていない");
+}];
+
 cases["選択画面の下から、説明のあるトップページに行ける（ホーム画面のアイコンから開いたときも）"] = [{}, "menu/", async page => {
   await page.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
   await page.reload(); await page.waitForTimeout(400);

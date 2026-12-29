@@ -1845,6 +1845,11 @@ window.Asobi.mount([
     },
     onBack: function(){
       if(bubble) bubble.textContent = "まだまだ あそべるよ！";
+    },
+    /* できあがりの画面は #portraitStage の直下にあり、このゲームの画面を隠しても消えない。
+       出るときに閉じないと、選択画面やほかのゲームの上に残る */
+    leave: function(){
+      if(overlay.classList.contains("open")) resetForNext("すきな ざいりょうを えらんでね！");
     }
   });
 })();
