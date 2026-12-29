@@ -48,7 +48,7 @@
   window.__asobiGoMenu = function(){ setScreen("menu"); };
 
   /* 選択画面は、登録されたゲーム（window.Asobi）から作る。1 画面に 1 つのゲームのカードを大きく出し、
-     左右の矢印で 1 つずつ送る。端まで行ったら反対の端に回る。並びは登録した順。
+     下の左右の大きな矢印で 1 つずつ送る。カードを押すと始まる。端まで行ったら反対の端に回る。並びは登録した順。
      id は紹介ページからのリンク（menu/#count など）でも使う */
   var current = 0;
   function openGame(name){
@@ -58,7 +58,8 @@
     if(enter) enter();
   }
   function btnId(g){ return "menu" + g.id.charAt(0).toUpperCase() + g.id.slice(1) + "Btn"; }
-  var ARROW = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M24 9 L13 20 L24 31" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  /* 太い矢印。左向きに描き、右のボタンでは裏返す */
+  var ARROW = '<svg viewBox="0 0 100 60" aria-hidden="true"><path d="M6 30 L40 4 L40 18 L94 18 L94 42 L40 42 L40 56 Z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></svg>';
   var many = games.length > 1;
   var carousel = menuEl.querySelector(".menu-carousel");
   carousel.innerHTML =
@@ -66,12 +67,12 @@
     games.map(function(g){
       return '<button class="menu-card" id="' + btnId(g) + '" type="button" hidden>' + g.card +
         '<span class="menu-name">' + g.name + '</span></button>';
-    }).join("") + '</div>' +
-    (many ? '<button class="menu-arrow menu-prev" type="button" aria-label="まえの ゲーム">' + ARROW + '</button>' +
-            '<button class="menu-arrow menu-next" type="button" aria-label="つぎの ゲーム">' + ARROW + '</button>' : '') +
-    '</div>' +
-    (many ? '<div class="menu-dots" aria-hidden="true">' + games.map(function(){ return "<i></i>"; }).join("") + '</div>' : '') +
-    (games.length ? '<button class="menu-play" type="button">あそぶ！</button>' : '');
+    }).join("") + '</div></div>' +
+    (many ? '<div class="menu-nav">' +
+            '<button class="menu-arrow menu-prev" type="button" aria-label="まえの ゲーム">' + ARROW + '</button>' +
+            '<div class="menu-dots" aria-hidden="true">' + games.map(function(){ return "<i></i>"; }).join("") + '</div>' +
+            '<button class="menu-arrow menu-next" type="button" aria-label="つぎの ゲーム">' + ARROW + '</button>' +
+            '</div>' : '');
   var cards = Array.prototype.slice.call(carousel.querySelectorAll(".menu-card"));
   var dots = Array.prototype.slice.call(carousel.querySelectorAll(".menu-dots i"));
 
@@ -116,7 +117,6 @@
     carousel.querySelector(".menu-prev").addEventListener("click", function(){ step(-1); });
     carousel.querySelector(".menu-next").addEventListener("click", function(){ step(1); });
   }
-  if(games.length) carousel.querySelector(".menu-play").addEventListener("click", play);
   /* キーボードの左右でも送れるように */
   document.addEventListener("keydown", function(e){
     if(window.__asobi.screen !== "menu" || !many) return;

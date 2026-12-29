@@ -16,12 +16,13 @@ async function pick(page, id) {
 for (const [w, h] of [[320, 568], [390, 664], [390, 844], [820, 1180], [1032, 1376], [844, 390]])
   cases[`選択画面が1画面に収まる ${w}x${h}`] = [{ viewport: { width: w, height: h } }, "menu/", async page => {
     for (let k = 0; k < 5; k++) {
-      const bad = await page.evaluate(() => [...document.querySelectorAll(".menu-board,.menu-noren span,.menu-card:not([hidden]),.menu-card:not([hidden]) .menu-name,.menu-card:not([hidden]) .menu-scene,.menu-arrow,.menu-play,.menu-home")].filter(e => {
+      const bad = await page.evaluate(() => [...document.querySelectorAll(".menu-board,.menu-noren span,.menu-card:not([hidden]),.menu-card:not([hidden]) .menu-name,.menu-card:not([hidden]) .menu-scene,.menu-arrow,.menu-home")].filter(e => {
         const b = e.getBoundingClientRect();
-        return b.left < -1 || b.top < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1 || Math.max(b.width, b.height) < 40 || Math.min(b.width, b.height) < 22 || e.matches(".menu-arrow") && b.width < 56 || e.matches(".menu-name") && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1);
+        return b.left < -1 || b.top < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1 || Math.max(b.width, b.height) < 40 || Math.min(b.width, b.height) < 22 || e.matches(".menu-arrow") && (Math.max(b.width, b.height) < document.querySelector(".menu-inner").clientWidth * .3 || Math.min(b.width, b.height) < 60) || e.matches(".menu-name") && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1);
       }).map(e => e.className.baseVal ?? e.className));
       must(!bad.length, "はみ出し・小さすぎ " + bad.join(","));
-      await page.tap(".menu-next"); await page.waitForTimeout(400);
+      must(await page.evaluate(() => new Set([...document.querySelectorAll(".menu-dots i")].map(i => i.offsetTop)).size === 1), "点が1列に並ばない");
+      await page.tap(".menu-next"); await page.waitForTimeout(700);
     }
   }];
 
@@ -40,9 +41,9 @@ cases["左右の矢印で5つ全部に行けて、端からはぐるっと回り
 }];
 
 for (const [name, id] of Object.entries(GAMES))
-  cases[`${name} あそぶのボタンで始まり、戻るとそのカードが出ている`] = [{}, "menu/", async page => {
+  cases[`${name} カードを押すと始まり、戻るとそのカードが出ている`] = [{}, "menu/", async page => {
     await pick(page, id);
-    await page.tap(".menu-play");
+    await page.tap(`#menu${id}Btn`);
     must(await screen(page) === name, "始まらない");
     await page.tap("#menuHold"); await page.waitForTimeout(300);
     must(await screen(page) === "menu" && await shown(page) === `menu${id}Btn`, "戻ったときのカード " + await shown(page));
