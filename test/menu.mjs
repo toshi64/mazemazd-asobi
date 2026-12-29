@@ -1,6 +1,6 @@
 /* いま公開しているページの確認。選択画面、紹介ページからの直行、5つのゲームの連打。
    node test/menu.mjs [連打の秒数]   Playwright が必要 */
-import { open, server, until } from "./play.mjs";
+import { open, server, until } from "./helpers.mjs";
 const seconds = +process.argv[2] || 12;
 const GAMES = { maze: "Maze", count: "Count", find: "Find", seek: "Seek", memory: "Memory" };
 const screen = page => page.evaluate(() => document.body.dataset.screen);

@@ -1,0 +1,172 @@
+/* すうじさがし */
+/* ---------- すうじさがし ---------- */
+#screen-find{
+  position:fixed;inset:0;z-index:15;background:#dff3ff;touch-action:none;
+  font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;
+}
+#findApp{
+  height:100%;max-width:600px;margin:0 auto;
+  display:flex;flex-direction:column;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+.f-header{
+  flex:0 0 auto;height:54px;padding:6px 12px 2px 64px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+#f-stars{font-size:30px;letter-spacing:4px;line-height:1}
+#f-stars .f-star{display:inline-block;filter:grayscale(1) opacity(.35)}
+#f-stars .f-star.f-on{filter:none}
+#f-stars .f-star.f-pop{animation:starPop .55s ease}
+#f-headBtns{display:flex;gap:8px}
+#f-mapWrap{flex:1 1 auto;min-height:0;padding:2px 10px 0}
+#f-map{
+  position:relative;height:100%;border-radius:26px;overflow:hidden;
+  border:4px solid #7ec8e3;transition:background .5s ease,border-color .5s ease;
+  box-shadow:inset 0 -6px 0 rgba(0,0,0,.06);
+}
+.f-decor{
+  position:absolute;z-index:1;pointer-events:none;line-height:1;
+  transform:translate(-50%,-50%);opacity:.9;
+  filter:drop-shadow(0 3px 2px rgba(0,0,0,.15));
+}
+.f-path{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.f-walker{
+  position:absolute;z-index:2;pointer-events:none;line-height:1;
+  filter:drop-shadow(0 4px 2px rgba(0,0,0,.2));
+}
+/* 数字タイル */
+.f-tile{
+  position:absolute;z-index:3;width:var(--tile,84px);height:var(--tile,84px);
+  transform:translate(-50%,-50%);
+  border:none;background:transparent;padding:0;cursor:pointer;
+  font-family:inherit;font-weight:900;color:#fff;
+  font-size:calc(var(--tile,84px)*.5);line-height:1;
+  text-shadow:0 2px 0 rgba(0,0,0,.2);
+}
+.f-tile.f-two{font-size:calc(var(--tile,84px)*.4)}
+.f-tile.f-done{pointer-events:none}
+.f-inner{
+  position:absolute;inset:0;display:grid;place-items:center;
+  animation:fBob 2.6s ease-in-out infinite;
+}
+@keyframes fBob{0%,100%{transform:translateY(0) rotate(-1.6deg)}50%{transform:translateY(-4%) rotate(1.6deg)}}
+.f-num{position:relative;z-index:2;pointer-events:none}
+.f-inner::before{
+  content:"";position:absolute;inset:0;background:var(--c);
+  box-shadow:inset 0 -6px 0 rgba(0,0,0,.12),0 5px 0 rgba(0,0,0,.16);
+}
+.f-design-circle .f-inner::before{border-radius:50%}
+.f-design-star .f-inner::before{
+  clip-path:polygon(50% 0%,63% 34%,98% 35%,70% 57%,80% 92%,50% 72%,20% 92%,30% 57%,2% 35%,37% 34%);
+  box-shadow:none;filter:drop-shadow(0 5px 0 rgba(0,0,0,.16));
+}
+.f-design-star .f-num{transform:translateY(6%)}
+.f-design-cloud{color:var(--c);text-shadow:none}
+.f-design-cloud .f-inner::before{
+  background:
+    radial-gradient(circle at 30% 66%,#fff 27%,transparent 28%),
+    radial-gradient(circle at 54% 40%,#fff 34%,transparent 35%),
+    radial-gradient(circle at 76% 66%,#fff 25%,transparent 26%),
+    linear-gradient(#fff,#fff) 50% 100%/88% 46% no-repeat;
+  box-shadow:none;filter:drop-shadow(0 5px 0 rgba(0,0,0,.14));
+}
+.f-design-balloon .f-inner::before{
+  inset:0 7% 13%;border-radius:50% 50% 50% 50%/56% 56% 44% 44%;
+}
+.f-design-balloon .f-num{transform:translateY(-8%)}
+.f-design-balloon .f-inner::after{
+  content:"";position:absolute;left:50%;bottom:5%;transform:translateX(-50%);
+  border-left:7px solid transparent;border-right:7px solid transparent;
+  border-bottom:11px solid var(--c);
+}
+.f-design-island{color:#5a3b1e;text-shadow:0 2px 0 rgba(255,255,255,.75)}
+.f-design-island .f-inner::before{
+  inset:16% 0 6%;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 34%,#8fe36b 0 44%,#f6d38a 45% 70%,#4fc3e8 71% 100%);
+}
+.f-design-island .f-inner::after{
+  content:"🌴";position:absolute;top:-4%;right:0;
+  font-size:calc(var(--tile,84px)*.34);line-height:1;
+}
+.f-design-white{color:var(--c);text-shadow:none}
+.f-design-white .f-inner::before{
+  background:#fff;border:calc(var(--tile,84px)*.075) solid var(--c);border-radius:50%;
+}
+.f-design-sign .f-inner::before{
+  inset:4% 0 16%;border-radius:18px;
+  background:linear-gradient(#d29a58,#a96a32);
+  box-shadow:inset 0 0 0 4px rgba(255,255,255,.35),0 5px 0 rgba(0,0,0,.16);
+}
+.f-design-sign .f-num{transform:translateY(-9%)}
+.f-design-sign .f-inner::after{
+  content:"";position:absolute;left:50%;bottom:-4%;transform:translateX(-50%);
+  width:11%;height:22%;background:#8a5a2b;border-radius:3px;
+}
+.f-design-heart .f-inner::before{
+  clip-path:polygon(50% 94%,10% 58%,4% 32%,16% 12%,36% 8%,50% 24%,64% 8%,84% 12%,96% 32%,90% 58%);
+  box-shadow:none;filter:drop-shadow(0 5px 0 rgba(0,0,0,.16));
+}
+.f-design-heart .f-num{transform:translateY(-10%)}
+/* 3回まちがえたら、正しい数字がやさしく光って教えてくれる */
+.f-tile.f-hint .f-inner{animation:fHint .7s ease-in-out infinite}
+@keyframes fHint{0%,100%{transform:scale(1)}50%{transform:scale(1.16) rotate(2deg)}}
+.f-burst{
+  position:absolute;z-index:6;pointer-events:none;line-height:1;
+  transform:translate(-50%,-50%);
+}
+/* 下の案内バー */
+#f-promptBar{
+  flex:0 0 auto;padding:8px 12px 12px;min-height:66px;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+}
+#f-prompt{
+  font-size:clamp(17px,4.9vw,28px);font-weight:800;color:#33566b;
+  letter-spacing:.02em;text-align:center;white-space:nowrap;
+}
+#f-prompt.f-cheer{color:#e2543e;animation:cheerPulse .5s ease}
+#f-nextChip{
+  flex:0 0 auto;display:flex;align-items:center;gap:6px;
+  background:#fff;border-radius:999px;padding:4px 12px 4px 6px;
+  font-size:clamp(15px,4.2vw,19px);font-weight:800;color:#33566b;
+  box-shadow:0 3px 0 rgba(0,0,0,.12);
+}
+#f-nextNum{
+  display:grid;place-items:center;width:38px;height:38px;border-radius:50%;
+  color:#fff;font-size:22px;font-weight:900;line-height:1;
+  text-shadow:0 2px 0 rgba(0,0,0,.2);
+}
+/* お祝い（ダンス）画面 */
+#f-finaleOverlay{background:linear-gradient(rgba(255,243,214,.94),rgba(214,243,255,.94))}
+#f-finaleTitle{
+  font-size:clamp(34px,10vw,54px);font-weight:800;color:#e2543e;line-height:1.25;
+  animation:cheerPulse .6s ease;
+}
+#f-dancers{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:520px;
+}
+.f-dancer{
+  display:grid;place-items:center;color:#fff;font-weight:900;line-height:1;
+  width:clamp(46px,13vw,68px);height:clamp(46px,13vw,68px);border-radius:50%;
+  font-size:clamp(24px,7vw,36px);text-shadow:0 2px 0 rgba(0,0,0,.2);
+  box-shadow:0 4px 0 rgba(0,0,0,.16);
+  animation:friendJump .7s ease-in-out infinite;
+}
+#f-danceAnimals{font-size:clamp(40px,11vw,62px);line-height:1.2;letter-spacing:.12em}
+#f-danceAnimals span{display:inline-block;animation:friendJump .7s ease-in-out infinite}
+#f-againBtn{font-size:clamp(24px,7vw,34px);padding:16px 40px;white-space:nowrap}
+@media (prefers-reduced-motion: reduce){
+  .f-inner,.f-dancer,#f-danceAnimals span{animation:none}
+  .f-tile.f-hint .f-inner{animation:none;transform:scale(1.12)}
+}
+
+/* すうじさがし: vw を縦向き時の寸法に読み替える */
+html.is-rotated #f-prompt{font-size:clamp(17px,4.9dvh,28px)}
+html.is-rotated #f-nextChip{font-size:clamp(15px,4.2dvh,19px)}
+html.is-rotated #f-finaleTitle{font-size:clamp(34px,10dvh,54px)}
+html.is-rotated .f-dancer{
+  width:clamp(46px,13dvh,68px);height:clamp(46px,13dvh,68px);
+  font-size:clamp(24px,7dvh,36px);
+}
+html.is-rotated #f-danceAnimals{font-size:clamp(40px,11dvh,62px)}
+html.is-rotated #f-againBtn{font-size:clamp(24px,7dvh,34px)}

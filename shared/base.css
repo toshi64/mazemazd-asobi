@@ -1,0 +1,97 @@
+/* 全部の画面に共通の土台。色の変数、誤操作を防ぐ指定、スマホでの画面の固定、
+   縦向き固定（shared/orientation.js が html に付けるクラス）で使う #portraitStage の回転 */
+:root{
+  color-scheme: light dark;
+  --bg:#e3f4ee;
+  --dot:#c9e8dc;
+  --panel:#fffdf7;
+  --card:#ffffff;
+  --ink:#43302a;
+  --sub:#8a7168;
+  --accent:#ff6b4a;
+  --accent-dark:#e04e2e;
+  --sunny:#ffb703;
+  --ring:#ff8a5c;
+  --soup:#ffe3b3;
+  --pot:#ff8a5c;
+  --pot-dark:#e56b3d;
+  --shadow:rgba(67,48,42,.16);
+  --backdrop:rgba(67,48,42,.45);
+  --weird:#7c5cbf;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#16202b;
+    --dot:#1e2d3d;
+    --panel:#1f2e3f;
+    --card:#27394e;
+    --ink:#f7efe4;
+    --sub:#b9c4cf;
+    --accent:#ff7a57;
+    --accent-dark:#d9532f;
+    --ring:#ffa07e;
+    --pot:#e56b3d;
+    --pot-dark:#c2542c;
+    --shadow:rgba(0,0,0,.4);
+    --backdrop:rgba(0,0,0,.6);
+    --weird:#c4a6ff;
+  }
+}
+*{
+  box-sizing:border-box;-webkit-tap-highlight-color:transparent;
+  /* 子供の長押しでコピー／選択メニューが出ないように */
+  -webkit-user-select:none;user-select:none;
+  -webkit-touch-callout:none;
+  -webkit-user-drag:none;
+}
+*::selection{background:transparent}
+html{scrollbar-gutter:stable;overscroll-behavior:none}
+html,body{margin:0;padding:0;touch-action:manipulation;overscroll-behavior:none;overscroll-behavior-x:none;overscroll-behavior-y:none;overflow-x:hidden;overflow-x:clip}
+body{
+  font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",system-ui,sans-serif;
+  background:var(--bg);
+  background-image:radial-gradient(var(--dot) 3.5px, transparent 4px);
+  background-size:34px 34px;
+  color:var(--ink);
+  min-height:100svh;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button{font-family:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:4px solid var(--sunny);outline-offset:2px}
+
+[hidden]{display:none!important}
+
+/* ---------- phones: everything on one screen, no scrolling ---------- */
+@media (max-width:859px){
+  /* 一画面に収まる設計なので、スクロール自体を止めて
+     画面端スワイプや引っ張りでページが動かないようにする。
+     bodyを固定して、引っ張り更新やゴムバンドで画面自体が
+     ずれることも防ぐ（完成カードの中だけはスクロール可） */
+  html,body{height:100%;overflow:hidden;overflow:clip}
+  body{padding-bottom:0;touch-action:none;position:fixed;inset:0;width:100%}
+  button{touch-action:none}
+}
+
+/* ---------- 縦向き固定（横向き・上下逆さまの打ち消し） ----------
+   端末を横に向けても、縦向きのレイアウト・位置のままにする。
+   #portraitStage の幅・高さを入れ替えて逆向きに回転させるので、
+   中身から見た画面は縦向きの時と同じ寸法になる。
+   そのため vw 系の寸法は dvh（=縦向き時の幅）、vh 系は dvw
+   （=縦向き時の高さ）に読み替えて上書きする */
+html.is-fixed-portrait,html.is-fixed-portrait body{
+  height:100%;overflow:hidden;overflow:clip;
+}
+html.is-fixed-portrait body{
+  position:fixed;inset:0;width:100%;padding-bottom:0;touch-action:none;
+}
+html.is-rotated #portraitStage{
+  position:fixed;left:50%;top:50%;
+  width:100dvh;height:100dvw;
+  transform:translate(-50%,-50%) rotate(var(--counter-rotate,-90deg));
+  overflow:hidden;background:var(--bg);touch-action:none;
+}
+html.is-upside-down #portraitStage{
+  position:fixed;inset:0;transform:rotate(180deg);
+  overflow:hidden;background:var(--bg);touch-action:none;
+}
+html.is-rotated button{touch-action:none}
