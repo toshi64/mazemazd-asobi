@@ -39,15 +39,3 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
-  # アプリ版に、新しいゲームを写して配るよう知らせる（アプリ版の側は非公開のリポジトリにある）。
-  # トークンがないときは知らせずに終わる
-  notify-app:
-    needs: deploy
-    runs-on: ubuntu-latest
-    steps:
-      - name: アプリ版に知らせる
-        env:
-          GH_TOKEN: ${{ secrets.TOSHI_DISPATCH_TOKEN }}
-        run: |
-          if [ -z "$GH_TOKEN" ]; then echo "TOSHI_DISPATCH_TOKEN がないので、アプリ版には知らせない"; exit 0; fi
-          gh api repos/toshi64/toshi/dispatches -f event_type=mazemaze-web-updated
