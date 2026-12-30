@@ -41,11 +41,12 @@
 <div id="portraitStage">
 <section id="screen-menu" aria-label="ゲームを えらぶ">
   <div class="menu-inner">
-    <p class="menu-board">2・3・4歳児のための無料知育アプリ</p>
+    <!-- data-only の印が web の要素は Web 版だけ、app の要素はアプリ版だけに出す。アプリに写すとき（アプリのリポジトリの scripts/sync-game.py）に分ける -->
+    <p class="menu-board"><span data-only="web">2・3・4歳児のための無料知育アプリ</span><a class="menu-doc" data-only="app" href="#parents" aria-label="おうちの方へ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.5h8.5L19 7v14.5H6z"/><path d="M14.5 2.5V7H19M9 11h7M9 14.5h7M9 18h4.5"/></svg></a></p>
     <h1 class="menu-noren" aria-label="まぜまぜ遊び"><span aria-hidden="true">ま</span><span aria-hidden="true">ぜ</span><span aria-hidden="true">ま</span><span aria-hidden="true">ぜ</span><span aria-hidden="true">遊</span><span aria-hidden="true">び</span></h1>
     <div class="menu-carousel"></div>
     <p class="menu-hint">ゲーム中は 左上の おうちの ボタンで ここに戻ります</p>
-    <a class="menu-home" href="../#asobi">おうちの方へ　遊びの説明はホームページに</a>
+    <a class="menu-home" data-only="web" href="../#asobi">おうちの方へ　遊びの説明はホームページに</a>
   </div>
 </section>
 

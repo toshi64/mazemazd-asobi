@@ -20,6 +20,18 @@ html:has(body[data-screen="menu"]){scrollbar-gutter:auto}
   background:#7c4322;color:#fff;box-shadow:0 0 0 100vmax #7c4322;clip-path:inset(0 -100vmax);
   font:500 clamp(calc(13*var(--u)),3.7vmin,calc(22*var(--u)))/1.4 "Kiwi Maru","Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
 }
+/* 板は、文がなくても 1 行ぶんの高さを保つ（アプリ版は文を出さない） */
+.menu-board{position:relative}
+.menu-board::before{content:"\200b"}
+/* アプリ版だけに出す（Web 版では隠す。アプリに写すときに印を外すので、アプリでは出る） */
+[data-only="app"]{display:none !important}
+/* 大人むけの入り口。板の右端に、絵柄になじむ小さな書類の絵で置く */
+.menu-doc{
+  position:absolute;right:0;bottom:0;width:calc(44*var(--u));height:calc(1.4em + 12*var(--u));
+  display:grid;place-items:center;color:#f3dcc6;
+}
+.menu-doc svg{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.menu-doc:focus-visible{outline:calc(3*var(--u)) solid #1d5fbf}
 .menu-noren{
   flex:none;display:flex;gap:calc(3*var(--u));margin:0;padding:0;
   font:500 clamp(calc(26*var(--u)),7.6vmin,calc(46*var(--u)))/1 "Kiwi Maru","Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;color:#fff;
