@@ -1,0 +1,143 @@
+/* おさかな あいうえお */
+#screen-kana{
+  position:fixed;inset:0;z-index:15;background:#3fc9dc;color:#24425c;overflow:hidden;touch-action:none;
+  font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;font-weight:800;
+}
+#k-scenes,#k-air,#k-sea,#k-fx,.k-scene,#k-cheer{position:absolute;inset:0;overflow:hidden}
+#k-air,#k-fx,#k-cheer{pointer-events:none}
+#k-fx{z-index:6}
+#k-sea{z-index:3;transition:opacity .4s}
+#k-sea.k-dim{opacity:.25}
+
+/* ---------- 海の景色 ---------- */
+.k-rays{position:absolute;inset:0;width:100%;height:86%}
+.k-scene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(94*var(--u));background:var(--sand)}
+.k-floor{position:absolute;left:50%;bottom:calc(92*var(--u));display:flex;transform:translateX(-50%)}
+.k-floor svg{flex:none;display:block;width:calc(391*var(--u));height:calc(300*var(--u));margin-right:calc(-1*var(--u))}
+.k-sway{transform-box:fill-box;transform-origin:50% 100%;animation:kSway 4s ease-in-out infinite alternate}
+@keyframes kSway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.k-air-b{position:absolute;bottom:-5%;border-radius:50%;background:rgba(255,255,255,.22);border:calc(1.5*var(--u)) solid rgba(255,255,255,.6);animation:kRise 12s linear infinite}
+@keyframes kRise{to{transform:translateY(-112vh)}}
+
+/* ---------- 魚 ---------- */
+.k-f{
+  position:absolute;left:0;top:0;width:var(--fish);aspect-ratio:140/110;padding:0;border:0;background:none;
+  pointer-events:none;will-change:transform;
+}
+.k-a,.k-flip{position:absolute;inset:0;display:block}
+.k-f svg,.k-parade svg,.k-bigwhale svg,.k-buddy svg{display:block;width:100%;height:100%;overflow:visible}
+.k-l{
+  position:absolute;left:50%;top:50%;width:37%;aspect-ratio:1;transform:translate(-50%,-50%);
+  display:grid;place-items:center;border-radius:50%;background:#fff;color:var(--c);
+  font-size:calc(var(--fish)*.27);font-weight:800;line-height:1;box-shadow:0 0 0 calc(2.5*var(--u)) var(--c);
+}
+.k-tail{transform-box:fill-box;transform-origin:100% 50%;animation:kTail .6s ease-in-out infinite alternate}
+.k-fin{transform-box:fill-box;transform-origin:50% 0;animation:kFin .9s ease-in-out infinite alternate}
+@keyframes kTail{from{transform:scaleX(1) rotate(-5deg)}to{transform:scaleX(.72) rotate(5deg)}}
+@keyframes kFin{from{transform:rotate(-8deg)}to{transform:rotate(12deg)}}
+/* 顔。ふつう → 喜ぶ（k-joy）→ びっくり（k-oops） */
+.k-smile-eye,.k-mouth-o,.k-mouth-w{display:none}
+.k-joy .k-eye,.k-joy .k-mouth,.k-oops .k-mouth{display:none}
+.k-joy .k-smile-eye,.k-joy .k-mouth-w,.k-oops .k-mouth-o{display:inline}
+.k-oops .k-eye{transform-box:fill-box;transform-origin:center;transform:scale(1.4)}
+.k-oops .k-tail,.k-joy .k-tail{animation-duration:.12s}
+/* 正しい魚を教える光 */
+.k-glow{position:absolute;inset:-14%;border-radius:50%;opacity:0;background:radial-gradient(closest-side,rgba(255,250,170,.95) 45%,rgba(255,240,120,0))}
+.k-hint .k-glow{animation:kGlow .8s ease-in-out infinite alternate}
+@keyframes kGlow{from{opacity:.35;transform:scale(.9)}to{opacity:1;transform:scale(1.15)}}
+.k-inbubble::after{
+  content:"";position:absolute;left:50%;top:50%;width:122%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+  border:calc(3*var(--u)) solid rgba(255,255,255,.9);background:radial-gradient(circle at 30% 26%,rgba(255,255,255,.85) 0 7%,rgba(255,255,255,.16) 9% 100%);
+}
+.k-buddy{position:absolute;top:34%;width:52%;aspect-ratio:140/110}
+
+/* ---------- つぶ・ふきだし ---------- */
+.k-bit{position:absolute}
+.k-bit svg{display:block;width:100%;height:100%}
+.k-say{
+  position:absolute;white-space:nowrap;background:#fff;color:#24425c;border-radius:calc(22*var(--u));
+  padding:calc(8*var(--u)) calc(16*var(--u));font-size:calc(20*var(--u));line-height:1.25;box-shadow:0 calc(4*var(--u)) 0 rgba(20,50,80,.22);
+}
+.k-say::after{content:"";position:absolute;left:50%;top:98%;border:calc(9*var(--u)) solid transparent;border-top-color:#fff;border-bottom:0;transform:translateX(-50%)}
+.k-yay{background:#ffe14d;color:#a32c1c}
+.k-yay::after{border-top-color:#ffe14d}
+.k-fly{position:absolute;left:0;top:0;font-size:calc(38*var(--u));line-height:1;-webkit-text-stroke:calc(8*var(--u)) #fff;paint-order:stroke fill}
+
+/* ---------- 上と下 ---------- */
+#k-head{position:absolute;z-index:7;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 6*var(--u)) calc(12*var(--u)) 0;pointer-events:none}
+#k-btns{display:flex;justify-content:flex-end;gap:calc(8*var(--u))}
+#k-btns button{pointer-events:auto}
+#k-btns .c-round-btn{color:#24425c}
+#k-rows{display:flex;justify-content:center;gap:calc(6*var(--u));margin-top:calc(16*var(--u))}
+#k-rows i{
+  display:grid;place-items:center;width:calc(30*var(--u));height:calc(30*var(--u));border-radius:50%;
+  font-style:normal;font-size:calc(16*var(--u));line-height:1;background:rgba(255,255,255,.6);color:#24425c;
+}
+#k-rows .k-done{background:var(--c);color:#fff}
+#k-rows .k-now{background:#fff;color:var(--c);box-shadow:0 0 0 calc(3*var(--u)) var(--c)}
+#k-tray{
+  position:absolute;z-index:4;left:0;right:0;margin:0 auto;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 10*var(--u));
+  width:calc(366*var(--u));max-width:calc(100% - 20px);height:calc(124*var(--u));padding:calc(8*var(--u)) calc(10*var(--u));
+  border-radius:calc(28*var(--u));background:#fffdf5;box-shadow:0 calc(5*var(--u)) 0 rgba(20,50,80,.2);pointer-events:none;
+}
+#k-prompt{height:calc(38*var(--u));display:flex;align-items:center;justify-content:center;gap:calc(4*var(--u));font-size:calc(21*var(--u));line-height:1;white-space:pre}
+#k-prompt strong{font-size:calc(32*var(--u));font-weight:800}
+#k-slots{position:relative;display:flex;justify-content:center;gap:calc(8*var(--u))}
+#k-slots b{
+  display:grid;place-items:center;width:calc(60*var(--u));height:calc(62*var(--u));border-radius:calc(18*var(--u));
+  background:#e4eef2;color:#8ea5b3;font-size:calc(36*var(--u));font-weight:800;line-height:1;
+}
+#k-slots .k-next{background:#fff;color:var(--c);box-shadow:inset 0 0 0 calc(4*var(--u)) var(--c);animation:kNext .8s ease-in-out infinite alternate}
+#k-slots .k-got{background:var(--c);color:#fff;animation:starPop .5s ease}
+@keyframes kNext{to{transform:translateY(calc(-5*var(--u)))}}
+
+/* ---------- 1行そろったお祝い ---------- */
+#k-cheer{z-index:5}
+.k-back{position:absolute;inset:0}
+#k-cheer p{position:absolute;left:0;right:0;top:19%;margin:0;text-align:center;line-height:1.08;color:#fff;paint-order:stroke fill;-webkit-text-stroke:calc(9*var(--u)) var(--c)}
+#k-cheer p span{display:block;font-size:calc(58*var(--u));white-space:nowrap}
+#k-cheer p i{display:inline-block;font-style:normal;animation:kLetter .6s cubic-bezier(.3,1.6,.5,1) both}
+#k-cheer small{display:block;font-size:calc(32*var(--u));animation:kLetter .5s .5s cubic-bezier(.3,1.6,.5,1) both}
+#k-cheer em{display:block;margin-top:calc(8*var(--u));font-style:normal;font-size:calc(58*var(--u));color:#ffe84d;white-space:nowrap;animation:kLetter .6s .85s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes kLetter{from{transform:translateY(60%) scale(0) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
+.k-parade{position:absolute;left:0;right:0;top:56%;display:flex;justify-content:center;--fish:calc(78*var(--u))}
+.k-parade>div{position:relative;width:calc(75*var(--u));aspect-ratio:140/110;animation:kParade 4s calc(var(--i)*.09s) both}
+.k-parade>div>span:first-child{display:block;height:100%}
+@keyframes kParade{
+  0%{transform:translate(-110vw,var(--y))}
+  25%,34%{transform:translate(0,var(--y))}
+  42%{transform:translate(0,calc(var(--y) - 60%)) rotate(-10deg)}
+  50%,56%{transform:translate(0,var(--y))}
+  64%{transform:translate(0,calc(var(--y) - 60%)) rotate(10deg)}
+  72%,78%{transform:translate(0,var(--y))}
+  100%{transform:translate(20vw,-90vh) rotate(-20deg)}
+}
+.k-rainbow{position:absolute;left:50%;top:9%;width:calc(400*var(--u));transform:translateX(-50%);opacity:.9}
+.k-rainbow path{stroke-dasharray:1;animation:kDraw 1s ease-out both}
+@keyframes kDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.k-bigwhale{position:absolute;top:44%;left:0;width:calc(400*var(--u));opacity:.85;animation:kWhale 4.2s linear both}
+@keyframes kWhale{from{transform:translateX(-100%)}50%{transform:translate(20vw,-12%) rotate(-4deg)}to{transform:translateX(110vw)}}
+.k-sun{position:absolute;left:50%;top:32%;width:calc(900*var(--u));margin:calc(-450*var(--u)) 0 0 calc(-450*var(--u));animation:kSpin 14s linear infinite}
+@keyframes kSpin{to{transform:rotate(360deg)}}
+
+/* ---------- ぜんぶできた ---------- */
+#k-finale{background:linear-gradient(rgba(255,240,170,.95),rgba(170,238,255,.95))}
+#k-finaleTitle{font-size:calc(42*var(--u));line-height:1.2;color:#d63a2a;animation:cheerPulse .6s ease}
+#k-board{display:flex;flex-direction:row-reverse;gap:calc(4*var(--u))}
+#k-board div{display:grid;gap:calc(4*var(--u));align-content:start}
+#k-board i{
+  display:grid;place-items:center;width:calc(31*var(--u));height:calc(42*var(--u));border-radius:calc(10*var(--u));
+  background:var(--c);color:#fff;font-style:normal;font-size:calc(22*var(--u));line-height:1;animation:friendJump .9s ease-in-out infinite;
+}
+#k-againBtn{font-size:calc(28*var(--u));white-space:nowrap}
+
+/* ---------- 選択画面のカードの絵 ---------- */
+.kc-swim{animation:kc-swim 3.4s ease-in-out infinite alternate}
+@keyframes kc-swim{from{transform:translate(-7px,3px)}to{transform:translate(9px,-5px)}}
+
+@media (prefers-reduced-motion: reduce){
+  .k-sway,.k-tail,.k-fin,.kc-swim,.k-sun,#k-slots .k-next,#k-board i,#k-cheer p *,.k-rainbow path{animation:none}
+  .k-hint .k-glow{animation:none;opacity:1}
+  .k-parade>div{animation:none;transform:translateY(var(--y))}
+  .k-bigwhale{animation:none;left:50%;transform:translateX(-50%)}
+}

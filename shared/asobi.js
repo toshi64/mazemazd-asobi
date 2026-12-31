@@ -1,5 +1,5 @@
 /* ページ全体で使う状態と、ゲームの登録。最初に読む。
-   window.__asobi   いまの画面（"menu" かゲームの id）と、音の on/off。5つのゲームで共通
+   window.__asobi   いまの画面（"menu" かゲームの id）と、音の on/off。全部のゲームで共通
    window.Asobi     ゲームが自分を登録する先。選択画面（menu/menu.js）が、ここからカードと画面の切り替えを作る */
 window.__asobi = { screen: "menu", soundOn: true };
 (function(){

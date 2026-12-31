@@ -1,21 +1,21 @@
-/* いま公開しているページの確認。選択画面（カードの送り、1画面に収まるか、ゲームを消しても動くか）、紹介ページからの直行、5つのゲームの連打。
+/* いま公開しているページの確認。選択画面（カードの送り、1画面に収まるか、ゲームを消しても動くか）、紹介ページからの直行、6つのゲームの連打。
    node test/menu.mjs [連打の秒数]   Playwright が必要 */
 import { open, server, until } from "./helpers.mjs";
 const seconds = +process.argv[2] || 12;
-const GAMES = { maze: "Maze", count: "Count", find: "Find", seek: "Seek", memory: "Memory" };
+const GAMES = { maze: "Maze", count: "Count", find: "Find", seek: "Seek", memory: "Memory", kana: "Kana" };
 const screen = page => page.evaluate(() => document.body.dataset.screen);
 const must = (ok, message) => { if (!ok) throw new Error(message); };
 const cases = {};
 const shown = page => page.evaluate(() => document.querySelector(".menu-card:not([hidden])")?.id);
 /* 右の矢印で送って、そのゲームのカードを出す */
 async function pick(page, id) {
-  for (let i = 0; i < 6 && await shown(page) !== `menu${id}Btn`; i++) { await page.tap(".menu-next"); await page.waitForTimeout(60); }
+  for (let i = 0; i < 7 && await shown(page) !== `menu${id}Btn`; i++) { await page.tap(".menu-next"); await page.waitForTimeout(60); }
   must(await shown(page) === `menu${id}Btn`, `${id} のカードに行けない`);
 }
 
 for (const [w, h] of [[320, 568], [390, 664], [390, 844], [820, 1180], [1032, 1376], [844, 390]])
   cases[`選択画面が1画面に収まる ${w}x${h}`] = [{ viewport: { width: w, height: h } }, "menu/", async page => {
-    for (let k = 0; k < 5; k++) {
+    for (let k = 0; k < 6; k++) {
       const bad = await page.evaluate(() => [...document.querySelectorAll(".menu-board,.menu-noren span,.menu-card:not([hidden]),.menu-card:not([hidden]) .menu-name,.menu-card:not([hidden]) .menu-scene,.menu-arrow,.menu-home")].filter(e => {
         const b = e.getBoundingClientRect();
         return b.left < -1 || b.top < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1 || Math.max(b.width, b.height) < 40 || Math.min(b.width, b.height) < 22 || e.matches(".menu-arrow") && (Math.max(b.width, b.height) < document.querySelector(".menu-inner").clientWidth * .3 || Math.min(b.width, b.height) < 60) || e.matches(".menu-name") && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1);
@@ -53,17 +53,17 @@ for (const n of [12, 30])
       }
     }];
 
-cases["左右の矢印で5つ全部に行けて、端からはぐるっと回り、名前を読み上げる"] = [{}, "menu/", async page => {
+cases["左右の矢印で6つ全部に行けて、端からはぐるっと回り、名前を読み上げる"] = [{}, "menu/", async page => {
   await page.evaluate(() => { window.said = []; speechSynthesis.speak = u => said.push(u.text); });
   const ids = [await shown(page)];
-  for (let i = 0; i < 5; i++) { await page.tap(".menu-next"); ids.push(await shown(page)); }
-  must(new Set(ids).size === 5 && ids[5] === ids[0], "右へ " + ids.join(","));
+  for (let i = 0; i < 6; i++) { await page.tap(".menu-next"); ids.push(await shown(page)); }
+  must(new Set(ids).size === 6 && ids[6] === ids[0], "右へ " + ids.join(","));
   await page.tap(".menu-prev");
-  must(await shown(page) === ids[4], "左へ回らない " + await shown(page));
+  must(await shown(page) === ids[5], "左へ回らない " + await shown(page));
   const names = await page.$$eval(".menu-card .menu-name", els => els.map(e => e.textContent));
   const said = await page.evaluate(() => said);
-  must(said.length === 6 && said.every(t => names.includes(t)), "読み上げ " + said.join(","));
-  await page.tap(`#${ids[4]}`);
+  must(said.length === 7 && said.every(t => names.includes(t)), "読み上げ " + said.join(","));
+  await page.tap(`#${ids[5]}`);
   must(await screen(page) !== "menu", "カードを押しても始まらない");
 }];
 
@@ -78,14 +78,14 @@ for (const [name, id] of Object.entries(GAMES))
 
 /* フォルダと menu/index.html の 2 行を消したのと同じ形で開く */
 for (const [gone] of Object.entries(GAMES))
-  cases[`${gone} を消しても、残りの4つで選択画面が動く`] = [{}, "menu/", async page => {
+  cases[`${gone} を消しても、残りの5つで選択画面が動く`] = [{}, "menu/", async page => {
     await page.route(/\/games\//, r => r.request().url().includes(`/games/${gone}/`) ? r.abort() : r.continue());
     await page.route(/\/menu\/$/, async r => {
       const res = await r.fetch();
       r.fulfill({ response: res, body: (await res.text()).split("\n").filter(l => !l.includes(`games/${gone}/`)).join("\n") });
     });
     await page.reload(); await page.waitForTimeout(500);
-    must(await page.locator(".menu-card").count() === 4 && await page.locator(".menu-dots i").count() === 4, "カードが4つでない");
+    must(await page.locator(".menu-card").count() === 5 && await page.locator(".menu-dots i").count() === 5, "カードが5つでない");
     for (const [other, id] of Object.entries(GAMES)) {
       if (other === gone) continue;
       await pick(page, id); await page.tap(`#menu${id}Btn`);
@@ -134,7 +134,7 @@ cases["お料理のできあがりの画面を出したまま戻っても、そ�
   await page.tap("#menuMazeBtn"); await page.waitForTimeout(500);
   for (const t of ["たまご", "ちーず", "とまと"]) { await page.getByText(t, { exact: true }).first().tap(); await page.waitForTimeout(300); }
   await page.tap("#cookBtn");
-  await page.waitForFunction(() => document.getElementById("overlay").classList.contains("open"), null, { timeout: 15000 });
+  await until(() => page.evaluate(() => document.getElementById("overlay").classList.contains("open")), 15000);
   await page.tap("#menuHold"); await page.waitForTimeout(300);
   must(await screen(page) === "menu", "戻れない");
   must(!(await page.evaluate(() => document.getElementById("overlay").classList.contains("open"))), "選択画面にできあがりの画面が残った");
@@ -147,7 +147,26 @@ cases["選択画面の下から、説明のあるトップページに行ける�
   await page.reload(); await page.waitForTimeout(400);
   await page.tap(".menu-home"); await page.waitForTimeout(1000);
   must(new URL(page.url()).hash === "#asobi" && !page.url().includes("/menu/"), "行けない " + page.url());
-  must(await page.locator('a[href^="about/"]', { hasText: "くわしい説明" }).count() === 5, "説明へのリンクがない");
+  must(await page.locator('a[href^="about/"]', { hasText: "くわしい説明" }).count() === 6, "説明へのリンクがない");
+}];
+
+/* 文字を順に押していく。魚は泳いでいるので、押す直前に位置を読む */
+cases["おさかな あいうえお: 違う魚は進まず、順に押すと行がそろって次の行に進む"] = [{}, "menu/#kana", async page => {
+  const tap = async ch => {
+    const at = await page.evaluate(c => { const r = [...document.querySelectorAll(".k-f:not(.k-joy)")].find(e => e.getAttribute("aria-label") === c)?.getBoundingClientRect();
+      return r && r.left > -20 && r.right < innerWidth + 20 ? [r.left + r.width / 2, r.top + r.height / 2] : null; }, ch);
+    if (at) await page.touchscreen.tap(...at);
+  };
+  const next = () => page.evaluate(() => document.querySelector("#k-slots .k-next")?.textContent);
+  await page.waitForTimeout(2500);
+  await tap("え"); await page.waitForTimeout(200);
+  must(await next() === "あ", "違う魚で進んだ");
+  for (const ch of "あいうえお") {
+    await until(async () => { if (await next() !== ch) return true; await tap(ch); await page.waitForTimeout(150); return await next() !== ch; });
+    if (ch === "う") must(await page.locator('.k-f[aria-label="か"]').count() === 1, "次の行の魚が入ってこない");
+  }
+  await until(() => page.isVisible("#k-cheer"));
+  await until(async () => await next() === "か");
 }];
 
 let bad = 0;

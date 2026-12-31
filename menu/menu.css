@@ -83,6 +83,8 @@ html.is-rotated .menu-stage{--menu-h:100dvw}
   flex:none;display:block;padding:calc(4*var(--u)) calc(4*var(--u)) calc(8*var(--u));text-align:center;white-space:nowrap;
   font:500 clamp(calc(18*var(--u)),5.6vmin,calc(32*var(--u)))/1.2 "Kiwi Maru","Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
 }
+/* いちばん細いスマホ（幅 320）でも、長い名前（9 文字と空白）が 1 行に収まるように */
+@media (max-width:340px){.menu-name{font-size:calc(15*var(--u))}}
 .menu-in-next{animation:menu-in-next .32s ease-out}
 .menu-in-prev{animation:menu-in-prev .32s ease-out}
 @keyframes menu-in-next{from{transform:translateX(18%);opacity:0}to{transform:none;opacity:1}}
