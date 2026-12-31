@@ -1,21 +1,21 @@
-/* いま公開しているページの確認。選択画面（カードの送り、1画面に収まるか、ゲームを消しても動くか）、紹介ページからの直行、6つのゲームの連打。
+/* いま公開しているページの確認。選択画面（カードの送り、1画面に収まるか、ゲームを消しても動くか）、紹介ページからの直行、7つのゲームの連打。
    node test/menu.mjs [連打の秒数]   Playwright が必要 */
 import { open, server, until } from "./helpers.mjs";
 const seconds = +process.argv[2] || 12;
-const GAMES = { maze: "Maze", count: "Count", find: "Find", seek: "Seek", memory: "Memory", kana: "Kana" };
+const GAMES = { maze: "Maze", count: "Count", find: "Find", seek: "Seek", memory: "Memory", kana: "Kana", dance: "Dance" };
 const screen = page => page.evaluate(() => document.body.dataset.screen);
 const must = (ok, message) => { if (!ok) throw new Error(message); };
 const cases = {};
 const shown = page => page.evaluate(() => document.querySelector(".menu-card:not([hidden])")?.id);
 /* 右の矢印で送って、そのゲームのカードを出す */
 async function pick(page, id) {
-  for (let i = 0; i < 7 && await shown(page) !== `menu${id}Btn`; i++) { await page.tap(".menu-next"); await page.waitForTimeout(60); }
+  for (let i = 0; i < 8 && await shown(page) !== `menu${id}Btn`; i++) { await page.tap(".menu-next"); await page.waitForTimeout(60); }
   must(await shown(page) === `menu${id}Btn`, `${id} のカードに行けない`);
 }
 
 for (const [w, h] of [[320, 568], [390, 664], [390, 844], [820, 1180], [1032, 1376], [844, 390]])
   cases[`選択画面が1画面に収まる ${w}x${h}`] = [{ viewport: { width: w, height: h } }, "menu/", async page => {
-    for (let k = 0; k < 6; k++) {
+    for (let k = 0; k < 7; k++) {
       const bad = await page.evaluate(() => [...document.querySelectorAll(".menu-board,.menu-noren span,.menu-card:not([hidden]),.menu-card:not([hidden]) .menu-name,.menu-card:not([hidden]) .menu-scene,.menu-arrow,.menu-home")].filter(e => {
         const b = e.getBoundingClientRect();
         return b.left < -1 || b.top < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1 || Math.max(b.width, b.height) < 40 || Math.min(b.width, b.height) < 22 || e.matches(".menu-arrow") && (Math.max(b.width, b.height) < document.querySelector(".menu-inner").clientWidth * .3 || Math.min(b.width, b.height) < 60) || e.matches(".menu-name") && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1);
@@ -53,17 +53,17 @@ for (const n of [12, 30])
       }
     }];
 
-cases["左右の矢印で6つ全部に行けて、端からはぐるっと回り、名前を読み上げる"] = [{}, "menu/", async page => {
+cases["左右の矢印で7つ全部に行けて、端からはぐるっと回り、名前を読み上げる"] = [{}, "menu/", async page => {
   await page.evaluate(() => { window.said = []; speechSynthesis.speak = u => said.push(u.text); });
   const ids = [await shown(page)];
-  for (let i = 0; i < 6; i++) { await page.tap(".menu-next"); ids.push(await shown(page)); }
-  must(new Set(ids).size === 6 && ids[6] === ids[0], "右へ " + ids.join(","));
+  for (let i = 0; i < 7; i++) { await page.tap(".menu-next"); ids.push(await shown(page)); }
+  must(new Set(ids).size === 7 && ids[7] === ids[0], "右へ " + ids.join(","));
   await page.tap(".menu-prev");
-  must(await shown(page) === ids[5], "左へ回らない " + await shown(page));
+  must(await shown(page) === ids[6], "左へ回らない " + await shown(page));
   const names = await page.$$eval(".menu-card .menu-name", els => els.map(e => e.textContent));
   const said = await page.evaluate(() => said);
-  must(said.length === 7 && said.every(t => names.includes(t)), "読み上げ " + said.join(","));
-  await page.tap(`#${ids[5]}`);
+  must(said.length === 8 && said.every(t => names.includes(t)), "読み上げ " + said.join(","));
+  await page.tap(`#${ids[6]}`);
   must(await screen(page) !== "menu", "カードを押しても始まらない");
 }];
 
@@ -78,14 +78,14 @@ for (const [name, id] of Object.entries(GAMES))
 
 /* フォルダと menu/index.html の 2 行を消したのと同じ形で開く */
 for (const [gone] of Object.entries(GAMES))
-  cases[`${gone} を消しても、残りの5つで選択画面が動く`] = [{}, "menu/", async page => {
+  cases[`${gone} を消しても、残りの6つで選択画面が動く`] = [{}, "menu/", async page => {
     await page.route(/\/games\//, r => r.request().url().includes(`/games/${gone}/`) ? r.abort() : r.continue());
     await page.route(/\/menu\/$/, async r => {
       const res = await r.fetch();
       r.fulfill({ response: res, body: (await res.text()).split("\n").filter(l => !l.includes(`games/${gone}/`)).join("\n") });
     });
     await page.reload(); await page.waitForTimeout(500);
-    must(await page.locator(".menu-card").count() === 5 && await page.locator(".menu-dots i").count() === 5, "カードが5つでない");
+    must(await page.locator(".menu-card").count() === 6 && await page.locator(".menu-dots i").count() === 6, "カードが6つでない");
     for (const [other, id] of Object.entries(GAMES)) {
       if (other === gone) continue;
       await pick(page, id); await page.tap(`#menu${id}Btn`);
@@ -147,7 +147,7 @@ cases["選択画面の下から、説明のあるトップページに行ける�
   await page.reload(); await page.waitForTimeout(400);
   await page.tap(".menu-home"); await page.waitForTimeout(1000);
   must(new URL(page.url()).hash === "#asobi" && !page.url().includes("/menu/"), "行けない " + page.url());
-  must(await page.locator('a[href^="about/"]', { hasText: "くわしい説明" }).count() === 6, "説明へのリンクがない");
+  must(await page.locator('a[href^="about/"]', { hasText: "くわしい説明" }).count() === 7, "説明へのリンクがない");
 }];
 
 /* 文字を順に押していく。魚は泳いでいるので、押す直前に位置を読む */
@@ -168,6 +168,45 @@ cases["おさかな あいうえお: 違う魚は進まず、順に押すと行�
   await until(() => page.isVisible("#k-cheer"));
   await until(async () => await next() === "か");
 }];
+
+/* 同じ間隔でたたいて1曲を通す。間隔はページの中で作る（テストの側から送ると、間が延びてしまう） */
+const drum = (page, times, ms) => page.evaluate(([times, ms]) => new Promise(done => {
+  let n = 0; const at = performance.now();
+  (function next() {
+    if (n >= times) return done();
+    if (performance.now() - at >= n * ms) { n++; const b = document.querySelector("#d-drum").getBoundingClientRect();
+      document.querySelector("#d-drum").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, clientX: b.left + b.width / 2, clientY: b.top + b.height / 2 })); }
+    setTimeout(next, 4);
+  })();
+}), [times, ms]);
+const opened = page => page.locator("#d-marks .d-on").count();
+for (const [song, beats, ms, mood, words] of [[0, 48, 560, "good", "だいせいこう"], [1, 32, 230, "fast", "はやかった"], [2, 32, 1000, "slow", "のんびり"]])
+  cases[`とんとん ダンス: ${song + 1}曲目を ${ms} ミリ秒ごとにたたくと「${words}」で終わる`] = [{}, "menu/#dance", async page => {
+    await page.tap(`[data-song="${song}"]`); await page.waitForTimeout(300);
+    must(await page.locator("#d-marks .d-m").count() === beats, "拍の数がちがう");
+    await drum(page, 8, ms);
+    must(await opened(page) === 8 && await page.evaluate(m => document.querySelector("#screen-dance").classList.contains("d-" + m), mood), "速さの表情にならない");
+    await page.waitForTimeout(ms);
+    await drum(page, beats - 8, ms);
+    await until(() => page.isVisible("#d-end p"));
+    must((await page.textContent("#d-end p")).includes(words), "終わりの言葉 " + await page.textContent("#d-end p"));
+    await page.waitForTimeout(1600); await page.tap("#d-againBtn");
+    must(await opened(page) === 0 && !(await page.isVisible("#d-end")), "もういっかいで、はじめからにならない");
+    await page.tap("#d-songBtn");
+    must(await page.isVisible("#d-songs"), "歌を選ぶ画面に戻れない");
+  }];
+
+/* 端末を横にしても縦向きのまま。太鼓も歌のカードも画面に収まり、たたける */
+for (const [w, h] of [[844, 390], [320, 568], [390, 664], [820, 1180]])
+  cases[`とんとん ダンス: ${w}x${h} でも収まって、たたける`] = [{ viewport: { width: w, height: h } }, "menu/#dance", async page => {
+    const out = sel => page.evaluate(sel => [...document.querySelectorAll(sel)].filter(e => { const b = e.getBoundingClientRect(); return !b.width || b.left < -1 || b.top < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1; }).length, sel);
+    must(!(await out(".d-song,#d-songs h2,#d-soundBtn")), "歌を選ぶ画面がはみ出す");
+    must(await page.evaluate(() => { const b = document.querySelector("#d-world").getBoundingClientRect(); return (b.height > b.width) === !document.documentElement.classList.contains("is-rotated"); }), "縦向きのままでない");
+    await page.tap('[data-song="1"]'); await page.waitForTimeout(400);
+    must(!(await out("#d-drum,#d-songBtn")), "太鼓がはみ出す");
+    for (let i = 0; i < 3; i++) { await page.tap("#d-drum"); await page.waitForTimeout(400); }
+    must(await opened(page) === 3, "たたいても進まない " + await opened(page));
+  }];
 
 let bad = 0;
 const list = Object.entries(cases);

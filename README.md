@@ -22,7 +22,7 @@ https://toshi64.github.io/mazemazd-asobi/
 | `games/<id>/` | ゲーム1つ分。`<id>.js` に画面（HTML）と遊びと選択画面のカードに出す名前・絵、`<id>.css` に見た目（カードの絵の動きも） |
 | `shared/` | 2つ以上のゲームで使うものだけ |
 
-`games/` の中は次の6つです。
+`games/` の中は次の7つです。
 
 | id | ゲーム |
 |---|---|
@@ -32,6 +32,7 @@ https://toshi64.github.io/mazemazd-asobi/
 | `seek` | さがしてあそぼう |
 | `memory` | かーどあわせ |
 | `kana` | おさかな あいうえお |
+| `dance` | とんとん ダンス |
 
 `shared/` の中身です。
 
@@ -41,7 +42,7 @@ https://toshi64.github.io/mazemazd-asobi/
 | `orientation.js` | 端末を横にしても縦向きのまま見せる |
 | `guard.js` | 長押しのメニュー、スワイプ、ピンチ、端スワイプの「戻る」を止める |
 | `base.css` | 色の変数と、全部の画面に共通の指定 |
-| `parts.css` | かぞえて・すうじさがし・さがして・かーどあわせで使う丸いボタン、お祝いの画面、星の動き |
+| `parts.css` | お料理のほかのゲームで使う丸いボタン、お祝いの画面、星の動き |
 
 読む向きは `menu/` → `games/` → `shared/` の一方通行です。ゲームはほかのゲームの中身を読みません。選択画面はゲームを名前で知らず、登録されたものからカードを作ります。
 
@@ -70,9 +71,9 @@ https://toshi64.github.io/mazemazd-asobi/
 
 | ページ | 中身 |
 |---|---|
-| `index.html` | サイトの紹介と6つの遊び |
-| `about/ryouri/` `kazoe/` `suuji/` `sagashi/` `card/` `aiueo/` | ゲームごとのくわしい説明。ゲームの中身を変えたらここも直す |
-| `menu/` | ゲームの選択画面と6つのゲーム。`menu/#count` のように開くと、そのゲームが直接始まる（`maze` `count` `find` `seek` `memory` `kana`） |
+| `index.html` | サイトの紹介と7つの遊び |
+| `about/ryouri/` `kazoe/` `suuji/` `sagashi/` `card/` `aiueo/` `dance/` | ゲームごとのくわしい説明。ゲームの中身を変えたらここも直す |
+| `menu/` | ゲームの選択画面と7つのゲーム。`menu/#count` のように開くと、そのゲームが直接始まる（`maze` `count` `find` `seek` `memory` `kana` `dance`） |
 | `about/bunsu/index.html` | 記事「3分の1をピザで思い浮かべられる子」 |
 | `about/nakama/index.html` | 記事「きゅうりとなすは何の仲間？」 |
 | `about/index.html` | トップへの転送だけ（前の紹介ページのURL） |
@@ -84,7 +85,7 @@ https://toshi64.github.io/mazemazd-asobi/
 ## 確かめかた
 
 ```
-npm test                    # 選択画面（カードの送り、ゲームを消したとき）、紹介ページからの直行、6つのゲームの連打（それぞれ12秒）
+npm test                    # 選択画面（カードの送り、ゲームを消したとき）、紹介ページからの直行、7つのゲームの連打（それぞれ12秒）
 node test/menu.mjs 30       # 連打の秒数を変える
 ```
 

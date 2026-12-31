@@ -1,0 +1,81 @@
+/* とんとん ダンス。
+   絵は 390x844 の世界（#d-world）にまとめて置き、画面に収まる大きさにそろえて伸び縮みさせる。
+   --d はその世界の 1 目盛り。390x844 のスマホで 1px になり、背の低い画面では小さく、タブレットでは大きくなる。
+   景色は世界の外まで描いてあるので、横に広い画面でも余白が出ない */
+#screen-dance{
+  --d:min(100vw / 390,100svh / 844);
+  position:fixed;inset:0;z-index:15;background:#24509a;color:#24425c;overflow:hidden;touch-action:none;
+  font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;font-weight:800;line-height:1.4;
+}
+/* 縦向き固定: vw と svh を、縦向き時の寸法に読み替える */
+html.is-rotated #screen-dance{--d:min(100dvh / 390,100dvw / 844)}
+#d-world{position:absolute;left:50%;top:50%;width:calc(390*var(--d));height:calc(844*var(--d));margin:calc(-422*var(--d)) 0 0 calc(-195*var(--d))}
+#d-scene,#d-marks,#d-crew,#d-fx{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.d-one{position:absolute;overflow:visible}
+.d-bit{position:absolute;pointer-events:none}
+.d-bit svg{display:block;width:100%;height:100%;overflow:visible}
+
+/* ---------- 上のボタン ---------- */
+#d-head{position:absolute;z-index:7;right:0;top:0;display:flex;gap:calc(8*var(--u));padding:calc(env(safe-area-inset-top,0px) + 6*var(--u)) calc(12*var(--u)) 0}
+#d-head .c-round-btn{color:#24425c}
+
+/* ---------- 歌を選ぶ ---------- */
+#d-songs{position:absolute;inset:0;padding:calc(72*var(--d)) calc(20*var(--d)) 0}
+#d-songs h2{margin:0 0 calc(18*var(--d));text-align:center;font-size:calc(44*var(--d));font-weight:800;line-height:1.1;color:#fff;paint-order:stroke fill;-webkit-text-stroke:calc(9*var(--d)) #d63a2a}
+.d-song{
+  position:relative;display:block;width:calc(350*var(--d));height:calc(196*var(--d));margin:0 0 calc(20*var(--d));padding:0;border:0;overflow:hidden;
+  border-radius:calc(34*var(--d));background:var(--c);box-shadow:0 0 0 calc(6*var(--d)) #fffdf5,0 calc(13*var(--d)) 0 rgba(20,40,80,.3);
+}
+.d-song:active{transform:translateY(calc(5*var(--d)))}
+.d-song>svg{position:absolute;inset:0;width:100%;height:100%}
+.d-song span{position:absolute;left:0;right:0;bottom:0;padding:calc(7*var(--d)) 0 calc(9*var(--d));background:#fffdf5;color:#24425c;font-size:calc(26*var(--d));font-weight:800;line-height:1.2}
+
+/* ---------- 踊る画面 ---------- */
+#d-play{position:absolute;inset:0}
+#d-drum{position:absolute;left:calc(85*var(--d));top:calc(688*var(--d));width:calc(220*var(--d));height:calc(156*var(--d));padding:0;border:0;background:none;overflow:visible;touch-action:none}
+#d-drum svg{display:block;width:100%;height:100%;overflow:visible}
+#d-say{
+  position:absolute;z-index:4;white-space:nowrap;background:#fff;color:#24425c;border-radius:calc(20*var(--d));padding:calc(7*var(--d)) calc(15*var(--d));
+  font-size:calc(20*var(--d));line-height:1.25;box-shadow:0 calc(4*var(--d)) 0 rgba(20,40,80,.22);pointer-events:none;transform:translate(-50%,-100%);
+}
+#d-say::after{content:"";position:absolute;left:var(--tail,50%);top:98%;border:calc(9*var(--d)) solid transparent;border-top-color:#fff;border-bottom:0;transform:translateX(-50%)}
+.d-in{animation:dIn .26s cubic-bezier(.3,1.6,.5,1)}
+@keyframes dIn{from{transform:translate(-50%,-100%) scale(0)}to{transform:translate(-50%,-100%) scale(1)}}
+
+/* 1拍で1つ開く印（星・はす・花） */
+.d-m{opacity:.22;transform:scale(.45);transform-box:fill-box;transform-origin:center;transition:transform .45s cubic-bezier(.3,2.2,.5,1),opacity .2s}
+.d-m.d-on{opacity:1;transform:scale(var(--s))}
+.d-fin .d-m.d-on{animation:dTwinkle .9s calc(var(--i)*.05s) ease-in-out infinite alternate}
+@keyframes dTwinkle{to{transform:scale(calc(var(--s)*1.35)) rotate(14deg)}}
+
+/* 顔。ふつう（d-n）→ 楽しい（d-g）、眠そう（d-s）、へとへと（d-f）、寝ている（d-z） */
+.d-one .d-g,.d-one .d-s,.d-one .d-f,.d-one .d-z{display:none}
+.d-good .d-n,.d-slow .d-n,.d-fast .d-n,.d-sleep .d-n{display:none}
+.d-good .d-g,.d-slow .d-s,.d-fast .d-f,.d-sleep .d-z{display:inline}
+.d-cheek{opacity:.55}
+.d-fast .d-cheek{opacity:1}
+.d-sweat{animation:dDrip .5s linear infinite}
+@keyframes dDrip{from{transform:translateY(-4px)}to{transform:translateY(9px);opacity:.2}}
+
+/* ---------- おわり ---------- */
+#d-end{position:absolute;inset:0;pointer-events:none}
+#d-end p{
+  position:absolute;left:0;right:0;top:calc(150*var(--d));margin:0;text-align:center;color:#fff;font-size:calc(50*var(--d));line-height:1.16;
+  paint-order:stroke fill;-webkit-text-stroke:calc(10*var(--d)) var(--e);animation:dPop .6s cubic-bezier(.3,1.6,.5,1) both;
+}
+#d-end small{display:block;margin-top:calc(8*var(--d));font-size:calc(26*var(--d))}
+#d-end div{position:absolute;left:calc(20*var(--d));right:calc(20*var(--d));bottom:calc(44*var(--d));display:flex;gap:calc(14*var(--d));pointer-events:auto}
+#d-end button{
+  flex:1;height:calc(78*var(--d));padding:0;border:0;border-radius:calc(39*var(--d));background:#ff6b4a;color:#fff;font-size:calc(22*var(--d));font-weight:800;white-space:nowrap;
+  box-shadow:0 calc(8*var(--d)) 0 #c44a28;animation:dPop .5s .9s cubic-bezier(.3,1.6,.5,1) both;
+}
+#d-end #d-otherBtn{background:#fffdf5;color:#24425c;box-shadow:0 calc(8*var(--d)) 0 #b9c6cf}
+@keyframes dPop{from{transform:scale(0);opacity:0}to{transform:none;opacity:1}}
+
+/* ---------- 選択画面のカードの絵 ---------- */
+.dc-hop{animation:dc-hop .56s ease-in-out infinite alternate}
+@keyframes dc-hop{from{transform:translateY(5px) rotate(-3deg)}to{transform:translateY(-9px) rotate(3deg)}}
+
+@media (prefers-reduced-motion: reduce){
+  .d-fin .d-m.d-on,.d-sweat,.dc-hop,.d-in,#d-end p,#d-end button{animation:none}
+}
