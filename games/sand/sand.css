@@ -1,0 +1,67 @@
+/* すなば たからさがし。砂と物は canvas（WebGL2）に描き、上の札・ボタン・下の棚だけを HTML で重ねる。
+   --d はこの画面の 1 目盛り。390x844 のスマホで 1px になり、幅の狭い画面では小さく、タブレットでは大きくなる */
+#screen-sand{
+  --w:100vw;--d:min(var(--w) / 390,100svh / 700);
+  position:fixed;inset:0;z-index:15;background:#b8935c;color:#4a2c12;overflow:hidden;touch-action:none;
+  font:700 calc(18*var(--d))/1.3 "Zen Maru Gothic","Hiragino Maru Gothic ProN",system-ui,sans-serif;
+}
+/* 縦向き固定: vw と svh を、縦向き時の寸法に読み替える */
+html.is-rotated #screen-sand{--w:100dvh;--d:min(var(--w) / 390,100dvw / 700)}
+#sd-c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+
+/* 上の札は、左上のおうちのボタンと右上のボタンのあいだに収める。細いスマホでは、すき間に合わせて小さくする（いちばん長い名前で 204 目盛り） */
+#sd-quest{
+  --q:min(var(--d),(var(--w) - 176*var(--u)) / 204);
+  position:absolute;top:calc(env(safe-area-inset-top,0px) + 6*var(--u));left:50%;transform:translateX(calc(-50% - 23*var(--u)));
+  background:#fffaf0;border-radius:calc(20*var(--q));padding:calc(5*var(--q)) calc(13*var(--q)) calc(8*var(--q));text-align:center;pointer-events:none;
+  box-shadow:0 calc(4*var(--q)) 0 #8a5a2b66;
+}
+#sd-quest b{display:block;font-weight:900;font-size:calc(17*var(--q));white-space:nowrap}
+#sd-dots{display:flex;gap:calc(5*var(--q));margin-top:calc(3*var(--q));justify-content:center}
+#sd-dots i{width:calc(13*var(--q));height:calc(13*var(--q));border-radius:50%;background:#e6d3b3}
+#sd-dots .sd-on{background:#ff6b2c}
+#sd-head{position:absolute;right:0;top:0;display:flex;gap:calc(8*var(--u));padding:calc(env(safe-area-inset-top,0px) + 6*var(--u)) calc(12*var(--u)) 0}
+
+/* 下の棚。見つけた物が、影から絵に変わる */
+#sd-shelf{
+  position:absolute;left:calc(8*var(--d));right:calc(8*var(--d));margin:auto;max-width:calc(520*var(--d));
+  bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 10*var(--d));
+  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:calc(2*var(--d));background:#8a5a2bd9;border-radius:calc(18*var(--d));padding:calc(5*var(--d));
+  pointer-events:none;transition:opacity .4s;
+}
+#sd-shelf img{width:100%;aspect-ratio:1;object-fit:contain;filter:brightness(0);opacity:.32;transition:filter .4s,opacity .4s}
+#sd-shelf .sd-on{filter:none;opacity:1}
+.sd-fin #sd-shelf,.sd-fin #sd-hint{opacity:0;pointer-events:none}
+
+#sd-say{
+  position:absolute;left:calc(14*var(--d));right:calc(14*var(--d));top:calc(env(safe-area-inset-top,0px) + 82*var(--d));text-align:center;text-wrap:balance;
+  font-weight:900;font-size:calc(29*var(--d));line-height:1.2;color:#fff;-webkit-text-stroke:calc(9*var(--d)) #d9480f;paint-order:stroke fill;
+  pointer-events:none;opacity:0;transform:scale(.6);transition:opacity .25s,transform .35s cubic-bezier(.3,1.8,.5,1);
+}
+#sd-say.sd-on{opacity:1;transform:none}
+/* ヒントの輪 */
+#sd-get{
+  position:absolute;width:calc(104*var(--d));height:calc(104*var(--d));margin:calc(-52*var(--d));border:calc(7*var(--d)) solid #ff6b2c;box-shadow:0 0 0 calc(4*var(--d)) #fff;
+  border-radius:50%;pointer-events:none;display:none;animation:sdRing 1s infinite;
+}
+#sd-get::after{
+  content:"このへん！";position:absolute;left:50%;top:calc(-42*var(--d));transform:translateX(-50%);background:#ff6b2c;color:#fff;border-radius:calc(12*var(--d));
+  padding:calc(1*var(--d)) calc(10*var(--d));white-space:nowrap;font-size:calc(16*var(--d));
+}
+@keyframes sdRing{50%{transform:scale(1.18)}}
+#sd-next{
+  position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 24*var(--d));
+  font-weight:900;font-size:calc(24*var(--d));padding:calc(14*var(--d)) calc(30*var(--d));border:0;background:#ff6b2c;color:#fff;border-radius:calc(28*var(--d));
+  white-space:nowrap;box-shadow:0 calc(5*var(--d)) 0 #b8420f;
+}
+#sd-next:active{transform:translate(-50%,calc(3*var(--d)));box-shadow:0 calc(2*var(--d)) 0 #b8420f}
+
+/* 選択画面のカードの絵 */
+.sd-pop{animation:sdPop 2.4s ease-in-out infinite}
+.sd-dig{transform-origin:214px 178px;animation:sdDig 1.2s ease-in-out infinite}
+.sd-tw{transform-box:fill-box;transform-origin:center;animation:sdTw 1.6s ease-in-out infinite}
+.sd-late{animation-delay:-.8s}
+@keyframes sdPop{0%,100%{transform:translateY(16px)}50%{transform:none}}
+@keyframes sdDig{0%,100%{transform:rotate(0)}50%{transform:translate(5px,8px) rotate(9deg)}}
+@keyframes sdTw{0%,100%{transform:scale(.35);opacity:.3}50%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#sd-get,.sd-pop,.sd-dig,.sd-tw{animation:none}#sd-say{transition:none}}

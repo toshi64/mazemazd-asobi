@@ -1,21 +1,21 @@
-/* いま公開しているページの確認。選択画面（カードの送り、1画面に収まるか、ゲームを消しても動くか）、紹介ページからの直行、7つのゲームの連打。
+/* いま公開しているページの確認。選択画面（カードの送り、1画面に収まるか、ゲームを消しても動くか）、紹介ページからの直行、8つのゲームの連打。
    node test/menu.mjs [連打の秒数]   Playwright が必要 */
 import { open, server, until } from "./helpers.mjs";
 const seconds = +process.argv[2] || 12;
-const GAMES = { maze: "Maze", count: "Count", find: "Find", seek: "Seek", memory: "Memory", kana: "Kana", dance: "Dance" };
+const GAMES = { maze: "Maze", count: "Count", find: "Find", seek: "Seek", memory: "Memory", kana: "Kana", dance: "Dance", sand: "Sand" };
 const screen = page => page.evaluate(() => document.body.dataset.screen);
 const must = (ok, message) => { if (!ok) throw new Error(message); };
 const cases = {};
 const shown = page => page.evaluate(() => document.querySelector(".menu-card:not([hidden])")?.id);
 /* 右の矢印で送って、そのゲームのカードを出す */
 async function pick(page, id) {
-  for (let i = 0; i < 8 && await shown(page) !== `menu${id}Btn`; i++) { await page.tap(".menu-next"); await page.waitForTimeout(60); }
+  for (let i = 0; i < 9 && await shown(page) !== `menu${id}Btn`; i++) { await page.tap(".menu-next"); await page.waitForTimeout(60); }
   must(await shown(page) === `menu${id}Btn`, `${id} のカードに行けない`);
 }
 
 for (const [w, h] of [[320, 568], [390, 664], [390, 844], [820, 1180], [1032, 1376], [844, 390]])
   cases[`選択画面が1画面に収まる ${w}x${h}`] = [{ viewport: { width: w, height: h } }, "menu/", async page => {
-    for (let k = 0; k < 7; k++) {
+    for (let k = 0; k < 8; k++) {
       const bad = await page.evaluate(() => [...document.querySelectorAll(".menu-board,.menu-noren span,.menu-card:not([hidden]),.menu-card:not([hidden]) .menu-name,.menu-card:not([hidden]) .menu-scene,.menu-arrow,.menu-home")].filter(e => {
         const b = e.getBoundingClientRect();
         return b.left < -1 || b.top < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1 || Math.max(b.width, b.height) < 40 || Math.min(b.width, b.height) < 22 || e.matches(".menu-arrow") && (Math.max(b.width, b.height) < document.querySelector(".menu-inner").clientWidth * .3 || Math.min(b.width, b.height) < 60) || e.matches(".menu-name") && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1);
@@ -53,17 +53,17 @@ for (const n of [12, 30])
       }
     }];
 
-cases["左右の矢印で7つ全部に行けて、端からはぐるっと回り、名前を読み上げる"] = [{}, "menu/", async page => {
+cases["左右の矢印で8つ全部に行けて、端からはぐるっと回り、名前を読み上げる"] = [{}, "menu/", async page => {
   await page.evaluate(() => { window.said = []; speechSynthesis.speak = u => said.push(u.text); });
   const ids = [await shown(page)];
-  for (let i = 0; i < 7; i++) { await page.tap(".menu-next"); ids.push(await shown(page)); }
-  must(new Set(ids).size === 7 && ids[7] === ids[0], "右へ " + ids.join(","));
+  for (let i = 0; i < 8; i++) { await page.tap(".menu-next"); ids.push(await shown(page)); }
+  must(new Set(ids).size === 8 && ids[8] === ids[0], "右へ " + ids.join(","));
   await page.tap(".menu-prev");
-  must(await shown(page) === ids[6], "左へ回らない " + await shown(page));
+  must(await shown(page) === ids[7], "左へ回らない " + await shown(page));
   const names = await page.$$eval(".menu-card .menu-name", els => els.map(e => e.textContent));
   const said = await page.evaluate(() => said);
-  must(said.length === 8 && said.every(t => names.includes(t)), "読み上げ " + said.join(","));
-  await page.tap(`#${ids[6]}`);
+  must(said.length === 9 && said.every(t => names.includes(t)), "読み上げ " + said.join(","));
+  await page.tap(`#${ids[7]}`);
   must(await screen(page) !== "menu", "カードを押しても始まらない");
 }];
 
@@ -78,14 +78,14 @@ for (const [name, id] of Object.entries(GAMES))
 
 /* フォルダと menu/index.html の 2 行を消したのと同じ形で開く */
 for (const [gone] of Object.entries(GAMES))
-  cases[`${gone} を消しても、残りの6つで選択画面が動く`] = [{}, "menu/", async page => {
+  cases[`${gone} を消しても、残りの7つで選択画面が動く`] = [{}, "menu/", async page => {
     await page.route(/\/games\//, r => r.request().url().includes(`/games/${gone}/`) ? r.abort() : r.continue());
     await page.route(/\/menu\/$/, async r => {
       const res = await r.fetch();
       r.fulfill({ response: res, body: (await res.text()).split("\n").filter(l => !l.includes(`games/${gone}/`)).join("\n") });
     });
     await page.reload(); await page.waitForTimeout(500);
-    must(await page.locator(".menu-card").count() === 6 && await page.locator(".menu-dots i").count() === 6, "カードが6つでない");
+    must(await page.locator(".menu-card").count() === 7 && await page.locator(".menu-dots i").count() === 7, "カードが7つでない");
     for (const [other, id] of Object.entries(GAMES)) {
       if (other === gone) continue;
       await pick(page, id); await page.tap(`#menu${id}Btn`);
@@ -147,7 +147,7 @@ cases["選択画面の下から、説明のあるトップページに行ける�
   await page.reload(); await page.waitForTimeout(400);
   await page.tap(".menu-home"); await page.waitForTimeout(1000);
   must(new URL(page.url()).hash === "#asobi" && !page.url().includes("/menu/"), "行けない " + page.url());
-  must(await page.locator('a[href^="about/"]', { hasText: "くわしい説明" }).count() === 7, "説明へのリンクがない");
+  must(await page.locator('a[href^="about/"]', { hasText: "くわしい説明" }).count() === 8, "説明へのリンクがない");
 }];
 
 /* 文字を順に押していく。魚は泳いでいるので、押す直前に位置を読む */
@@ -206,6 +206,49 @@ for (const [w, h] of [[844, 390], [320, 568], [390, 664], [820, 1180]])
     must(!(await out("#d-drum,#d-songBtn")), "太鼓がはみ出す");
     for (let i = 0; i < 3; i++) { await page.tap("#d-drum"); await page.waitForTimeout(400); }
     must(await opened(page) === 3, "たたいても進まない " + await opened(page));
+  }];
+
+/* ヒントの輪の所をこすって、出てきた物をタップする。遊び方と同じ手順だけで、7つ見つけて次の砂場まで進む */
+const sandReady = page => until(async () => await page.locator("#sd-shelf img").count() === 7, 40000);
+const found = page => page.locator("#sd-shelf .sd-on").count();
+async function dig(page) {
+  const before = await found(page), cdp = await page.context().newCDPSession(page);
+  const send = (type, touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
+  await page.tap("#sd-hint");
+  await until(() => page.isVisible("#sd-get"));
+  const r = await page.evaluate(() => { const b = document.querySelector("#sd-get").getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, w: b.width * .35 }; });
+  for (let n = 0; n < 14 && await found(page) === before; n++) {
+    await send("touchStart", [{ x: r.x - r.w, y: r.y }]);
+    for (let i = 0; i < 30; i++) { await send("touchMove", [{ x: r.x - r.w * Math.cos(i * .5), y: r.y + r.w * .6 * Math.sin(i * .37) }]); await page.waitForTimeout(12); }
+    await send("touchEnd", []); await page.waitForTimeout(300);
+    await page.touchscreen.tap(r.x, r.y);
+    /* 取り出せたときは、棚に収まるまで待つ */
+    if (await page.evaluate(() => document.querySelector("#sd-say").classList.contains("sd-on"))) await until(async () => await found(page) > before, 6000).catch(() => {});
+  }
+  must(await found(page) === before + 1, "掘っても取り出せない");
+  await page.waitForTimeout(200);
+}
+cases["すなば たからさがし: 7つ掘り出すと踊り、次の砂場に進む。途中で選択画面に戻っても、続きから遊べる"] = [{}, "menu/#sand", async page => {
+  await sandReady(page);
+  const name = await page.textContent("#sd-qt");
+  await page.waitForTimeout(3000);
+  for (let i = 0; i < 7; i++) {
+    await dig(page);
+    if (i === 2) { await page.tap("#menuHold"); await page.waitForTimeout(300); await pick(page, "Sand"); await page.tap("#menuSandBtn"); await page.waitForTimeout(500); must(await found(page) === 3, "続きになっていない"); }
+  }
+  must((await page.textContent("#sd-qt")).includes("ぜんぶ"), "終わりにならない");
+  await until(() => page.isVisible("#sd-next")); await page.tap("#sd-next"); await page.waitForTimeout(300);
+  must(await found(page) === 0 && await page.textContent("#sd-qt") !== name, "次の砂場にならない");
+}];
+for (const [w, h] of [[844, 390], [320, 568], [390, 664], [820, 1180]])
+  cases[`すなば たからさがし: ${w}x${h} でも収まって、掘れる`] = [{ viewport: { width: w, height: h } }, "menu/#sand", async page => {
+    await sandReady(page);
+    await page.evaluate(() => { document.querySelector("#sd-qt").textContent = "きょうりゅうの すなば"; }); /* いちばん長い名前 */
+    const bad = await page.evaluate(() => { const box = s => document.querySelector(s).getBoundingClientRect(), all = ["#menuHold", "#sd-quest", "#sd-hint", "#sd-snd", "#sd-shelf"].map(box);
+      return all.some(b => !b.width || b.left < -1 || b.top < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1) ||
+        all.some((a, i) => all.some((b, j) => i < j && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1)); });
+    must(!bad, "はみ出すか、重なっている");
+    await page.waitForTimeout(3000); await dig(page);
   }];
 
 let bad = 0;
