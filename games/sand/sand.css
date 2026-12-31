@@ -55,13 +55,4 @@ html.is-rotated #screen-sand{--w:100dvh;--d:min(var(--w) / 390,100dvw / 700)}
   white-space:nowrap;box-shadow:0 calc(5*var(--d)) 0 #b8420f;
 }
 #sd-next:active{transform:translate(-50%,calc(3*var(--d)));box-shadow:0 calc(2*var(--d)) 0 #b8420f}
-
-/* 選択画面のカードの絵 */
-.sd-pop{animation:sdPop 2.4s ease-in-out infinite}
-.sd-dig{transform-origin:214px 178px;animation:sdDig 1.2s ease-in-out infinite}
-.sd-tw{transform-box:fill-box;transform-origin:center;animation:sdTw 1.6s ease-in-out infinite}
-.sd-late{animation-delay:-.8s}
-@keyframes sdPop{0%,100%{transform:translateY(16px)}50%{transform:none}}
-@keyframes sdDig{0%,100%{transform:rotate(0)}50%{transform:translate(5px,8px) rotate(9deg)}}
-@keyframes sdTw{0%,100%{transform:scale(.35);opacity:.3}50%{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){#sd-get,.sd-pop,.sd-dig,.sd-tw{animation:none}#sd-say{transition:none}}
+@media (prefers-reduced-motion:reduce){#sd-get{animation:none}#sd-say{transition:none}}
